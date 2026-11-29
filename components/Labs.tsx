@@ -36,6 +36,14 @@ const PROJECTS = [
     cta: "Visit site →",
     external: true,
   },
+  {
+    name: "ClearMTD",
+    outcome: "An independent guide to Making Tax Digital software for UK sole traders and landlords, with honest rankings",
+    href: "/labs/clearmtd",
+    image: "/labs/clearmtd.jpg",
+    cta: "How it works →",
+    external: false,
+  },
 ];
 
 export default function Labs() {
@@ -46,7 +54,8 @@ export default function Labs() {
         <h1 className="text-3xl font-semibold text-foreground md:text-5xl">Things we build for ourselves.</h1>
         <p className="mt-4 max-w-2xl text-lg text-muted leading-loose">
           Side projects, away from client work: Agent Parrot, a directory where every AI agent is tested and graded, two
-          AI agents built for the OpenServ SERV Hackathon, and a community site for the supply chain world.
+          AI agents built for the OpenServ SERV Hackathon, a community site for the supply chain world, and a guide to Making
+          Tax Digital software.
         </p>
       </div>
 
