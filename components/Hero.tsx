@@ -6,12 +6,12 @@ export default function Hero() {
   return (
     <section
       className="relative w-full overflow-hidden px-6 pt-32 pb-20 md:pt-40"
-      style={{ WebkitFontSmoothing: "antialiased", background: "#111113" }}
+      style={{ WebkitFontSmoothing: "antialiased", background: "var(--background)" }}
     >
       {/* two soft glows, gold and indigo, drifting slowly behind everything */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div className="glow-a absolute -top-32 left-[8%] h-[34rem] w-[34rem] rounded-full bg-[#C8973A]/20 blur-[120px]" />
-        <div className="glow-b absolute top-24 right-[4%] h-[30rem] w-[30rem] rounded-full bg-[#3b3b8f]/30 blur-[120px]" />
+        <div className="glow-b absolute top-24 right-[4%] h-[30rem] w-[30rem] rounded-full bg-[var(--hero-glow)] blur-[120px]" />
       </div>
 
       <div className="relative mx-auto grid w-full max-w-7xl items-center gap-14 lg:grid-cols-[1.05fr_1fr]">

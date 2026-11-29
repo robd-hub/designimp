@@ -13,7 +13,7 @@ export default function PageHero({ eyebrow, title, subtitle }: PageHeroProps) {
         paddingTop: "6em",
         paddingBottom: "4em",
         WebkitFontSmoothing: "antialiased",
-        background: "radial-gradient(ellipse 80% 60% at 50% 40%, #1a1a2e 0%, #111113 70%)",
+        background: "var(--page-hero)",
       }}
     >
       <div className="mx-auto w-full max-w-4xl">

@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
+import ThemeToggle from "./ThemeToggle";
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -57,35 +58,38 @@ export default function Navbar() {
           </Link>
         </div>
 
-        {/* Desktop CTA */}
-        <Link
-          href="/get-started"
-          className="btn-shine hidden md:flex items-center gap-2 rounded-full bg-foreground px-4 py-2 text-base font-medium text-background transition-opacity hover:opacity-90"
-        >
-          Get a free mockup
-          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-background/20 text-sm">
-            →
-          </span>
-        </Link>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          {/* Desktop CTA */}
+          <Link
+            href="/get-started"
+            className="btn-shine hidden md:flex items-center gap-2 rounded-full bg-foreground px-4 py-2 text-base font-medium text-background transition-opacity hover:opacity-90"
+          >
+            Get a free mockup
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-background/20 text-sm">
+              →
+            </span>
+          </Link>
 
-        {/* Mobile hamburger */}
-        <button
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-menu"
-          onClick={() => setMenuOpen((o) => !o)}
-          className="md:hidden flex h-9 w-9 items-center justify-center rounded-full border border-border text-muted hover:text-foreground transition-colors"
-        >
-          {menuOpen ? (
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-              <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            </svg>
-          ) : (
-            <svg width="16" height="12" viewBox="0 0 16 12" fill="none" aria-hidden="true">
-              <path d="M0 1h16M0 6h16M0 11h16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            </svg>
-          )}
-        </button>
+          {/* Mobile hamburger */}
+          <button
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            onClick={() => setMenuOpen((o) => !o)}
+            className="md:hidden flex h-9 w-9 items-center justify-center rounded-full border border-border text-muted hover:text-foreground transition-colors"
+          >
+            {menuOpen ? (
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              </svg>
+            ) : (
+              <svg width="16" height="12" viewBox="0 0 16 12" fill="none" aria-hidden="true">
+                <path d="M0 1h16M0 6h16M0 11h16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              </svg>
+            )}
+          </button>
+        </div>
       </nav>
 
       {/* Mobile menu */}

@@ -13,7 +13,7 @@ export default function CTA({
     <section
       id="contact"
       className="relative w-full overflow-hidden px-6 py-24 text-center"
-      style={{ background: "#111113" }}
+      style={{ background: "var(--background)" }}
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div className="glow-b absolute left-1/2 top-1/2 h-[28rem] w-[40rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#C8973A]/15 blur-[120px]" />

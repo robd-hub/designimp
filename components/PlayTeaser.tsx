@@ -6,7 +6,7 @@ import Link from "next/link";
 export default function PlayTeaser() {
   return (
     <section className="mx-auto max-w-7xl px-6 py-20">
-      <div className="grid items-center gap-10 overflow-hidden rounded-3xl border border-accent/30 bg-[radial-gradient(ellipse_at_top_left,#2a2214_0%,#1c1c1e_60%)] p-6 md:p-10 lg:grid-cols-[1fr_1.2fr]">
+      <div className="grid items-center gap-10 overflow-hidden rounded-3xl border border-accent/30 bg-[image:var(--teaser)] p-6 md:p-10 lg:grid-cols-[1fr_1.2fr]">
         <div>
           <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-accent">Imp&apos;s High Street</p>
           <h2 className="text-3xl font-semibold text-foreground md:text-4xl">Take a walk round Lincoln.</h2>
