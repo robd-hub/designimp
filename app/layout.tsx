@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DM_Sans } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -29,7 +30,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${dmSans.variable} h-full antialiased`}>
+    <html lang="en" className={`${dmSans.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="min-h-full flex flex-col">
         <a
           href="#main-content"
@@ -38,6 +39,10 @@ export default function RootLayout({
           Skip to main content
         </a>
         {children}
+        {/* apply a saved light theme before the page draws (ThemeToggle.tsx); suppressHydrationWarning above is for this */}
+        <Script id="theme" strategy="beforeInteractive">
+          {`try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}`}
+        </Script>
       </body>
     </html>
   );

@@ -6,7 +6,7 @@ export default function Team() {
       id="team"
       className="py-20 px-6"
       style={{
-        background: "radial-gradient(ellipse 80% 60% at 50% 40%, #241d12 0%, #111113 70%)",
+        background: "var(--warm-band)",
       }}
     >
       <div className="mx-auto max-w-5xl">
@@ -27,7 +27,7 @@ export default function Team() {
           <div className="w-full md:w-80 shrink-0">
             <div
               className="relative w-full overflow-hidden rounded-2xl"
-              style={{ aspectRatio: "4/4.5", background: "#2a2a2e" }}
+              style={{ aspectRatio: "4/4.5", background: "var(--border)" }}
             >
               <Image
                 src="/Rob Bio pic.jpeg"
