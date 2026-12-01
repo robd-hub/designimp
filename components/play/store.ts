@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { track } from "./track";
 import type { ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import { PLACES, inSeason, currentSeason, type Place, type Season } from "./places";
@@ -44,6 +45,7 @@ type PlayState = {
   ride: Place | null;
 };
 
+let typedShop = false; // one "name entered" event per visit, never the name itself
 const FOUND_KEY = "imp-hunt";
 function loadFound(): string[] {
   try {
@@ -150,6 +152,7 @@ export const usePlay = create<PlayState>((set) => ({
     game.pending = null;
     game.pendingNpc = null;
     syncUrl(open);
+    if (open) track("play_place_opened", { place: open.id, kind: open.kind ?? "" });
     set({ open, talk: null });
   },
   startTalk: (npc) => {
@@ -167,7 +170,11 @@ export const usePlay = create<PlayState>((set) => ({
   // set on mount (not during server render) so the HUD hydrates cleanly
   night: false,
   season: null,
-  toggleNight: () => set(({ night }) => ({ night: !night })),
+  toggleNight: () =>
+    set(({ night }) => {
+      track("play_night_toggled", { night: !night });
+      return { night: !night };
+    }),
   street: false,
   toggleStreet: () =>
     set(({ street }) => {
@@ -176,6 +183,7 @@ export const usePlay = create<PlayState>((set) => ({
         game.face = Math.PI;
         game.pitch = 0;
       }
+      track("play_street_view_toggled", { on: !street });
       return { street: !street };
     }),
   found: [],
@@ -200,6 +208,10 @@ export const usePlay = create<PlayState>((set) => ({
     const style = prev?.lot === lot ? { type: prev.type, colour: prev.colour } : {};
     const shop = clean.trim() || style.type || style.colour ? { name: clean, lot, ...style } : null;
     saveShop(shop);
+    if (shop?.name && !prev?.name && !typedShop) {
+      typedShop = true;
+      track("play_plot_name_entered", { lot });
+    }
     set({ shop });
   },
   styleShop: (lot, style) => {
@@ -218,6 +230,8 @@ export const usePlay = create<PlayState>((set) => ({
       try {
         localStorage.setItem(FOUND_KEY, JSON.stringify(next));
       } catch {}
+      track("play_imp_found", { found: next.length, of: total });
+      if (next.length >= total) track("play_badge_earned");
       return { found: next, badge: next.length >= total };
     }),
   badge: false,

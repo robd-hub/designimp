@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DM_Sans } from "next/font/google";
 import Script from "next/script";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -39,6 +40,7 @@ export default function RootLayout({
           Skip to main content
         </a>
         {children}
+        <Analytics />
         {/* apply a saved light theme before the page draws (ThemeToggle.tsx); suppressHydrationWarning above is for this */}
         <Script id="theme" strategy="beforeInteractive">
           {`try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}`}

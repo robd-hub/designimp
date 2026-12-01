@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "./track";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -318,7 +319,7 @@ export default function Hud() {
                   <li key={i.title}>
                     {i.href ? (
                       // an exhibit: a picture of the site, linking to its case study
-                      <Link className={s.exhibit} href={i.href}>
+                      <Link className={s.exhibit} href={i.href} onClick={() => track("play_case_study_clicked", { place: open.id, target: i.href ?? "" })}>
                         {i.image && <Image src={i.image} alt="" width={800} height={500} sizes="340px" />}
                         <b>{i.title} →</b>
                         <span>{i.detail}</span>
@@ -335,12 +336,12 @@ export default function Hud() {
             )}
             {open.kind === "lot" && <PlayLeadForm lot={open.id} styler />}
             {open.link?.external ? (
-              <a className={s.cta} href={open.link.href} target="_blank" rel="noopener noreferrer">
+              <a className={s.cta} href={open.link.href} target="_blank" rel="noopener noreferrer" onClick={() => track("play_external_link_clicked", { place: open.id })}>
                 {open.link.label} ↗
               </a>
             ) : (
               open.link && (
-                <Link className={s.cta} href={open.kind === "lot" ? mockupHref(openShop) : open.link.href}>
+                <Link className={s.cta} href={open.kind === "lot" ? mockupHref(openShop) : open.link.href} onClick={() => track("play_card_link_clicked", { place: open.id })}>
                   {open.link.label} →
                 </Link>
               )
