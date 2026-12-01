@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { track } from "./track";
 import type * as THREE from "three";
 import { PLACES, type Place } from "./places";
 import { RAIL, RIVER } from "./colliders";
@@ -421,6 +422,7 @@ export const useSound = create<{ on: boolean; toggle: () => void; hydrate: () =>
       localStorage.setItem(KEY, on ? "on" : "off");
     } catch {}
     set({ on });
+    track("play_sound_toggled", { on });
     if (on) {
       start();
       const t = now() + 0.05;

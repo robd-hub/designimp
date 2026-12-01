@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePlay } from "./store";
+import { track } from "./track";
 import { HIDDEN } from "./hidden";
 import { SIGN_MAX } from "./places";
 import { NAME_MAX } from "./shop";
@@ -17,6 +18,9 @@ export default function PlayLeadForm({ lot, styler = false }: { lot: string; sty
   const shop = usePlay((st) => (st.shop?.lot === lot ? st.shop.name : ""));
   const setShop = usePlay((st) => st.setShop);
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  useEffect(() => {
+    track("play_mockup_form_opened", { lot });
+  }, [lot]);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -30,8 +34,10 @@ export default function PlayLeadForm({ lot, styler = false }: { lot: string; sty
         body: JSON.stringify({ ...f, notes: `${tag} ${f.notes ?? ""}`.trim() }),
       });
       setState(res.ok ? "sent" : "error");
+      track(res.ok ? "play_mockup_submitted" : "play_mockup_failed", { lot, spotter });
     } catch {
       setState("error");
+      track("play_mockup_failed", { lot, spotter });
     }
   }
 

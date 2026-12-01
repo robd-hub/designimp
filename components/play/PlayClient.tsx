@@ -2,7 +2,9 @@
 
 import { Component, useSyncExternalStore, type ReactNode } from "react";
 import dynamic from "next/dynamic";
+import { useEffect } from "react";
 import Hud from "./Hud";
+import { track } from "./track";
 import StreetList from "./StreetList";
 import s from "./play.module.css";
 
@@ -25,6 +27,9 @@ class SceneGuard extends Component<{ children: ReactNode }, { failed: boolean }>
   static getDerivedStateFromError() {
     return { failed: true };
   }
+  componentDidCatch() {
+    track("play_scene_failed");
+  }
   render() {
     return this.state.failed ? <StreetList /> : this.props.children;
   }
@@ -32,6 +37,9 @@ class SceneGuard extends Component<{ children: ReactNode }, { failed: boolean }>
 
 export default function PlayClient({ fontClass, signFont }: { fontClass: string; signFont: string }) {
   const webgl = useSyncExternalStore(noop, hasWebGL, () => true);
+  useEffect(() => {
+    track("play_loaded", { mode: webgl ? "3d" : "list", device: window.matchMedia("(pointer: coarse)").matches ? "touch" : "desktop" });
+  }, [webgl]);
   return (
     <main id="main-content" className={`${s.root} ${fontClass}`}>
       {webgl ? (
