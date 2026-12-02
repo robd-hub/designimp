@@ -14,6 +14,7 @@ export type Lab = {
   extra?: { title: string; body: string };
   stack: { name: string; body: string }[];
   links: { label: string; href: string }[];
+  back?: { label: string; href: string };
 };
 
 export default function LabProject({ lab }: { lab: Lab }) {
@@ -26,8 +27,8 @@ export default function LabProject({ lab }: { lab: Lab }) {
 
       <div className="mx-auto max-w-5xl space-y-20 px-6 pb-8 pt-12">
         <div>
-          <Link href="/labs" className="text-sm text-muted transition-colors hover:text-accent">
-            ← Labs
+          <Link href={lab.back?.href ?? "/labs"} className="text-sm text-muted transition-colors hover:text-accent">
+            ← {lab.back?.label ?? "Labs"}
           </Link>
           <p className="mb-2 mt-6 text-sm font-semibold uppercase tracking-widest text-accent">{lab.track}</p>
           <h1 className="text-3xl font-semibold text-foreground md:text-5xl">{lab.name}</h1>

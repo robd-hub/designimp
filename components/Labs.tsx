@@ -36,14 +36,6 @@ const PROJECTS = [
     cta: "Visit site →",
     external: true,
   },
-  {
-    name: "MTDbadger",
-    outcome: "An independent guide to Making Tax Digital software for UK sole traders and landlords, with honest rankings",
-    href: "/labs/mtdbadger",
-    image: "/labs/mtdbadger.jpg",
-    cta: "How it works →",
-    external: false,
-  },
 ];
 
 export default function Labs() {

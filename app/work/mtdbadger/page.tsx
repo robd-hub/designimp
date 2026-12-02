@@ -10,12 +10,13 @@ export const metadata: Metadata = {
 };
 
 // From the project's README and handover (github.com/robd-hub/clearmtd: the repo keeps its old name). The site was
-// called ClearMTD until it moved to its own domain; /labs/clearmtd redirects here (next.config.ts).
+// called ClearMTD until it moved to its own domain. It was a Labs page until it moved here, to sit with the client work;
+// /labs/clearmtd and /labs/mtdbadger redirect here (next.config.ts).
 const LAB: Lab = {
   name: "MTDbadger",
-  track: "Labs · Making Tax Digital",
+  track: "My own project · Making Tax Digital",
   tagline: "Find Making Tax Digital software that fits, ranked by plain rules.",
-  image: "/labs/mtdbadger.jpg",
+  image: "/work/mtdbadger.jpg",
   intro: [
     "Making Tax Digital for Income Tax means UK sole traders and landlords keep digital records and send HMRC quarterly updates through recognised software. It started in April 2026 for people with qualifying income over £50,000, and reaches more people in April 2027 and April 2028.",
     "MTDbadger is an independent guide to that software. It tells you when MTD starts for you, then shows which tools fit the way you work, with the price and the catches on every card. It is not HMRC and not GOV.UK.",
@@ -39,6 +40,7 @@ const LAB: Lab = {
     { label: "Visit the site", href: "https://www.mtdbadger.co.uk" },
     { label: "See the code", href: "https://github.com/robd-hub/clearmtd" },
   ],
+  back: { label: "Home", href: "/#work" },
 };
 
 export default function MtdBadgerPage() {

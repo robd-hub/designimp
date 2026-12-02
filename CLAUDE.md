@@ -2,7 +2,7 @@
 
 # Design Imp (designimp.com)
 
-Rob's one-person studio site: fixed-price websites for small businesses (case studies: Ayuri Beauty, WellSway Dance Studio), an AI website assistant demo (`/demo`), lead generation (`/lead-generation`), and **Imp's High Street** (`/play`), a walkable 3D version of Lincoln where each client, service or landmark is a building. See `HANDOVER.md` for history, what is live and open ideas.
+Rob's one-person studio site: fixed-price websites for small businesses (case studies: Ayuri Beauty, WellSway Dance Studio, and Rob's own MTDbadger at `/work/mtdbadger`), an AI website assistant demo (`/demo`), lead generation (`/lead-generation`), and **Imp's High Street** (`/play`), a walkable 3D version of Lincoln where each client, service or landmark is a building. See `HANDOVER.md` for history, what is live and open ideas.
 
 Brand: dark with gold `#C8973A`. Owner: Rob (GitHub `robd-hub`).
 

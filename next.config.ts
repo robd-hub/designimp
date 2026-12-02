@@ -5,8 +5,9 @@ const nextConfig: NextConfig = {
     return [
       // The services page became the prices page.
       { source: "/services", destination: "/prices", permanent: true },
-      // ClearMTD became MTDbadger.
-      { source: "/labs/clearmtd", destination: "/labs/mtdbadger", permanent: true },
+      // ClearMTD became MTDbadger, then moved from Labs to the work pages.
+      { source: "/labs/clearmtd", destination: "/work/mtdbadger", permanent: true },
+      { source: "/labs/mtdbadger", destination: "/work/mtdbadger", permanent: true },
     ];
   },
 };
