@@ -37,10 +37,10 @@ const PROJECTS = [
     external: true,
   },
   {
-    name: "ClearMTD",
+    name: "MTDbadger",
     outcome: "An independent guide to Making Tax Digital software for UK sole traders and landlords, with honest rankings",
-    href: "/labs/clearmtd",
-    image: "/labs/clearmtd.jpg",
+    href: "/labs/mtdbadger",
+    image: "/labs/mtdbadger.jpg",
     cta: "How it works →",
     external: false,
   },
