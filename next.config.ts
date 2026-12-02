@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
       // ClearMTD became MTDbadger, then moved from Labs to the work pages.
       { source: "/labs/clearmtd", destination: "/work/mtdbadger", permanent: true },
       { source: "/labs/mtdbadger", destination: "/work/mtdbadger", permanent: true },
+      // Agent Parrot moved from Labs to the work pages too.
+      { source: "/labs/agent-parrot", destination: "/work/agent-parrot", permanent: true },
     ];
   },
 };
