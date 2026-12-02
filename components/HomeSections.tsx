@@ -93,6 +93,13 @@ const PROJECTS = [
     href: "/work/wellsway",
     image: "/work/wellswaydance.jpg",
   },
+  {
+    name: "MTDbadger",
+    what: "My own site · A guide to Making Tax Digital software",
+    proof: "15 tools compared, ranked by rules written on the site",
+    href: "/work/mtdbadger",
+    image: "/work/mtdbadger.jpg",
+  },
 ];
 
 const card =
@@ -123,7 +130,7 @@ export function RecentWork() {
         ))}
         <Link
           href="/get-started"
-          className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-foreground/25 p-8 text-center transition-colors hover:border-accent"
+          className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-foreground/25 p-8 text-center transition-colors hover:border-accent lg:col-span-3"
         >
           <p className="text-xl font-semibold text-foreground">Your business here?</p>
           <p className="mt-2 max-w-xs text-base text-muted">See what your site could look like before you spend anything.</p>
