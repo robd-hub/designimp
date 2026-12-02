@@ -4,20 +4,21 @@ import LabProject, { type Lab } from "@/components/LabProject";
 import CTA from "@/components/CTA";
 import Footer from "@/components/Footer";
 
-// The live site. Swap this one line for https://agentparrot.ai once that domain is live.
-const AGENT_PARROT_URL = "https://parrot.designimp.com";
+// The live site.
+const AGENT_PARROT_URL = "https://agentparrot.app";
 
 export const metadata: Metadata = {
   title: "Agent Parrot",
   description: "CoinGecko for AI agents: every agent tested and graded, ranked in one place, with reviews, health checks and a daily game.",
 };
 
-// From the project's README and handover (github.com/robd-hub/agent-parrot).
+// From the project's README and handover (github.com/robd-hub/agent-parrot). It was a Labs page until it became a working
+// site; it now sits with the client work, and /labs/agent-parrot redirects here (next.config.ts).
 const LAB: Lab = {
   name: "Agent Parrot",
-  track: "Labs · Built on Agent Report Card",
+  track: "My own project · Built on Agent Report Card",
   tagline: "CoinGecko for AI agents: every agent tested and graded.",
-  image: "/labs/agent-parrot.jpg",
+  image: "/work/agentparrot.jpg",
   intro: [
     "There are AI agents for every job now, spread across marketplaces, registries and on-chain directories, and no easy way to tell which ones actually do the work.",
     "Agent Parrot puts them in one place, the way CoinGecko does for coins. Tested agents are ranked in the Pecking Order by their Agent Report Card grade, and many more are pulled in from public directories with their price, uptime and code activity alongside.",
@@ -41,6 +42,7 @@ const LAB: Lab = {
     { label: "Visit the site", href: AGENT_PARROT_URL },
     { label: "See the code", href: "https://github.com/robd-hub/agent-parrot" },
   ],
+  back: { label: "Home", href: "/#work" },
 };
 
 export default function AgentParrotPage() {

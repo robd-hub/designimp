@@ -100,6 +100,13 @@ const PROJECTS = [
     href: "/work/mtdbadger",
     image: "/work/mtdbadger.jpg",
   },
+  {
+    name: "Agent Parrot",
+    what: "My own site · A directory of AI agents, tested and graded",
+    proof: "Every graded agent scored by two independent judges",
+    href: "/work/agent-parrot",
+    image: "/work/agentparrot.jpg",
+  },
 ];
 
 const card =
@@ -130,7 +137,7 @@ export function RecentWork() {
         ))}
         <Link
           href="/get-started"
-          className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-foreground/25 p-8 text-center transition-colors hover:border-accent lg:col-span-3"
+          className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-foreground/25 p-8 text-center transition-colors hover:border-accent sm:col-span-2"
         >
           <p className="text-xl font-semibold text-foreground">Your business here?</p>
           <p className="mt-2 max-w-xs text-base text-muted">See what your site could look like before you spend anything.</p>
