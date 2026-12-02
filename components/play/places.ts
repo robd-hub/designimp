@@ -266,7 +266,7 @@ export const PLACES: Place[] = [
       "An independent UK guide to Making Tax Digital for Income Tax, for sole traders and landlords. Check when you have to start, then compare HMRC-recognised software on price, year-end filing and free bank deals.",
       "Not HMRC and not GOV.UK. Some links are affiliate links, and they never change the order.",
     ],
-    link: { href: "https://mtdbadger.co.uk", label: "Visit MTDbadger", external: true },
+    link: { href: "https://www.mtdbadger.co.uk", label: "Visit MTDbadger", external: true },
   },
   {
     id: "hq",

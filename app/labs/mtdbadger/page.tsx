@@ -5,19 +5,20 @@ import CTA from "@/components/CTA";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "ClearMTD",
+  title: "MTDbadger",
   description: "An independent UK guide to Making Tax Digital for Income Tax software for sole traders and landlords: check your start date, filter 15 tools and compare them side by side.",
 };
 
-// From the project's README and handover (github.com/robd-hub/clearmtd).
+// From the project's README and handover (github.com/robd-hub/clearmtd: the repo keeps its old name). The site was
+// called ClearMTD until it moved to its own domain; /labs/clearmtd redirects here (next.config.ts).
 const LAB: Lab = {
-  name: "ClearMTD",
+  name: "MTDbadger",
   track: "Labs · Making Tax Digital",
   tagline: "Find Making Tax Digital software that fits, ranked by plain rules.",
-  image: "/labs/clearmtd.jpg",
+  image: "/labs/mtdbadger.jpg",
   intro: [
     "Making Tax Digital for Income Tax means UK sole traders and landlords keep digital records and send HMRC quarterly updates through recognised software. It started in April 2026 for people with qualifying income over £50,000, and reaches more people in April 2027 and April 2028.",
-    "ClearMTD is an independent guide to that software. It tells you when MTD starts for you, then shows which tools fit the way you work, with the price and the catches on every card. It is not HMRC and not GOV.UK.",
+    "MTDbadger is an independent guide to that software. It tells you when MTD starts for you, then shows which tools fit the way you work, with the price and the catches on every card. It is not HMRC and not GOV.UK.",
   ],
   steps: [
     { title: "Check your start date", body: "Pick your income band and whether you're a sole trader, a landlord or both, and it tells you when MTD applies and what to do before then." },
@@ -35,12 +36,12 @@ const LAB: Lab = {
     { name: "Vercel", body: "Hosting, with each change reviewed before it goes live." },
   ],
   links: [
-    { label: "Visit the site", href: "https://clearmtd.designimp.com" },
+    { label: "Visit the site", href: "https://www.mtdbadger.co.uk" },
     { label: "See the code", href: "https://github.com/robd-hub/clearmtd" },
   ],
 };
 
-export default function ClearMtdPage() {
+export default function MtdBadgerPage() {
   return (
     <>
       <Navbar />
