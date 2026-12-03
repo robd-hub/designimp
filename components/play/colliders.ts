@@ -187,10 +187,10 @@ function aroundClose(route: [number, number][]) {
   const south = MINSTER.south.map(yardBox),
     row = { x0: south[0].x0, x1: south.at(-1)!.x1, z0: south[0].z0, z1: south[0].z1 };
   const closed = aroundBox(aroundBox(aroundBox(aroundBox(route, cathedral, P.w / 2 + 0.6), gallery, 2), palace, 2.5), row, 1.5);
-  // and round the two sides of Danesgate and the runs of terraces along Clasketgate and Monks Road, turning on the
+  // and round the two sides of Danesgate (and of Michaelgate) and the runs of terraces along Clasketgate and Monks Road, turning on the
   // middle of the lane or the road (a few times over, as the way round one run can cut across another)
   const pass = (r: [number, number][]) =>
-    eastRows().reduce((acc, b) => aroundBox(acc, b, CLASKET.half + 0.4), DANES_ROWS.reduce((acc, b) => aroundBox(acc, b, DANESGATE.half), r));
+    eastRows().reduce((acc, b) => aroundBox(acc, b, CLASKET.half + 0.4), [...DANES_ROWS, ...michaelRows()].reduce((acc, b) => aroundBox(acc, b, DANESGATE.half), r));
   return untangle(pass(pass(pass(closed))));
 }
 // The passes can stack detours on one another, leaving a walk that goes up a lane and back down it again. Cut out any
@@ -712,6 +712,58 @@ const DANES_ROWS = [
   { x0: DANESGATE.x + DANESGATE.half, x1: DANESGATE.x + DANESGATE.half + DANES_DEEP, z0: -110, z1: DANESGATE.z1 },
 ];
 export const DANES_ROAD = { x0: DANESGATE.x - DANESGATE.half, x1: DANESGATE.x + DANESGATE.half, z0: DANESGATE.z0, z1: DANESGATE.z1 };
+
+// Michaelgate: the cobbled lane off the west side of Steep Hill, from the gap in its houses halfway up (opposite the
+// alley through to Danesgate) a short way west, then down the hill to West Parade at the foot. (The real Michaelgate
+// drops south-west off Steep Hill on a slant; here it turns square, as the map's lanes do.) Shops and houses line both
+// sides, laid out like Danesgate's, and the To Let plot (tolet-michaelgate) is at the foot of the west side, where the
+// lane levels out. It stands in place of a run of West Parade's terraces.
+const MG_LOT = footprint(PLACES.find((p) => p.id === "tolet-michaelgate")!);
+const MG_DEEP = 4,
+  MG_ALLEY = 2.6;
+export const MICHAELGATE = { x: PATH_X + 4.5 + MG_DEEP + 2.1, half: 2.1, z0: -105.8, z1: WEST_PARADE.z - WEST_PARADE.half };
+// the way in off Steep Hill, through the gap in its west row (houses at STREET_GAP)
+export const MICHAEL_STUB = { x0: MICHAELGATE.x + MICHAELGATE.half, x1: -4.3, z0: MICHAELGATE.z0, z1: MICHAELGATE.z0 + 2 * MICHAELGATE.half };
+// each run of plots: [side, z0, z1, plots]
+const MG_RUNS: [-1 | 1, number, number, number][] = [
+  [-1, MICHAELGATE.z0 - 2.2, -94.6, 3],
+  [-1, -94.6 + MG_ALLEY, MG_LOT.z0, 3],
+  [1, MICHAEL_STUB.z1, -89.6, 3],
+  [1, -89.6 + MG_ALLEY, MICHAELGATE.z1, 3],
+];
+export const MICHAEL_FRONTS = MG_RUNS.flatMap(([side, z0, z1, n]) =>
+  Array.from({ length: n }, (_, i) => {
+    const len = (z1 - z0) / n;
+    return { side, x: MICHAELGATE.x + side * (MICHAELGATE.half + MG_DEEP / 2), z: z0 + len * (i + 0.5), len, deep: MG_DEEP };
+  }),
+);
+export const MICHAEL_ROADS = [
+  { x0: MICHAELGATE.x - MICHAELGATE.half, x1: MICHAELGATE.x + MICHAELGATE.half, z0: MICHAELGATE.z0, z1: MICHAELGATE.z1 },
+  MICHAEL_STUB,
+];
+// For planning walks, each side as one block to go round, turning on the middle of the lane, Steep Hill or West
+// Parade: on the west, the whole side with its plot; on the east, its side and Steep Hill's west houses below the gap.
+const MICHAEL_ROWS = [
+  { x0: MICHAELGATE.x - MICHAELGATE.half - MG_DEEP, x1: MICHAELGATE.x - MICHAELGATE.half, z0: MICHAELGATE.z0 - 2.2, z1: MICHAELGATE.z1 },
+  { x0: MICHAELGATE.x + MICHAELGATE.half, x1: -4.3, z0: MICHAEL_STUB.z1, z1: MICHAELGATE.z1 },
+];
+// and the run of West Parade's houses opposite its foot, with the High Street's shops beside them, so walks coming down the lane go along West Parade to get
+// round them (worked out when first needed: the terraces are laid out further down)
+let MG_OPPOSITE: { x0: number; x1: number; z0: number; z1: number } | null = null;
+const michaelRows = () => {
+  if (!MG_OPPOSITE) {
+    const run = WEST_PARADE_TERRACES.filter((t) => t.z > WEST_PARADE.z && t.x > PATH_X).map(terraceBox);
+    MG_OPPOSITE = {
+      x0: Math.min(...run.map((b) => b.x0)),
+      x1: -DANESGATE.half, // on past the High Street's shops beside them, so the way round turns on the middle of the street
+      z0: Math.min(...run.map((b) => b.z0)),
+      z1: Math.max(...run.map((b) => b.z1)),
+    };
+  }
+  return [...MICHAEL_ROWS, MG_OPPOSITE];
+};
+const nearMichael = (x: number, z: number, pad: number) =>
+  [...MICHAEL_ROADS, ...MICHAEL_FRONTS.map(danesBox), MG_LOT].some((b) => x > b.x0 - pad && x < b.x1 + pad && z > b.z0 - pad && z < b.z1 + pad);
 
 // The Stonebow: the old city gate with the Guildhall above it, spanning the pedestrianised
 // High Street just north of the Post and the Town Hall, partway up to Steep Hill. As on the real
@@ -1377,7 +1429,7 @@ const WP_N = WEST_PARADE.z - WEST_PARADE.half - UP_SET,
   WP_S = WEST_PARADE.z + WEST_PARADE.half + UP_SET;
 export const WEST_PARADE_TERRACES: TerraceHouse[] = [
   ...terraceRow(-BOUND + 4, PATH_X - 2.5, (x) => [x, WP_N], 0, 400),
-  ...terraceRow(PATH_X + 2.5, -HIGH_ST - 5.5, (x) => [x, WP_N], 0, 440),
+  // (Michaelgate's foot stands where the next run was)
   ...terraceRow(-BOUND + 4, PATH_X - 2.5, (x) => [x, WP_S], Math.PI, 460),
   ...terraceRow(PATH_X + 2.5, -HIGH_ST - 5.5, (x) => [x, WP_S], Math.PI, 500),
 ];
@@ -1688,7 +1740,7 @@ const boxes = PLACES.filter((p) => !["tank", "gate", "arch", "market", "gatehous
     return [AIRFIELD.hangar, AIRFIELD.tower, AIRFIELD.heritage, AIRFIELD.guard, ...cars, ...AIRFIELD_FENCE].map((b) => toWorld(p, b));
   }
   return [{ x0: f.x0 - 0.4, x1: f.x1 + 0.4, z0: f.z0 - 0.4, z1: f.z1 + 0.4 }];
-}).concat(HOUSES.map((h) => ({ x0: h.x - HOUSE.d / 2, x1: h.x + HOUSE.d / 2, z0: h.z - HOUSE.w / 2, z1: h.z + HOUSE.w / 2 })), SHOPFRONTS.map((h) => ({ x0: h.x - h.deep / 2, x1: h.x + h.deep / 2, z0: h.z - h.len / 2, z1: h.z + h.len / 2 })), STALLS.map((s) => ({ x0: s.x - STALL.w / 2, x1: s.x + STALL.w / 2, z0: s.z - STALL.d / 2, z1: s.z + STALL.d / 2 })), WHARF_BARS.map(barBox), ST_MARKS.units.map(barBox), TERRACES.map(terraceBox), CASTLE_TERRACES.map(terraceBox), WEST_PARADE_TERRACES.map(terraceBox), EAST_TERRACES.map(terraceBox), SQUARE_FRONTS.map(frontBox), DANES_FRONTS.map(danesBox), TRITTON_BOXES, STONEBOW_PIERS, NEWPORT_PIERS, EXCHEQUER_BOXES, MINSTER.south.map(yardBox), [...MINSTER.closeWest, MINSTER.deanery, MINSTER.chancery, ...MINSTER.east].map(yardBox), RIVER_BOXES, WITHAM_BOXES, RAIL_FENCES, STATION_BOXES, DYKE_BOXES);
+}).concat(HOUSES.map((h) => ({ x0: h.x - HOUSE.d / 2, x1: h.x + HOUSE.d / 2, z0: h.z - HOUSE.w / 2, z1: h.z + HOUSE.w / 2 })), SHOPFRONTS.map((h) => ({ x0: h.x - h.deep / 2, x1: h.x + h.deep / 2, z0: h.z - h.len / 2, z1: h.z + h.len / 2 })), STALLS.map((s) => ({ x0: s.x - STALL.w / 2, x1: s.x + STALL.w / 2, z0: s.z - STALL.d / 2, z1: s.z + STALL.d / 2 })), WHARF_BARS.map(barBox), ST_MARKS.units.map(barBox), TERRACES.map(terraceBox), CASTLE_TERRACES.map(terraceBox), WEST_PARADE_TERRACES.map(terraceBox), EAST_TERRACES.map(terraceBox), SQUARE_FRONTS.map(frontBox), DANES_FRONTS.map(danesBox), MICHAEL_FRONTS.map(danesBox), TRITTON_BOXES, STONEBOW_PIERS, NEWPORT_PIERS, EXCHEQUER_BOXES, MINSTER.south.map(yardBox), [...MINSTER.closeWest, MINSTER.deanery, MINSTER.chancery, ...MINSTER.east].map(yardBox), RIVER_BOXES, WITHAM_BOXES, RAIL_FENCES, STATION_BOXES, DYKE_BOXES);
 
 const HIGH_STREET = { x0: -HIGH_ST, x1: HIGH_ST, z0: hill.z1, z1: -4.3 };
 const onRoad = (x: number, z: number) =>
@@ -1718,8 +1770,8 @@ const nearBuilding = (x: number, z: number, pad: number) =>
 // map was widened west (so they haven't moved), then a second lot fill the new strip.
 const OLD_BOUND = 76;
 const EMERGENCY_IDS = ["fire-station", "ambulance-station"];
-// The Theatre Royal, the Mint Wall, the Drill Hall, the Central Library, the two Labs shops and Agent Parrot and MTDbadger came later still.
-const LATER_IDS = ["theatre-royal", "mint-wall", "drill-hall", "central-library", "agent-report-card", "cheap-first", "agent-parrot", "mtdbadger"];
+// The Theatre Royal, the Mint Wall, the Drill Hall, the Central Library, the two Labs shops, Agent Parrot and MTDbadger, and Michaelgate's plot came later still.
+const LATER_IDS = ["theatre-royal", "mint-wall", "drill-hall", "central-library", "agent-report-card", "cheap-first", "agent-parrot", "mtdbadger", "tolet-michaelgate"];
 const nearLater = (x: number, z: number, pad: number) => LATER_IDS.map((id) => footprint(PLACES.find((p) => p.id === id)!)).some((b) => x > b.x0 - pad && x < b.x1 + pad && z > b.z0 - pad && z < b.z1 + pad);
 const OLD_AIRFIELD = { x0: -59, x1: -29, z0: 126, z1: 154 };
 // Ellis Mill stood a little further south, and Bailgate's west shops ran on north past where Westgate now comes in.
@@ -1767,7 +1819,7 @@ export const TREES: [number, number, number][] = (() => {
     }
   }
   // the streets down to Sincil Bank came later: the trees already there stay put, bar any in their way
-  return [...out.filter(([x, z]) => !nearSincil(x, z, 2) && !nearTritton(x, z, 2) && !nearAirfield(x, z, 3.5) && !nearEmergency(x, z, 2) && !nearCastleStreets(x, z, 2) && !nearMinsterMore(x, z, 2) && !nearWestParade(x, z, 2) && !nearEastStreets(x, z, 2) && !nearLater(x, z, 3.5)), ...YARD_TREES];
+  return [...out.filter(([x, z]) => !nearSincil(x, z, 2) && !nearTritton(x, z, 2) && !nearAirfield(x, z, 3.5) && !nearEmergency(x, z, 2) && !nearCastleStreets(x, z, 2) && !nearMinsterMore(x, z, 2) && !nearWestParade(x, z, 2) && !nearEastStreets(x, z, 2) && !nearMichael(x, z, 2) && !nearLater(x, z, 3.5)), ...YARD_TREES];
 })();
 
 const circles = TREES.map(([cx, cz, s]) => ({ cx, cz, r: 0.7 * s + 0.5 }));
