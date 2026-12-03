@@ -337,6 +337,20 @@ export default function Hud() {
                 ))}
               </ul>
             )}
+            {open.results && open.results.length > 0 && (
+              <div className={s.results}>
+                <h3>Results</h3>
+                <dl>
+                  {open.results.map((r) => (
+                    <div key={r.label}>
+                      <dt>{r.value}</dt>
+                      <dd>{r.label}</dd>
+                      <dd className={s.source}>Source: {r.source}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
             {open.id === "hq" && (
               <Link className={s.cta} href={mockupHref(yourShop)} onClick={() => track("play_card_link_clicked", { place: "hq-quote" })}>
                 {yourShop ? `Get a quote for ${yourShop}` : "Get a quote"} →
