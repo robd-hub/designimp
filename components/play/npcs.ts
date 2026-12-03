@@ -14,6 +14,7 @@ export type Npc = {
   path: [number, number][]; // walked as a loop
   speed: number;
   lines: string[];
+  extra?: boolean; // added to fill the streets; phones only show the first few (Townsfolk.tsx)
 };
 
 export const NPCS: Npc[] = [
@@ -258,6 +259,99 @@ export const NPCS: Npc[] = [
       "The coffee place by the way in does a decent flat white, if you don't mind queueing with the cars.",
       "That empty unit at the end has been to let for a while. Somebody ought to open something in it.",
     ],
+  },
+  // more people about town, all made up for the game. Phones only show the first few of these.
+  {
+    id: "joe",
+    name: "Joe",
+    shirt: 0xf26b21, // out for a run down the south road
+    legs: 0x1f2a4a,
+    skin: 0xc68a5e,
+    hair: 0x1a1320,
+    path: [[3.7, 24], [3.7, 120], [-3.7, 120], [-3.7, 24]],
+    speed: 3.2,
+    extra: true,
+    lines: ["Just doing my laps. Down to the stadium and back.", "Mind the level crossing. The barriers come down quick."],
+  },
+  {
+    id: "priya",
+    name: "Priya",
+    shirt: 0xe8b13a,
+    legs: 0x3a2a4a,
+    skin: 0xc68a5e,
+    hair: 0x1a1320,
+    path: [[-3.7, -14], [-3.7, -46], [3.7, -46], [3.7, -14]],
+    speed: 1.5,
+    extra: true,
+    lines: ["I'm just window shopping. I love the old buildings on this street.", "Have you tried the shops by the river? Lovely."],
+  },
+  {
+    id: "mabel",
+    name: "Mabel",
+    shirt: 0xb86fa8,
+    legs: 0x5a4a3a,
+    skin: 0xf2d0b5,
+    hair: 0xe5e1dc,
+    path: [[-12, 3.7], [-50, 3.7], [-50, -3.7], [-12, -3.7]],
+    speed: 1,
+    extra: true,
+    lines: ["No rush. I like a gentle wander down to the university.", "In my day you could hear the trains from here."],
+  },
+  {
+    id: "kai",
+    name: "Kai",
+    shirt: 0x2b59c3,
+    legs: 0x1a1320,
+    skin: 0xe0b58f,
+    hat: 0xd1242f,
+    path: [[62, -3.7], [14, -3.7], [14, 3.7], [62, 3.7]],
+    speed: 2,
+    extra: true,
+    lines: ["On my way to the station. Don't tell anyone I'm running late.", "The buses here are always on time. Unless they're not."],
+  },
+  {
+    id: "raj",
+    name: "Raj",
+    shirt: 0x2f8f5b,
+    legs: 0x4a3a2a,
+    skin: 0xc68a5e,
+    hair: 0x1a1320,
+    path: [[3.7, -58], [3.7, -110], [-3.7, -110], [-3.7, -58]],
+    speed: 1.4,
+    extra: true,
+    lines: ["Steep Hill is a real workout. Worth it for the view.", "The cathedral was the tallest building in the world for a few hundred years. Imagine that."],
+  },
+  {
+    id: "gwen",
+    name: "Gwen",
+    shirt: 0xd0202e,
+    legs: 0x2b3a55,
+    skin: 0xf2d0b5,
+    hair: 0xb8b0a6,
+    dog: 0xd8d2c4, // a little white terrier
+    path: (() => {
+      const loop = [...FOOTPATH_ROUTE, ...FOOTPATH_ROUTE.slice(1, -1).reverse()];
+      const k = Math.floor(loop.length / 2);
+      return [...loop.slice(k), ...loop.slice(0, k)];
+    })(),
+    speed: 1.2,
+    extra: true,
+    lines: ["She likes the swans. They don't like her.", "We do this walk every day, rain or shine."],
+  },
+  {
+    id: "omar",
+    name: "Omar",
+    shirt: 0x7a1f3d,
+    legs: 0x2b2633,
+    skin: 0xd9a37a,
+    hair: 0x33211a,
+    path: Array.from({ length: 12 }, (_, i) => {
+      const a = (-i / 12) * Math.PI * 2;
+      return [ROUNDABOUT.x + Math.cos(a) * 7.5, ROUNDABOUT.z + Math.sin(a) * 7.5] as [number, number];
+    }),
+    speed: 1.3,
+    extra: true,
+    lines: ["That tank is bigger than it looks in photos.", "Roundabouts are a lot calmer on foot."],
   },
 ];
 

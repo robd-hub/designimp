@@ -16,6 +16,7 @@ import { game, usePlay, placeEvents, zoomBy, walkRoute, isMatchday } from "./sto
 import Imp from "./Imp";
 import Hunt from "./Hunt";
 import Ghost from "./Ghost";
+import Fox from "./Fox";
 import Birds from "./Birds";
 import Railway from "./Railway";
 import Cars from "./Cars";
@@ -1110,6 +1111,7 @@ export default function Town({ font }: { font: string }) {
       {signsReady && <TaxiRank font={font} />}
       <Hunt reduce={reduce} />
       {night && <Ghost reduce={reduce} />}
+      {night && <Fox reduce={reduce} />}
       <Birds reduce={reduce} sky={wx.sky} night={night} />
       <Imp reduce={reduce} />
       <Soundscape />
