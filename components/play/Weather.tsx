@@ -160,10 +160,10 @@ export function useSky(night: boolean) {
 // falling) for anyone who prefers reduced motion.
 const BOX = 56,
   HIGH = 26;
-function Fall({ snow, heavy, reduce }: { snow: boolean; heavy: boolean; reduce: boolean }) {
+function Fall({ snow, heavy, reduce, light = false }: { snow: boolean; heavy: boolean; reduce: boolean; light?: boolean }) {
   const mesh = useRef<THREE.InstancedMesh>(null!);
   const phone = useMemo(() => window.matchMedia("(pointer: coarse), (max-width: 600px)").matches, []);
-  const count = Math.round((snow ? 700 : 1100) * (phone ? 0.4 : 1) * (heavy ? 1.3 : 1));
+  const count = Math.round((snow ? 700 : 1100) * (phone ? 0.4 : 1) * (heavy ? 1.3 : 1) * (light ? 0.45 : 1));
   const seeds = useMemo(() => {
     const a = new Float32Array(count * 4);
     const rand = seeded(count);
@@ -221,8 +221,12 @@ function Fall({ snow, heavy, reduce }: { snow: boolean; heavy: boolean; reduce: 
 export function Weather({ reduce }: { reduce: boolean }) {
   useLoadWeather();
   const sky = useWeather((w) => (w.fx && w.now ? w.now.sky : "clear"));
+  const season = usePlay((s) => s.season);
+  const fx = useWeather((w) => w.fx);
   if (sky === "rain" || sky === "storm") return <Fall key="rain" snow={false} heavy={sky === "storm"} reduce={reduce} />;
   if (sky === "snow") return <Fall key="snow" snow heavy={false} reduce={reduce} />;
+  // December: a gentle fall of snow whenever it isn't raining or foggy (follows the weather-effects switch; ?season=off for none)
+  if (season === "xmas" && fx && (sky === "clear" || sky === "cloudy")) return <Fall key="flurry" snow heavy={false} light reduce={reduce} />;
   return null;
 }
 
