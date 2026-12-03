@@ -32,11 +32,15 @@ const GLOW: [number, number, number][] = [
   [STONE_DARK, 0xffa52e, 0.7],
   [SIGNAL_GREEN, 0x5dff8a, 1],
 ];
-export function setNightGlow(on: boolean) {
+let glowAmount = -1;
+export function setNightGlow(amount: number | boolean) {
+  const k = typeof amount === "boolean" ? (amount ? 1 : 0) : amount;
+  if (Math.abs(k - glowAmount) < 0.002) return; // called every frame by the day cycle
+  glowAmount = k;
   for (const [c, e, i] of GLOW) {
     const m = toon(c);
     m.emissive.setHex(e);
-    m.emissiveIntensity = on ? i : 0;
+    m.emissiveIntensity = i * k;
   }
 }
 
