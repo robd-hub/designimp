@@ -22,6 +22,9 @@ export type Place = {
   intro: string[];
   items?: PlaceItem[];
   link?: { href: string; label: string; external?: boolean };
+  // Verified client results. Only add a figure that comes from a published case study or a measurement Rob can
+  // point to, and always say where it's from and when it was checked. Never estimate. No results = no section.
+  results?: { value: string; label: string; source: string }[];
   season?: "xmas"; // only in town at its time of year (or with ?season=xmas while developing)
 };
 
@@ -55,6 +58,10 @@ export const PLACES: Place[] = [
       { title: "Custom website with direct booking", detail: "Customers reserve appointments instantly, no phone call needed." },
       { title: "Google Maps optimisation", detail: "A built-out Business Profile that surfaces the salon in local search." },
       { title: "High-quality social presence", detail: "Consistent content that built trust and brought people through the door." },
+    ],
+    results: [
+      { value: "3 months", label: "From launch to fully booked", source: "Ayuri Beauty case study on designimp.com, checked 3 Dec 2026" },
+      { value: "2nd salon", label: "Already in planning", source: "Ayuri Beauty case study on designimp.com, checked 3 Dec 2026" },
     ],
     link: { href: "/work/ayuri-beauty", label: "Read the case study" },
   },
