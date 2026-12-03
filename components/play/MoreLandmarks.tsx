@@ -5,10 +5,10 @@ import * as THREE from "three";
 import { useFrame, type ThreeElements } from "@react-three/fiber";
 import type { Place } from "./places";
 import { footprint } from "./places";
-import { Part, geo, toon, signTexture, INK, WINDOW, LAMP, STONE, STONE_DARK } from "./toon";
+import { Part, geo, toon, signTexture, INK, WINDOW, LAMP, STONE_DARK } from "./toon";
 import { placeEvents } from "./store";
 import { EXTRA_BOXES, seeded } from "./colliders";
-import { groundY, groundTilt, Strip } from "./terrain";
+import { groundY } from "./terrain";
 
 type V3 = [number, number, number];
 type Props = { p: Place; font: string; reduce: boolean };
@@ -134,117 +134,6 @@ export function Mill({ p, font, reduce }: Props) {
       </group>
       {/* an old millstone propped by the door */}
       <Part geometry={geo.cyl(0.75, 0.75, 0.25, 16)} color={0x9d968a} outline={0.03} position={[1.9, 0.75, 2.2]} rotation={[Math.PI / 2, 0, 0.5]} />
-    </group>
-  );
-}
-
-// ---------------------------------------------------------------------------------------------
-// The Arboretum: a railed Victorian park on the hillside, with its gates facing the door (south onto Monks Road, or
-// west when turned that way), a path in past the stone lion to the octagonal bandstand, a pond and plenty of trees.
-// Drawn in world axes (its lawn follows the slope, which only runs north-south).
-const RAIL_GREEN = 0x2f4a3a;
-const LAWN = 0x7cc46a;
-const GRAVEL = 0xe0d2b4;
-export function Park({ p, font }: Props) {
-  const sign = useSign(p.name, "#2f4a3a", font);
-  const y = lift(p);
-  const f = footprint(p);
-  const hw = (f.x1 - f.x0) / 2,
-    hd = (f.z1 - f.z0) / 2;
-  const GATE = 1.8; // half the width of the gateway in the railings
-  const south = Math.abs(p.rot) < 0.1; // gates on the south side, onto Monks Road, rather than the west
-  const ox = south ? -2.5 : 0; // and the layout inside shifted so the path north from the gates is in line with them
-  const { posts, rails } = useMemo(() => {
-    const posts: Inst[] = [],
-      rails: Inst[] = [];
-    const add = (x: number, z: number, along: "x" | "z") => {
-      posts.push({ at: [x, y(z) + 0.55, z] });
-      if (along === "x") rails.push({ at: [x + 0.5, y(z) + 1.05, z], scale: [1, 1, 1] });
-      else rails.push({ at: [x, y(z + 0.5) + 1.05, z + 0.5], rot: [groundTilt(p.z + z + 0.5), Math.PI / 2, 0] });
-    };
-    for (let x = -hw; x < hw; x += 1) {
-      add(x, -hd, "x");
-      if (!south || Math.abs(x + 0.5) > GATE) add(x, hd, "x");
-    }
-    for (let z = -hd; z < hd; z += 1) {
-      if (south || Math.abs(z + 0.5) > GATE) add(-hw, z, "z");
-      add(hw, z, "z");
-    }
-    return { posts, rails };
-  }, [p]); // eslint-disable-line react-hooks/exhaustive-deps
-  const trees = useMemo(() => {
-    const rand = seeded(73);
-    const out: { x: number; z: number; s: number }[] = [];
-    const clear = (x: number, z: number) =>
-      Math.hypot(x - 2.5 - ox, z + 2.5) > 4.2 && Math.hypot(x - 3.5 - ox, z - 5.5) > 3.6 && (south || Math.abs(z) > 1.8) && Math.abs(x - 2.5 - ox) > 1.6 && !(x < -2 + ox && x > -5 + ox && Math.abs(z - 2.6) < 2);
-    for (let tries = 0; out.length < Math.round((hw * hd) / 6) && tries < 1200; tries++) {
-      const x = -hw + 1.6 + rand() * (2 * hw - 3.2),
-        z = -hd + 1.6 + rand() * (2 * hd - 3.2);
-      if (!clear(x, z) || out.some((t) => Math.hypot(t.x - x, t.z - z) < 3)) continue;
-      out.push({ x, z, s: 0.8 + rand() * 0.6 });
-    }
-    return out;
-  }, [hw, hd, south, ox]);
-  const trunks = useMemo(() => trees.map((t) => ({ at: [t.x, y(t.z) + 0.8 * t.s, t.z] as V3, scale: [t.s, t.s, t.s] as V3 })), [trees]); // eslint-disable-line react-hooks/exhaustive-deps
-  const crowns = useMemo(() => trees.map((t, i) => ({ at: [t.x, y(t.z) + 2.3 * t.s, t.z] as V3, scale: [t.s, t.s * (i % 3 ? 1 : 1.35), t.s] as V3 })), [trees]); // eslint-disable-line react-hooks/exhaustive-deps
-  const band = { x: 2.5 + ox, z: -2.5 },
-    lion = { x: -3.5 + ox, z: 2.6 },
-    pond = { x: 3.5 + ox, z: 5.5 };
-  return (
-    <group position={[p.x, 0, p.z]} {...placeEvents(p)}>
-      <Strip w={2 * hw} d={2 * hd} color={LAWN} y={0.03} wz={p.z} />
-      {/* gravel paths: in from the gates, and across the park north to south */}
-      {!south && <Strip w={hw + 2.5} d={1.6} color={GRAVEL} x={(-hw + 2.5) / 2} y={0.06} wz={p.z} />}
-      <Strip w={1.6} d={2 * hd - 0.6} color={GRAVEL} x={2.5 + ox} z={south ? 0.3 : 0} y={0.05} wz={p.z} />
-      <Many geometry={geo.box(0.12, 1.1, 0.12)} color={RAIL_GREEN} list={posts} />
-      <Many geometry={geo.box(1, 0.08, 0.08)} color={RAIL_GREEN} list={rails} />
-      {/* stone gate piers with the name on an iron arch between them */}
-      {south ? (
-        <>
-          {[-1, 1].map((s) => (
-            <Part key={s} geometry={geo.box(0.7, 2.4, 0.7)} color={STONE} outline={0.04} position={[s * (GATE + 0.2), y(hd) + 1.1, hd]} />
-          ))}
-          <Part geometry={geo.box(2 * GATE + 0.8, 0.14, 0.14)} color={RAIL_GREEN} outline={0.02} position={[0, y(hd) + 2.9, hd]} />
-          <Sign map={sign} w={3} h={0.75} position={[0, y(hd) + 2.45, hd + 0.09]} />
-        </>
-      ) : (
-        <>
-          {[-1, 1].map((s) => (
-            <Part key={s} geometry={geo.box(0.7, 2.4, 0.7)} color={STONE} outline={0.04} position={[-hw, y(s * GATE) + 1.1, s * (GATE + 0.2)]} />
-          ))}
-          <Part geometry={geo.box(0.14, 0.14, 2 * GATE + 0.8)} color={RAIL_GREEN} outline={0.02} position={[-hw, y(0) + 2.9, 0]} />
-          <Sign map={sign} w={3} h={0.75} position={[-hw - 0.09, y(0) + 2.45, 0]} rotation-y={-Math.PI / 2} />
-        </>
-      )}
-      {/* the octagonal bandstand */}
-      <group position={[band.x, y(band.z), band.z]}>
-        <Part geometry={geo.cyl(2.2, 2.35, 1, 8)} color={STONE} outline={0.05} position-y={0.1} />
-        {Array.from({ length: 8 }, (_, i) => {
-          const a = (i * Math.PI) / 4 + Math.PI / 8;
-          return <mesh key={i} geometry={geo.cyl(0.08, 0.08, 2.1, 6)} material={toon(0xf2ead8)} position={[Math.sin(a) * 1.9, 1.65, Math.cos(a) * 1.9]} />;
-        })}
-        <Part geometry={geo.cyl(2.45, 2.45, 0.25, 8)} color={0xf2ead8} outline={0.04} position-y={2.75} />
-        <Part geometry={geo.cone(2.5, 1.4, 8)} color={0x2f6d55} outline={0.05} position-y={3.55} />
-        <Part geometry={geo.sphere(0.2, 8, 6)} color={0xc8973a} outline={0.03} position-y={4.35} />
-      </group>
-      {/* the stone lion on his plinth, looking out towards the gates */}
-      <group position={[lion.x, y(lion.z), lion.z]} rotation-y={south ? 0 : -Math.PI / 2}>
-        <Part geometry={geo.box(1.3, 1.3, 2.3)} color={STONE_DARK} outline={0.04} position-y={0.45} />
-        <group position-y={1.1}>
-          <Part geometry={geo.box(0.8, 0.55, 1.6)} color={STONE} outline={0.04} position={[0, 0.3, -0.1]} />
-          <Part geometry={geo.sphere(0.5, 12, 10)} color={STONE_DARK} outline={0.04} position={[0, 0.75, 0.65]} />
-          <Part geometry={geo.sphere(0.32, 10, 8)} color={STONE} outline={0.03} position={[0, 0.8, 0.98]} />
-          <Part geometry={geo.box(0.7, 0.25, 0.5)} color={STONE} outline={0.03} position={[0, 0.12, 1]} />
-          <mesh geometry={geo.box(0.08, 0.08, 0.6)} material={toon(STONE_DARK)} position={[0.3, 0.45, -1]} rotation-x={0.6} />
-        </group>
-      </group>
-      {/* the pond, with a stone kerb */}
-      <group position={[pond.x, y(pond.z), pond.z]} rotation-x={groundTilt(p.z + pond.z)} scale={[1.25, 1, 0.85]}>
-        <Part geometry={geo.cyl(2.3, 2.3, 0.2, 20)} color={STONE_DARK} outline={0.03} position-y={0.05} />
-        <mesh geometry={geo.cyl(2, 2, 0.2, 20)} material={toon(0x3aa6e8)} position-y={0.09} />
-      </group>
-      <Many geometry={geo.cyl(0.18, 0.24, 1.6, 6)} color={0x6b4a2e} list={trunks} />
-      <Many geometry={geo.sphere(1.25, 10, 8)} color={0x3f8f3a} list={crowns} />
     </group>
   );
 }
