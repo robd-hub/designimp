@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { Part, geo, INK, STONE } from "./toon";
 import { game, usePlay, nearestPlace, nearestNpc, autoWalking, DOORS } from "./store";
+import { PLACES } from "./places";
 import { npcPos } from "./npcs";
 import { atBarrier, blocked, crossings, settleLevel } from "./colliders";
 import { groundY, groundTilt, liftY } from "./terrain";
@@ -20,6 +21,15 @@ const WAVE_FOR = 1.6;
 const want = new THREE.Vector3();
 const look = new THREE.Vector3();
 const TURN = 2.4; // street view turn speed, radians a second
+// The top of the cathedral's central tower (drawn in Cathedral, Town.tsx: over the main crossing, 30 in from the east
+// end, its parapet 37.6 up), where the tower view looks out from.
+const CATH = PLACES.find((p) => p.kind === "cathedral")!;
+const CROSS = -CATH.d / 2 + 30;
+const TOWER_TOP = new THREE.Vector3(CATH.x + Math.sin(CATH.rot) * CROSS, groundY(CATH.z) + 37.6 + 4.5, CATH.z + Math.cos(CATH.rot) * CROSS);
+// The cathedral is up in the north-east corner of the map, so the view turns only across the town side of it: from
+// west-north-west (past the castle) round through south (down Steep Hill) to south-south-east. Facing: 0 is south, -PI/2 west.
+export const TOWER_ARC = { from: -0.62 * Math.PI, to: 0.18 * Math.PI };
+const PAN = 0.07; // the slow sweep when left alone up there, radians a second
 const STEER = [0.5, -0.5, 1, -1, 1.5, -1.5];
 
 // The town guide: the Design Imp logo come to life, with a nod to the Lincoln Imp carving: horns, a grin, and when
@@ -43,6 +53,8 @@ export default function Imp({ reduce }: { reduce: boolean }) {
   const waveUntil = useRef(0);
   const wasOpen = useRef(false);
   const now = useRef(0);
+  const towerIdle = useRef(0); // seconds up the tower without turning
+  const panDir = useRef(1); // which way the slow sweep is going
   const wave = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
     waveUntil.current = now.current + WAVE_FOR;
@@ -52,11 +64,27 @@ export default function Imp({ reduce }: { reduce: boolean }) {
   useFrame(({ camera, size, clock }, delta) => {
     const dt = Math.min(delta, 0.05);
     const k = game.keys;
-    const { open, near, nearNpc, talk, setNear, openPlace, startTalk, endTalk, street } = usePlay.getState();
+    const { open, near, nearNpc, talk, setNear, openPlace, startTalk, endTalk, street, tower } = usePlay.getState();
     let vx = 0,
       vz = 0,
       steered = false; // street view: keys drive along the facing, so don't re-face to the motion
-    if (!open && street) {
+    if (tower) {
+      // up the tower: keys, the joystick or a drag turn the view; left alone, it slowly turns by itself
+      let turn = 0;
+      if (k.a || k.arrowleft) turn += 1;
+      if (k.d || k.arrowright) turn -= 1;
+      if (!turn && Math.abs(game.joy.x) > 0.2) turn = -game.joy.x;
+      if (turn) {
+        game.face += turn * TURN * 0.5 * dt;
+        towerIdle.current = 0;
+      } else if ((towerIdle.current += dt) > 3 && !reduce) {
+        game.face += panDir.current * PAN * dt;
+        if (game.face > TOWER_ARC.to) panDir.current = -1;
+        if (game.face < TOWER_ARC.from) panDir.current = 1;
+      }
+      game.face = Math.min(TOWER_ARC.to, Math.max(TOWER_ARC.from, game.face));
+      game.pitch = Math.min(0, Math.max(-0.7, game.pitch));
+    } else if (!open && street) {
       let fwd = 0,
         turn = 0;
       if (k.w || k.arrowup) fwd += 1;
@@ -197,8 +225,8 @@ export default function Imp({ reduce }: { reduce: boolean }) {
     blob.current.rotation.x = -Math.PI / 2 + groundTilt(pos.z);
 
     if (talk && npcPos.get(talk.npc.id)!.distanceTo(pos) > 4) endTalk();
-    // no "Enter …" prompts for places passed on the way somewhere
-    const busy = open || autoWalking();
+    // no "Enter …" prompts for places passed on the way somewhere, or while up the tower
+    const busy = open || tower || autoWalking();
     const nn = busy ? null : nearestNpc();
     const n = busy || nn ? null : nearestPlace();
     if (n !== near || nn !== nearNpc) setNear(n, nn);
@@ -206,10 +234,20 @@ export default function Imp({ reduce }: { reduce: boolean }) {
     body.current.visible = blob.current.visible = !street;
     // Street view sees wider (and zoom widens or narrows it); the map view keeps a tight lens.
     const cam = camera as THREE.PerspectiveCamera;
-    const fov = street ? Math.min(100, Math.max(40, 62 * game.zoom * (size.width < size.height ? 1.35 : 1))) : 45;
+    const fov = street ? Math.min(100, Math.max(40, 62 * game.zoom * (size.width < size.height ? 1.35 : 1))) : tower ? (size.width < size.height ? 75 : 55) : 45;
     if (Math.abs(cam.fov - fov) > 0.01) {
       cam.fov = fov;
       cam.updateProjectionMatrix();
+    }
+    if (tower) {
+      // At the parapet on the side we're looking out of, a little above it.
+      const fx = Math.sin(game.face),
+        fz = Math.cos(game.face);
+      want.set(TOWER_TOP.x + fx * 2.4, TOWER_TOP.y, TOWER_TOP.z + fz * 2.4);
+      camera.position.copy(want);
+      look.set(want.x + fx, want.y + Math.tan(game.pitch), want.z + fz);
+      camera.lookAt(look);
+      return;
     }
     if (street) {
       // Eyes just in front of the imp's face, looking where it faces.

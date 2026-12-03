@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { PLACES, hex, inSeason, currentSeason, shopSign, type Place } from "./places";
-import { usePlay, walkTo, zoomBy, keepHover, leaveCard, autoWalking, hasShopLink } from "./store";
+import { game, usePlay, walkTo, zoomBy, keepHover, leaveCard, autoWalking, hasShopLink } from "./store";
 import { HIDDEN } from "./hidden";
 import HuntPanel from "./HuntPanel";
 import PlayLeadForm from "./PlayLeadForm";
@@ -113,6 +113,7 @@ export default function Hud() {
     const onKey = (e: KeyboardEvent) => {
       const st = usePlay.getState();
       if (e.key === "Escape") {
+        st.setTower(false);
         st.setBadge(false);
         st.close();
         st.endTalk();
@@ -193,6 +194,7 @@ export default function Hud() {
         ))}
       </nav>
       <TourBar />
+      <TowerBar />
       <Minimap />
       <div className={s.zoom}>
         <button className={s.card} onClick={() => zoomBy(-0.3)} aria-label="Zoom in">
@@ -362,6 +364,11 @@ export default function Hud() {
                 {yourShop ? `Get a quote for ${yourShop}` : "Get a quote"} →
               </Link>
             )}
+            {open.kind === "cathedral" && (
+              <button className={s.cta} onClick={() => usePlay.getState().setTower(true)}>
+                Climb the central tower ↑
+              </button>
+            )}
             {open.kind === "lot" && <PlayLeadForm lot={open.id} styler />}
             {open.link?.external ? (
               <a className={s.cta} href={open.link.href} target="_blank" rel="noopener noreferrer" onClick={() => track("play_external_link_clicked", { place: open.id })}>
@@ -379,5 +386,31 @@ export default function Hud() {
       </aside>
       <TaxiRide />
     </>
+  );
+}
+
+// Up the cathedral's central tower: what you're looking at, buttons to turn, and the way down.
+function TowerBar() {
+  const tower = usePlay((st) => st.tower);
+  if (!tower) return null;
+  const turn = (by: number) => {
+    game.face += by;
+  };
+  return (
+    <div className={`${s.card} ${s.tourBar}`} role="status" aria-live="polite">
+      <small>Lincoln Cathedral · the central tower</small>
+      <b>The view over Lincoln</b>
+      <div>
+        <button className={s.skip} onClick={() => turn(Math.PI / 4)} aria-label="Turn left">
+          ◀ Turn
+        </button>
+        <button className={s.skip} onClick={() => turn(-Math.PI / 4)} aria-label="Turn right">
+          Turn ▶
+        </button>
+        <button className={s.cta} onClick={() => usePlay.getState().setTower(false)}>
+          Come down ↓
+        </button>
+      </div>
+    </div>
   );
 }

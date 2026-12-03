@@ -970,7 +970,7 @@ function dragLook(el: HTMLElement) {
   el.addEventListener("pointerdown", (e) => down.set(e.pointerId, { x: e.clientX, y: e.clientY }));
   el.addEventListener("pointermove", (e) => {
     const last = down.get(e.pointerId);
-    if (!last || down.size !== 1 || !usePlay.getState().street) return;
+    if (!last || down.size !== 1 || !(usePlay.getState().street || usePlay.getState().tower)) return;
     game.face -= (e.clientX - last.x) * 0.006;
     game.pitch = Math.min(0.6, Math.max(-0.5, game.pitch - (e.clientY - last.y) * 0.004));
     down.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -1009,6 +1009,7 @@ export default function Town({ font }: { font: string }) {
   const [signsReady, setSignsReady] = useState(false);
   const night = usePlay((s) => s.night);
   const street = usePlay((s) => s.street);
+  const tower = usePlay((s) => s.tower);
   const season = usePlay((s) => s.season);
   const wx = useSky();
 
@@ -1037,7 +1038,7 @@ export default function Town({ font }: { font: string }) {
   }, []);
 
   const onGround = (e: ThreeEvent<MouseEvent>) => {
-    if (e.delta > 8) return;
+    if (e.delta > 8 || usePlay.getState().tower) return;
     usePlay.getState().close();
     usePlay.getState().endTalk();
     const to = e.point.clone().setY(0);
@@ -1067,8 +1068,9 @@ export default function Town({ font }: { font: string }) {
     >
       <DayCycle />
       <color attach="background" args={["#7ccaff"]} />
-      {(street || wx.fog) && <fog attach="fog" args={["#7ccaff", ...(wx.fog && (!street || wx.fog[1] < 150) ? wx.fog : ([30, 150] as const))]} />}
-      {street && <Hills />}
+      {(street || wx.fog) && !tower && <fog attach="fog" args={["#7ccaff", ...(wx.fog && (!street || wx.fog[1] < 150) ? wx.fog : ([30, 150] as const))]} />}
+      {tower && <fog attach="fog" args={["#7ccaff", ...(wx.fog && wx.fog[1] < 320 ? wx.fog : ([90, 320] as const))]} />}
+      {(street || tower) && <Hills />}
       <SkyLight />
       <Sun />
       <Strip w={SIZE} d={DEPTH} color={0x6fd36b} x={MID_X} z={MID_Z} onClick={onGround} />
