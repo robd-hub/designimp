@@ -777,6 +777,8 @@
     transform: none;
     width: calc(100% - 150px);
     bottom: calc(var(--nav-h, 48px) + 30px + env(safe-area-inset-bottom, 0px));
+  }
+}
 
 /* Imp hunt: clue list and "found one" toast */
 .hunt {
