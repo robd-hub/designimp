@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
@@ -316,10 +316,21 @@ function Hair({ color, style }: { color: number; style?: string }) {
   );
 }
 
+// On a phone or tablet only the first few of the extra townsfolk are about; the rest are parked far off the map so
+// the cars and the Imp never meet them.
+const PHONE_EXTRAS = 3;
 export default function Townsfolk({ reduce }: { reduce: boolean }) {
+  const shown = useMemo(() => {
+    const lite = window.matchMedia("(pointer: coarse), (max-width: 600px)").matches;
+    let extras = 0;
+    return NPCS.filter((n) => !n.extra || !lite || ++extras <= PHONE_EXTRAS);
+  }, []);
+  useEffect(() => {
+    for (const n of NPCS) if (!shown.includes(n)) npcPos.get(n.id)!.set(1e5, 0, 1e5);
+  }, [shown]);
   return (
     <>
-      {NPCS.map((n) => (
+      {shown.map((n) => (
         <Person key={n.id} npc={n} reduce={reduce} />
       ))}
     </>

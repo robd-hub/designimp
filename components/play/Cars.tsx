@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { Part, geo, toon, LAMP } from "./toon";
@@ -79,14 +79,19 @@ const toTritton: Pt[] = [
   [-BOUND - OFF, LANE],
 ];
 
-type Route = { color: number; route: Pt[]; bus?: { decker: boolean }; stop?: Pt };
+// start: where along its route (0 to 1) it begins. extra: traffic added to busy the roads, and lite: the extra cars
+// phones keep, since the rest are left out there to spare their battery.
+type Route = { color: number; route: Pt[]; bus?: { decker: boolean }; stop?: Pt; start?: number; extra?: boolean; lite?: boolean };
+// through town westbound and out past the roundabout
+const WEST: Pt[] = [[EAST + OFF, LANE], [RX + ROUNDABOUT.edge, LANE], ...westbound, [RX - ROUNDABOUT.edge, LANE], [-BOUND - OFF, LANE]];
+// in from the west, round the roundabout, then right at the T junction and over the level crossing down the south road
+const SOUTHBOUND: Pt[] = [[-BOUND - OFF, -LANE], [RX - ROUNDABOUT.edge, -LANE], ...eastbound, [RX + ROUNDABOUT.edge, -LANE], ...arc(-3, 3, 4.5, 0, Math.PI / 2), [LANE, SOUTH + OFF]];
+// up the south road, then right at the T junction towards the station
+const NORTHBOUND: Pt[] = [[-LANE, SOUTH + OFF], ...arc(3, 3, 4.5, (3 * Math.PI) / 2, 2 * Math.PI), [EAST + OFF, -LANE]];
 const ROUTES: Route[] = [
-  // through town westbound and out past the roundabout
-  { color: 0xe03a3e, route: [[EAST + OFF, LANE], [RX + ROUNDABOUT.edge, LANE], ...westbound, [RX - ROUNDABOUT.edge, LANE], [-BOUND - OFF, LANE]] },
-  // in from the west, round the roundabout, then right at the T junction and over the level crossing down the south road
-  { color: 0x2b59c3, route: [[-BOUND - OFF, -LANE], [RX - ROUNDABOUT.edge, -LANE], ...eastbound, [RX + ROUNDABOUT.edge, -LANE], ...arc(-3, 3, 4.5, 0, Math.PI / 2), [LANE, SOUTH + OFF]] },
-  // up the south road, then right at the T junction towards the station
-  { color: 0xffb627, route: [[-LANE, SOUTH + OFF], ...arc(3, 3, 4.5, (3 * Math.PI) / 2, 2 * Math.PI), [EAST + OFF, -LANE]] },
+  { color: 0xe03a3e, route: WEST },
+  { color: 0x2b59c3, route: SOUTHBOUND },
+  { color: 0xffb627, route: NORTHBOUND },
   // a single decker in from the west, round the roundabout, through the bus station and back out the way it came
   {
     color: 0x2f8f5b,
@@ -102,6 +107,14 @@ const ROUTES: Route[] = [
   // two cars out to Tritton Retail Park and its drive-through, one behind the other
   { color: 0x1fb5a8, route: toTritton, stop: [WINDOW_X, DRIVE_Z] },
   { color: 0xf4f1ea, route: toTritton, stop: [WINDOW_X, DRIVE_Z] },
+  // more traffic on the same roads, in other colours and spread out along them
+  { color: 0x7a3fb0, route: WEST, start: 0.62, extra: true, lite: true },
+  { color: 0x3aa655, route: SOUTHBOUND, start: 0.82, extra: true, lite: true },
+  { color: 0xf28c28, route: NORTHBOUND, start: 0.1, extra: true },
+  { color: 0x9aa5b1, route: WEST, start: 0.92, extra: true },
+  { color: 0x1d2440, route: SOUTHBOUND, start: 0.4, extra: true },
+  { color: 0xe8679c, route: NORTHBOUND, start: 0.88, extra: true },
+  { color: 0x8c6a3f, route: SOUTHBOUND, start: 0.12, extra: true },
 ];
 const BUS_LEN = 8;
 const BUS_DWELL = 6; // seconds waiting at the bay
@@ -211,11 +224,16 @@ function Bus({ color, decker }: { color: number; decker: boolean }) {
 }
 
 export default function Cars({ reduce }: { reduce: boolean }) {
+  // on a phone or tablet only the extra cars marked lite are on the road
+  const on = useMemo(() => {
+    const lite = window.matchMedia("(pointer: coarse), (max-width: 600px)").matches;
+    return ROUTES.map((r) => !r.extra || !lite || !!r.lite);
+  }, []);
   const groups = useRef<(THREE.Group | null)[]>([]);
   // d is the distance along the route, v the speed, wait the pause before setting off again and dwell the time
   // left at the bus stop; they start spread out along their routes so the roads aren't empty when the town loads,
   // the buses a little way short of the bus station
-  const st = useRef(PATHS.map((p, i) => ({ d: ROUTES[i].bus ? p.bays[0] - 30 - (i % 2) * 45 : ROUTES[i].stop ? p.bays[0] - 8 - (i % 2) * 40 : p.len * (0.25 + i * 0.2), v: SPEED, wait: 0, dwell: 0, bay: -1, stopped: false })));
+  const st = useRef(PATHS.map((p, i) => ({ d: ROUTES[i].start !== undefined ? p.len * ROUTES[i].start! : ROUTES[i].bus ? p.bays[0] - 30 - (i % 2) * 45 : ROUTES[i].stop ? p.bays[0] - 8 - (i % 2) * 40 : p.len * (0.25 + i * 0.2), v: SPEED, wait: on[i] ? 0 : Infinity, dwell: 0, bay: -1, stopped: false })));
   const tmp = useRef({ a: new THREE.Vector3(), b: new THREE.Vector3(), c: new THREE.Vector3() }).current;
 
   useFrame((_, delta) => {
@@ -276,7 +294,7 @@ export default function Cars({ reduce }: { reduce: boolean }) {
       if (c.d >= len) {
         c.d = 0;
         c.v = SPEED;
-        c.wait = 4 + i * 3;
+        c.wait = 4 + (i % 5) * 3;
         c.stopped = false;
         c.bay = -1;
       }
@@ -292,11 +310,13 @@ export default function Cars({ reduce }: { reduce: boolean }) {
 
   return (
     <>
-      {ROUTES.map(({ color, bus }, i) => (
+      {ROUTES.map(({ color, bus }, i) =>
+        !on[i] ? null : (
         <group key={i} ref={(g) => void (groups.current[i] = g)} visible={false}>
           {bus ? <Bus color={color} decker={bus.decker} /> : <Car color={color} />}
         </group>
-      ))}
+        ),
+      )}
     </>
   );
 }
