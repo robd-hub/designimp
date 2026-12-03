@@ -7,6 +7,7 @@ import Link from "next/link";
 import { PLACES, hex, inSeason, currentSeason, shopSign, type Place } from "./places";
 import { usePlay, walkTo, zoomBy, keepHover, leaveCard, autoWalking, hasShopLink } from "./store";
 import { HIDDEN } from "./hidden";
+import HuntPanel from "./HuntPanel";
 import PlayLeadForm from "./PlayLeadForm";
 import { TravelToggle, TaxiRide } from "./Taxi";
 import { WeatherChip } from "./Weather";
@@ -36,7 +37,7 @@ function useMedia(q: string) {
 }
 
 export default function Hud() {
-  const { open, near, nearNpc, talk, ready, openPlace, close, startTalk, nextLine, night, toggleNight, street, toggleStreet, found, badge, setBadge, hover, setHover, season } = usePlay();
+  const { open, near, nearNpc, talk, ready, openPlace, close, startTalk, nextLine, night, toggleNight, street, toggleStreet, found, badge, setBadge, huntOpen, setHuntOpen, hover, setHover, season } = usePlay();
   const yourShop = usePlay((st) => st.shop?.name.trim() ?? "");
   const openShop = usePlay((st) => (open && st.shop?.lot === open.id ? st.shop.name : ""));
   const total = HIDDEN.length;
@@ -162,11 +163,12 @@ export default function Hud() {
         <button className={s.card} onClick={toggleStreet} aria-pressed={street} title={street ? "Back to map view" : "Street view"}>
           {narrow ? (street ? "Map" : "Street") : street ? "Map view" : "Street view"}
         </button>
-        <span className={`${s.card} ${spotter ? s.spotter : ""}`} aria-live="polite">
+        <button className={`${s.card} ${spotter ? s.spotter : ""}`} aria-live="polite" aria-expanded={huntOpen} onClick={() => setHuntOpen(!huntOpen)} title="Imp hunt clues">
           {/* shorter on phones, to leave room for the minimap */}
           {spotter ? (narrow ? "Spotter ★" : "Imp Spotter ★") : `${narrow ? "Imps" : "Imps found"} ${found.length}/${total}`}
-        </span>
+        </button>
       </div>
+      <HuntPanel />
       <WeatherChip narrow={narrow} />
       <nav ref={navRef} className={`${s.card} ${s.places} ${navOpen ? "" : s.shut}`} aria-label="Places">
         <button className={s.lbl} onClick={() => setNavOpen(!navOpen)} aria-expanded={navOpen}>

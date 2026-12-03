@@ -116,7 +116,7 @@ async function fetchNow(): Promise<Current | null> {
   }
 }
 
-// Load once, when the scene mounts. Lincoln's day or night sets the town's, unless previewing.
+// Load once, when the scene mounts. Day or night comes from the visitor's clock, not from here.
 function useLoadWeather() {
   useEffect(() => {
     let live = true;
@@ -131,8 +131,7 @@ function useLoadWeather() {
     fetchNow().then((c) => {
       if (!live || !c) return;
       const now = fromCurrent(c);
-      useWeather.setState({ now });
-      usePlay.setState({ night: !now.day });
+      useWeather.setState({ now }); // the town's day and night follow the visitor's clock, see daylight.tsx
     });
     return () => {
       live = false;
@@ -141,8 +140,8 @@ function useLoadWeather() {
 }
 
 // What the scene should look like under the current sky (clear when the effects are off).
-const DAY_SKY: Record<Sky, string> = { clear: "#7ccaff", cloudy: "#a9bccd", fog: "#c3ccd4", rain: "#8d9db0", snow: "#cfd9e4", storm: "#6f7e92" };
-const NIGHT_SKY: Record<Sky, string> = { clear: "#1d2547", cloudy: "#262c40", fog: "#2c3244", rain: "#20263a", snow: "#2e3550", storm: "#181d2c" };
+export const DAY_SKY: Record<Sky, string> = { clear: "#7ccaff", cloudy: "#a9bccd", fog: "#c3ccd4", rain: "#8d9db0", snow: "#cfd9e4", storm: "#6f7e92" };
+export const NIGHT_SKY: Record<Sky, string> = { clear: "#1d2547", cloudy: "#262c40", fog: "#2c3244", rain: "#20263a", snow: "#2e3550", storm: "#181d2c" };
 const LIGHT: Record<Sky, { hemi: number; sun: number; cloud: number; fog: [number, number] | null }> = {
   clear: { hemi: 1, sun: 1, cloud: 0xffffff, fog: null },
   cloudy: { hemi: 0.85, sun: 0.45, cloud: 0xd9dee6, fog: null },
@@ -151,19 +150,19 @@ const LIGHT: Record<Sky, { hemi: number; sun: number; cloud: number; fog: [numbe
   snow: { hemi: 0.95, sun: 0.55, cloud: 0xeef2f6, fog: [30, 130] },
   storm: { hemi: 0.6, sun: 0.25, cloud: 0x9aa3b0, fog: [30, 120] },
 };
-export function useSky(night: boolean) {
+export function useSky() {
   const sky = useWeather((w) => (w.fx && w.now ? w.now.sky : "clear"));
-  return { sky, color: (night ? NIGHT_SKY : DAY_SKY)[sky], ...LIGHT[sky] };
+  return { sky, ...LIGHT[sky] };
 }
 
 // Rain or snow in a box round the Imp. One instanced mesh; fewer drops on phones; held still (not
 // falling) for anyone who prefers reduced motion.
 const BOX = 56,
   HIGH = 26;
-function Fall({ snow, heavy, reduce }: { snow: boolean; heavy: boolean; reduce: boolean }) {
+function Fall({ snow, heavy, reduce, light = false }: { snow: boolean; heavy: boolean; reduce: boolean; light?: boolean }) {
   const mesh = useRef<THREE.InstancedMesh>(null!);
   const phone = useMemo(() => window.matchMedia("(pointer: coarse), (max-width: 600px)").matches, []);
-  const count = Math.round((snow ? 700 : 1100) * (phone ? 0.4 : 1) * (heavy ? 1.3 : 1));
+  const count = Math.round((snow ? 700 : 1100) * (phone ? 0.4 : 1) * (heavy ? 1.3 : 1) * (light ? 0.45 : 1));
   const seeds = useMemo(() => {
     const a = new Float32Array(count * 4);
     const rand = seeded(count);
@@ -221,8 +220,12 @@ function Fall({ snow, heavy, reduce }: { snow: boolean; heavy: boolean; reduce: 
 export function Weather({ reduce }: { reduce: boolean }) {
   useLoadWeather();
   const sky = useWeather((w) => (w.fx && w.now ? w.now.sky : "clear"));
+  const season = usePlay((s) => s.season);
+  const fx = useWeather((w) => w.fx);
   if (sky === "rain" || sky === "storm") return <Fall key="rain" snow={false} heavy={sky === "storm"} reduce={reduce} />;
   if (sky === "snow") return <Fall key="snow" snow heavy={false} reduce={reduce} />;
+  // December: a gentle fall of snow whenever it isn't raining or foggy (follows the weather-effects switch; ?season=off for none)
+  if (season === "xmas" && fx && (sky === "clear" || sky === "cloudy")) return <Fall key="flurry" snow heavy={false} light reduce={reduce} />;
   return null;
 }
 
