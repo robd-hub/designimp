@@ -43,6 +43,8 @@ type PlayState = {
   taxi: boolean;
   setTaxi: (taxi: boolean) => void;
   ride: Place | null;
+  // The guided tour: the index of the stop the visitor is on or heading for, null when there is no tour.
+  tour: number | null;
 };
 
 let typedShop = false; // one "name entered" event per visit, never the name itself
@@ -223,6 +225,7 @@ export const usePlay = create<PlayState>((set) => ({
   taxi: false,
   setTaxi: (taxi) => set({ taxi }),
   ride: null,
+  tour: null,
   collect: (id, total) =>
     set(({ found }) => {
       if (found.includes(id)) return {};
@@ -278,12 +281,12 @@ function leaveApproach(to: string): [number, number][] {
   return [];
 }
 
-export function walkTo(p: Place) {
+export function walkTo(p: Place, onFoot = false) {
   const s = usePlay.getState();
   if (!s.ready) return s.openPlace(p); // no 3D scene: just open the panel
   if (s.ride) return;
   const door = DOORS.get(p.id)!;
-  if (s.taxi && door.distanceTo(game.pos) > TAXI_MIN) return taxiTo(p);
+  if (s.taxi && !onFoot && door.distanceTo(game.pos) > TAXI_MIN) return taxiTo(p);
   s.close();
   s.endTalk();
   // Setting off from out along one of those paths: walk back down it to the road before going anywhere else.
