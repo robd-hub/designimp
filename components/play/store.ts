@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { PLACES, inSeason, currentSeason, type Place, type Season } from "./places";
 import { NPCS, npcPos, type Npc } from "./npcs";
 import { crossings, inCornhill, CORNHILL_WAY, RAIL, APPROACH, clearLine, upOnWalls, WALL_WALK, WATERSIDE_WAY } from "./colliders";
+import { duskAt } from "./sunclock";
 import { cleanName, cleanType, cleanColour, type ShopType } from "./shop";
 
 type PlayState = {
@@ -20,12 +21,17 @@ type PlayState = {
   endTalk: () => void;
   openPlace: (p: Place) => void;
   close: () => void;
-  night: boolean;
+  night: boolean; // follows the real local time (daylight.tsx) unless `manual` is set
+  manual: boolean | null; // the sun button's override: true night, false day, null follow the clock
   season: Season; // December: the Christmas market is in town
   toggleNight: () => void;
   street: boolean; // first-person "street view"
   toggleStreet: () => void;
   found: string[];
+  lastFound: string | null; // the imp just picked up, for the "found one" toast
+  clearLastFound: () => void;
+  huntOpen: boolean; // the Imp hunt clue list
+  setHuntOpen: (o: boolean) => void;
   collect: (id: string, total: number) => void;
   hydrate: () => void;
   badge: boolean;
@@ -101,8 +107,7 @@ export function isMatchday() {
 }
 
 function isNight() {
-  const h = new Date().getHours();
-  return h < 7 || h >= 19;
+  return duskAt(new Date()) > 0.5;
 }
 
 function saveShop(shop: PlayState["shop"]) {
@@ -170,10 +175,12 @@ export const usePlay = create<PlayState>((set) => ({
   // set on mount (not during server render) so the HUD hydrates cleanly
   night: false,
   season: null,
+  manual: null,
   toggleNight: () =>
     set(({ night }) => {
       track("play_night_toggled", { night: !night });
-      return { night: !night };
+      // pressing it again at the real hour hands control back to the clock
+      return { night: !night, manual: !night === isNight() ? null : !night };
     }),
   street: false,
   toggleStreet: () =>
@@ -187,6 +194,10 @@ export const usePlay = create<PlayState>((set) => ({
       return { street: !street };
     }),
   found: [],
+  lastFound: null,
+  clearLastFound: () => set({ lastFound: null }),
+  huntOpen: false,
+  setHuntOpen: (huntOpen) => set({ huntOpen }),
   hydrate: () => {
     const linked = shopFromLink();
     if (linked) saveShop(linked);
@@ -232,7 +243,7 @@ export const usePlay = create<PlayState>((set) => ({
       } catch {}
       track("play_imp_found", { found: next.length, of: total });
       if (next.length >= total) track("play_badge_earned");
-      return { found: next, badge: next.length >= total };
+      return { found: next, lastFound: id, badge: next.length >= total };
     }),
   badge: false,
   setBadge: (badge) => set({ badge }),

@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { capture } from "./share";
 import * as THREE from "three";
 import { Canvas, useFrame, type ThreeEvent, type ThreeElements } from "@react-three/fiber";
 import { PLACES, hex, inSeason, shopSign, type Place } from "./places";
-import { Part, geo, toon, INK, signTexture, WINDOW, LAMP, STONE, STONE_DARK, setNightGlow } from "./toon";
+import { Part, geo, toon, INK, signTexture, WINDOW, LAMP, STONE, STONE_DARK } from "./toon";
 import { Castle, SteepHill, Brayford, Campus, Stonebow, HighBridge, NewportArch, OldHouse, Gallery, Ruins, River } from "./Landmarks";
 import { FireStation, AmbulanceStation, EmergencyCalls } from "./EmergencyServices";
 import { Airfield } from "./Scampton";
@@ -44,6 +45,7 @@ import { LindumHill, PelhamBridge } from "./LindumHill";
 import { Crowd, Chant } from "./Matchday";
 import { TaxiRank } from "./Taxi";
 import { Weather, useSky } from "./Weather";
+import { DayCycle, SkyLight, tuneSun } from "./daylight";
 import { SHOP_COLOURS, type ShopType } from "./shop";
 
 function Flat({ w, d, color, x = 0, z = 0, y = 0.02 }: { w: number; d: number; color: number; x?: number; z?: number; y?: number }) {
@@ -700,12 +702,15 @@ function Stadium({ p, font, reduce }: { p: Place; font: string; reduce: boolean 
   );
 }
 
-function Sun({ night, dim = 1 }: { night: boolean; dim?: number }) {
-  const light = useRef<THREE.DirectionalLight>(null!);
+function Sun() {
+  const light = useRef<THREE.DirectionalLight>(null);
+  const dim = useSky().sun;
   // keep the shadow box centred on the imp so shadows work across the whole town
   useFrame(() => {
     const { x, z } = game.pos;
     const y = groundY(z);
+    if (!light.current) return;
+    tuneSun(light.current, dim);
     light.current.position.set(x + 20, y + 35, z + 15);
     light.current.target.position.set(x, y, z);
     light.current.target.updateMatrixWorld();
@@ -713,8 +718,6 @@ function Sun({ night, dim = 1 }: { night: boolean; dim?: number }) {
   return (
     <directionalLight
       ref={light}
-      color={night ? 0x8fa3ff : 0xfff3d6}
-      intensity={(night ? 0.7 : 2.4) * dim}
       castShadow
       shadow-mapSize={[2048, 2048]}
       shadow-camera-left={-40}
@@ -1003,8 +1006,7 @@ export default function Town({ font }: { font: string }) {
   const night = usePlay((s) => s.night);
   const street = usePlay((s) => s.street);
   const season = usePlay((s) => s.season);
-  const wx = useSky(night);
-  useEffect(() => setNightGlow(night), [night]);
+  const wx = useSky();
 
   useEffect(() => {
     // Signs are drawn to a canvas, so the display font has to be loaded first.
@@ -1046,7 +1048,12 @@ export default function Town({ font }: { font: string }) {
       flat
       dpr={[1, 2]}
       camera={{ fov: 45, near: 0.1, far: 300, position: [0, 15, 23] }}
-      onCreated={({ gl }) => {
+      onCreated={({ gl, get }) => {
+        capture.frame = () => {
+          const { scene, camera } = get();
+          gl.render(scene, camera);
+          return gl.domElement;
+        };
         pinchZoom(gl.domElement);
         dragLook(gl.domElement);
         usePlay.getState().setReady();
@@ -1054,11 +1061,12 @@ export default function Town({ font }: { font: string }) {
       onWheel={(e) => zoomBy(e.deltaY * 0.001)}
       style={{ position: "fixed", inset: 0, touchAction: "none" }}
     >
-      <color attach="background" args={[wx.color]} />
-      {(street || wx.fog) && <fog attach="fog" args={[wx.color, ...(wx.fog && (!street || wx.fog[1] < 150) ? wx.fog : ([30, 150] as const))]} />}
+      <DayCycle />
+      <color attach="background" args={["#7ccaff"]} />
+      {(street || wx.fog) && <fog attach="fog" args={["#7ccaff", ...(wx.fog && (!street || wx.fog[1] < 150) ? wx.fog : ([30, 150] as const))]} />}
       {street && <Hills />}
-      <hemisphereLight args={night ? [0x6a7bd6, 0x2a3350, 1.1 * wx.hemi] : [0xffffff, 0x88aa66, 2 * wx.hemi]} />
-      <Sun night={night} dim={wx.sun} />
+      <SkyLight />
+      <Sun />
       <Strip w={SIZE} d={DEPTH} color={0x6fd36b} x={MID_X} z={MID_Z} onClick={onGround} />
       <Roads />
       <Roundabout reduce={reduce} />
