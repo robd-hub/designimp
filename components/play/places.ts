@@ -557,6 +557,27 @@ export const PLACES: Place[] = [
     link: { href: "/get-started", label: "Open the full form" },
   },
   {
+    id: "tolet-michaelgate",
+    kind: "lot",
+    name: "To Let",
+    kicker: "Shop to let on Michaelgate",
+    nav: "To let (Michaelgate)",
+    // at the foot of Michaelgate's west side, just up from West Parade, its front onto the cobbles
+    x: -22.5,
+    z: -78.25,
+    w: 4.5,
+    d: 4,
+    h: 0,
+    wall: 0xb36bff,
+    roof: 0xffd23f,
+    roofType: "flat",
+    rot: Math.PI / 2,
+    intro: [
+      "A shop on Michaelgate, the old cobbled lane that drops off Steep Hill below the castle. Tell me a little about your business and I'll design a free mockup of your new website before you spend a penny.",
+    ],
+    link: { href: "/get-started", label: "Open the full form" },
+  },
+  {
     id: "high-street-east-1",
     kind: "lot",
     name: "To Let",
