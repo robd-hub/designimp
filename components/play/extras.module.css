@@ -126,6 +126,29 @@
   outline: 3px solid var(--teal);
   outline-offset: 2px;
 }
+.share {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.share button {
+  font: 800 13px var(--body);
+  color: var(--ink);
+  background: transparent;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.share span {
+  flex-basis: 100%;
+  font: 600 12px var(--body);
+  opacity: 0.8;
+}
+
 .mockup {
   align-self: flex-start;
   font: 800 14px var(--body);
