@@ -37,6 +37,7 @@ function useMedia(q: string) {
 
 export default function Hud() {
   const { open, near, nearNpc, talk, ready, openPlace, close, startTalk, nextLine, night, toggleNight, street, toggleStreet, found, badge, setBadge, hover, setHover, season } = usePlay();
+  const yourShop = usePlay((st) => st.shop?.name.trim() ?? "");
   const openShop = usePlay((st) => (open && st.shop?.lot === open.id ? st.shop.name : ""));
   const total = HIDDEN.length;
   const spotter = found.length >= total;
@@ -333,6 +334,11 @@ export default function Hud() {
                   </li>
                 ))}
               </ul>
+            )}
+            {open.id === "hq" && (
+              <Link className={s.cta} href={mockupHref(yourShop)} onClick={() => track("play_card_link_clicked", { place: "hq-quote" })}>
+                {yourShop ? `Get a quote for ${yourShop}` : "Get a quote"} →
+              </Link>
             )}
             {open.kind === "lot" && <PlayLeadForm lot={open.id} styler />}
             {open.link?.external ? (

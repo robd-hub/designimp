@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { capture } from "./share";
 import * as THREE from "three";
 import { Canvas, useFrame, type ThreeEvent, type ThreeElements } from "@react-three/fiber";
 import { PLACES, hex, inSeason, shopSign, type Place } from "./places";
@@ -1045,7 +1046,12 @@ export default function Town({ font }: { font: string }) {
       flat
       dpr={[1, 2]}
       camera={{ fov: 45, near: 0.1, far: 300, position: [0, 15, 23] }}
-      onCreated={({ gl }) => {
+      onCreated={({ gl, get }) => {
+        capture.frame = () => {
+          const { scene, camera } = get();
+          gl.render(scene, camera);
+          return gl.domElement;
+        };
         pinchZoom(gl.domElement);
         dragLook(gl.domElement);
         usePlay.getState().setReady();
