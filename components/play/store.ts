@@ -26,6 +26,10 @@ type PlayState = {
   street: boolean; // first-person "street view"
   toggleStreet: () => void;
   found: string[];
+  lastFound: string | null; // the imp just picked up, for the "found one" toast
+  clearLastFound: () => void;
+  huntOpen: boolean; // the Imp hunt clue list
+  setHuntOpen: (o: boolean) => void;
   collect: (id: string, total: number) => void;
   hydrate: () => void;
   badge: boolean;
@@ -187,6 +191,10 @@ export const usePlay = create<PlayState>((set) => ({
       return { street: !street };
     }),
   found: [],
+  lastFound: null,
+  clearLastFound: () => set({ lastFound: null }),
+  huntOpen: false,
+  setHuntOpen: (huntOpen) => set({ huntOpen }),
   hydrate: () => {
     const linked = shopFromLink();
     if (linked) saveShop(linked);
@@ -232,7 +240,7 @@ export const usePlay = create<PlayState>((set) => ({
       } catch {}
       track("play_imp_found", { found: next.length, of: total });
       if (next.length >= total) track("play_badge_earned");
-      return { found: next, badge: next.length >= total };
+      return { found: next, lastFound: id, badge: next.length >= total };
     }),
   badge: false,
   setBadge: (badge) => set({ badge }),
