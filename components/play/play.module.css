@@ -724,6 +724,96 @@
   line-height: 1.5;
 }
 
+/* Guided tour */
+.status .tourBtn {
+  font: 800 13px var(--body);
+  color: var(--ink);
+  background: var(--sun);
+  cursor: pointer;
+}
+.tourBar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  width: min(340px, calc(100% - 28px));
+  box-sizing: border-box;
+  padding: 10px 14px 12px;
+  font: 600 14px/1.4 var(--body);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tourBar small {
+  font: 800 11px var(--body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.tourBar b {
+  font: 400 19px var(--display);
+  color: var(--tomato);
+}
+.tourBar div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+.tourBar .cta {
+  margin: 4px 0 0;
+  font-size: 17px;
+  cursor: pointer;
+}
+.tourBar .skip {
+  font: 800 14px var(--body);
+  color: var(--muted);
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.tourStep {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 0 0 14px;
+  padding: 8px 12px;
+  background: var(--sun);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  font: 800 13px var(--body);
+  /* clear of the Close button in the panel's corner */
+  max-width: calc(100% - 96px);
+}
+.tourStep button {
+  font: 800 13px var(--body);
+  color: var(--ink);
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.tourStep .tourNext {
+  text-decoration: none;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  padding: 4px 10px;
+}
+@media (max-width: 600px) {
+  .tourBar {
+    left: calc(14px + env(safe-area-inset-left, 0px));
+    transform: none;
+    width: calc(100% - 150px);
+    bottom: calc(var(--nav-h, 48px) + 30px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 /* Imp hunt: clue list and "found one" toast */
 .hunt {
   position: fixed;

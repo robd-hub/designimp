@@ -13,6 +13,7 @@ import { TravelToggle, TaxiRide } from "./Taxi";
 import { WeatherChip } from "./Weather";
 import { mockupHref } from "./shop";
 import Minimap from "./Minimap";
+import { TourBar, TourStep, startTour } from "./Tour";
 import Joystick from "./Joystick";
 import { useSound } from "./sound";
 import s from "./play.module.css";
@@ -151,6 +152,9 @@ export default function Hud() {
           </svg>
           {!narrow && "Home"}
         </Link>
+        <button className={`${s.card} ${s.tourBtn}`} onClick={startTour} title="A guided walk past every client, ending at Design Imp HQ">
+          {narrow ? "Tour" : "Take the tour"}
+        </button>
         <button className={s.card} onClick={toggleNight} aria-label={night ? "Switch to day" : "Switch to night"} title={night ? "Day" : "Night"}>
           {night ? "☾" : "☀"}
         </button>
@@ -188,6 +192,7 @@ export default function Hud() {
           </button>
         ))}
       </nav>
+      <TourBar />
       <Minimap />
       <div className={s.zoom}>
         <button className={s.card} onClick={() => zoomBy(-0.3)} aria-label="Zoom in">
@@ -225,10 +230,10 @@ export default function Hud() {
             className={s.cta}
             onClick={() => {
               setWelcome(false);
-              walkTo(PLACES.find((p) => p.id === "ayuri")!);
+              startTour();
             }}
           >
-            Show me a client →
+            Take the tour →
           </button>
           <button className={s.skip} onClick={() => setWelcome(false)}>
             I&apos;ll explore
@@ -308,6 +313,7 @@ export default function Hud() {
         </button>
         {open && (
           <div>
+            <TourStep open={open} />
             <div className={s.kicker}>{openShop ? "Opening soon" : open.kicker}</div>
             <h2>{openShop ? shopSign(openShop) : open.name}</h2>
             {open.image && (
