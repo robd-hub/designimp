@@ -250,6 +250,47 @@ export function Park({ p, font }: Props) {
 }
 
 // ---------------------------------------------------------------------------------------------
+// The International Bomber Command Centre: the Memorial Spire, two tapering weathering-steel blades
+// with a slim gap between them, turned to look north to the cathedral, ringed by the Walls of Names.
+// Kept plain and quiet.
+const CORTEN = 0x8a4b2c;
+const NAMES = 0x4a4f55;
+export function Memorial({ p, font }: Props) {
+  const sign = useSign("International Bomber\nCommand Centre", "#3a2a20", font);
+  const SPIRE = { z: -1.2 };
+  const walls = useMemo(() => {
+    const out: Inst[] = [];
+    for (const r of [4.4, 5.9]) {
+      const step = 1.35 / r;
+      for (let a = Math.PI / 4 + step / 2; a < 2 * Math.PI - Math.PI / 4; a += step)
+        out.push({ at: [Math.sin(a) * r, 0.7, SPIRE.z + Math.cos(a) * r], rot: [0, a, 0] });
+    }
+    return out;
+  }, [SPIRE.z]);
+  return (
+    <group position={[p.x, 0, p.z]} rotation-y={p.rot} {...placeEvents(p)}>
+      <mesh geometry={geo.box(p.w, 0.06, p.d)} material={toon(0x6fbf5f)} position-y={0.03} receiveShadow />
+      <mesh geometry={geo.cyl(6.9, 6.9, 0.08, 40)} material={toon(0xd9d4c8)} position={[0, 0.07, SPIRE.z]} receiveShadow />
+      {/* the path in from the north, between the open ends of the walls */}
+      <mesh geometry={geo.box(2.2, 0.08, p.d / 2 - SPIRE.z - 4)} material={toon(0xd9d4c8)} position={[0, 0.07, (p.d / 2 + SPIRE.z + 4) / 2]} receiveShadow />
+      <Many geometry={geo.box(1.25, 1.4, 0.16)} color={NAMES} list={walls} />
+      {/* the spire on its plinth */}
+      <group position={[0, 0, SPIRE.z]}>
+        <Part geometry={geo.box(3.2, 0.4, 1.4)} color={0x9a948a} outline={0.04} position-y={0.2} />
+        {[-1, 1].map((s) => (
+          <Part key={s} geometry={geo.cyl(0.04, 1, p.h, 4)} color={CORTEN} outline={0.05} position={[s * 0.82, 0.4 + p.h / 2, 0]} rotation-z={s * 0.035} scale={[1, 1, 0.16]} />
+        ))}
+      </group>
+      {/* the name, low on a stone wall at the entrance */}
+      <group position={[4.2, 0, p.d / 2 - 0.6]}>
+        <Part geometry={geo.box(4.2, 0.9, 0.5)} color={0x9a948a} outline={0.04} position-y={0.45} />
+        <Sign map={sign} w={3.6} h={0.8} position={[0, 0.48, 0.26]} />
+      </group>
+    </group>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
 // The Christmas market, in December: a row of wooden chalets with snowy roofs along the north side of
 // Castle Square, with a big tree behind them.
 const CHALET = 0x8a5a32;
