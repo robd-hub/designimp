@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { Part, geo, INK } from "./toon";
 import { groundY } from "./terrain";
 import { game } from "./store";
-import { HAUNTS, type Haunt } from "./fox";
+import { HAUNTS, type Haunt } from "./foxHaunts";
 
 // A red fox, out after dark only (Town.tsx mounts it at night). It trots between the waypoints of a haunt (fox.ts),
 // now and then stopping to sniff the ground or look about, and bolts along its way if the Imp comes too close. It lives
