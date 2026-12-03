@@ -257,6 +257,40 @@
   font-size: 13px;
   color: var(--muted);
 }
+.results {
+  margin: 0 0 20px;
+}
+.results h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 800;
+}
+.results dl {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.results dl > div {
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #fff;
+}
+.results dt {
+  font-size: 20px;
+  font-weight: 800;
+}
+.results dd {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink);
+}
+.results dd.source {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--muted);
+}
 .exhibit {
   display: block;
   color: inherit;

@@ -30,6 +30,7 @@ import Witham from "./Witham";
 import { StMarks } from "./StMarks";
 import Bailgate, { Pub } from "./Bailgate";
 import { Mill, Park, Market as XmasMarket } from "./MoreLandmarks";
+import { Christmas } from "./Christmas";
 import { Venue } from "./EngineShed";
 import { Architecture } from "./Architecture";
 import { GloryBoat } from "./GloryHole";
@@ -1102,6 +1103,7 @@ export default function Town({ font }: { font: string }) {
       {signsReady && <Witham font={font} />}
       {signsReady && <Bailgate font={font} />}
       <Market />
+      {season === "xmas" && <Christmas />}
       <Clouds reduce={reduce} color={wx.cloud} />
       <Weather reduce={reduce} />
       {signsReady && <TaxiRank font={font} />}
