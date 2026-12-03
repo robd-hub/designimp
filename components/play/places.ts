@@ -5,7 +5,7 @@ export type PlaceItem = { title: string; detail: string; href?: string; image?: 
 export type Place = {
   id: string;
   // defaults to shop; tank is drawn on its roundabout; lots open the mockup form
-  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall";
+  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial";
   name: string; // shown on the building sign
   kicker: string;
   nav?: string; // label in the "Go to" list, when the kicker is too long
@@ -1404,6 +1404,30 @@ export const PLACES: Place[] = [
       "Pelham Bridge carries the road high over the railway on the south-east side of the city centre, carrying on from Broadgate.",
       "It opened in 1958, so traffic no longer had to queue at the level crossings while the trains went through.",
     ],
+  },
+  {
+    id: "ibcc",
+    kind: "memorial",
+    name: "International Bomber Command Centre",
+    kicker: "On Canwick Hill",
+    nav: "Bomber Command Centre",
+    // out in the south-east corner, east of Canwick Road, its spire turned north to face the cathedral
+    x: 112,
+    z: 124,
+    w: 16,
+    d: 14,
+    h: 16,
+    wall: 0x8a4b2c,
+    roof: 0x8a4b2c,
+    roofType: "flat",
+    rot: Math.PI,
+    intro: [
+      "The International Bomber Command Centre on Canwick Hill remembers the men and women who served and supported RAF Bomber Command in the Second World War, and those who lost their lives.",
+      "Its steel Memorial Spire looks across the city to the cathedral, a landmark for crews flying from Lincolnshire. Around it, the Walls of Names list those who died.",
+      "Names are cut through the steel panels in stencil letters, and paving slabs on the paths carry personal dedications. Here is the first panel, 001, and two slabs, \u201cIn memory of Denis W. Alexander, SGT 1238970\u201d and \u201cIn memory of Rex Alexander, SGT 1595535\u201d.",
+      "A dedication to Rex Alexander from his family: \u201cIn loving memory. Elizabeth, Robert and Stephen.\u201d",
+    ],
+    link: { href: "https://internationalbcc.co.uk/", label: "Visit internationalbcc.co.uk", external: true },
   },
   {
     id: "christmas-market",

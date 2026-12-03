@@ -282,6 +282,7 @@ const yardPlace = PLACES.find((p) => p.kind === "yard")!;
 const YARD_SPUR_X = yardPlace.x;
 const MILL_DOOR = doorAt("ellis-mill"),
   ARBORETUM_DOOR = doorAt("arboretum"),
+  IBCC_DOOR = doorAt("ibcc"),
   MARKET_DOOR = doorAt("christmas-market"),
   LAWN_DOOR = doorAt("the-lawn");
 const LAWN_PATH_Z = LAWN_DOOR.z + 0.7; // just south of The Lawn's gate, clear of the castle
@@ -298,9 +299,12 @@ export const CASTLE_ROADS = [
   { x0: UNION.x - UNION.half, x1: UNION.x + UNION.half, z0: UNION.z0, z1: UNION.z1 },
   { x0: BURTON.x - BURTON.half, x1: BURTON.x + BURTON.half, z0: BURTON.z0, z1: WESTGATE.z - WESTGATE.half },
 ];
+// The Bomber Command Centre's path runs east off Canwick Road's east kerb (the Pelham Bridge place's east edge) to its entrance.
+const CANWICK_EAST = footprint(PLACES.find((p) => p.kind === "flyover")!).x1;
 export const LANDMARK_PATHS = [
   { x0: MILL_DOOR.x - 1, x1: MILL_DOOR.x + 1, z0: MILL_DOOR.z - 0.6, z1: WESTGATE.z - WESTGATE.half }, // the mill's yard, off Westgate
   { x0: LAWN_DOOR.x - 1, x1: PATH_X - 1, z0: LAWN_PATH_Z - 1, z1: LAWN_PATH_Z + 1 }, // west off the castle footpath to The Lawn's gate
+  { x0: CANWICK_EAST, x1: IBCC_DOOR.x + 1, z0: IBCC_DOOR.z - 1, z1: IBCC_DOOR.z + 1 }, // east off Canwick Road to the Bomber Command Centre
 ];
 // Lindum Hill: the steep road up the east side of the hill. Broadgate brings it up from the main road, over the Witham on
 // a road bridge and past the Arboretum's gates where Monks Road comes in; from there it climbs north past the Usher Gallery's east end,
@@ -369,6 +373,8 @@ export const lindumBox = (h: (typeof LINDUM.houses)[number]) => ({
 });
 // Going to one of them (or the Christmas market) from Go to: join its path at the nearest of these points and follow it in.
 export const APPROACH: Record<string, [number, number][]> = {
+  // down Canwick Road to level with its path, then east along it
+  ibcc: [[CANWICK_EAST - 1.5, IBCC_DOOR.z], [CANWICK_EAST + 1, IBCC_DOOR.z]],
   // up Bailgate to the corner of Westgate, then west along it to the wall
   "mint-wall": [[0, WESTGATE.z]],
   // over the east footbridge and up the path to the library's steps, rather than straight at it past Waterside
