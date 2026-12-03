@@ -253,10 +253,51 @@ export function Park({ p, font }: Props) {
 // The International Bomber Command Centre: the Memorial Spire, two tapering weathering-steel blades
 // with a slim gap between them, turned to look north to the cathedral, ringed by the Walls of Names.
 // Kept plain and quiet.
-const CORTEN = 0x8a4b2c;
-const NAMES = 0x4a4f55;
+const CORTEN = 0xa4552d;
+// Walls of Names panel 001, as in Rob's photo: weathering steel with the names cut through it in stencil letters, the
+// panel number at the foot. Only the first lines of the real panel are shown, copied from the photo, nothing invented.
+const PANEL_001 = ["AARON CE \u2022 AARON EO \u2022 ABBAS PR", "ABBOTT AF \u2022 ABBOTT AR \u2022 ABBOTT BT", "ABBOTT DA \u2022 ABBOTT FJ \u2022 ABBOTT H"];
+// The two paving slabs in Rob's other photo, worded exactly as they are cut.
+const SLABS = [["IN MEMORY OF", "DENIS W. ALEXANDER", "SGT 1238970"], ["IN MEMORY OF", "REX ALEXANDER", "SGT 1595535"]];
+function useCanvasTexture(draw: (x: CanvasRenderingContext2D, w: number, h: number) => void, w: number, h: number) {
+  const map = useMemo(() => {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    draw(c.getContext("2d")!, w, h);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    return t;
+  }, [draw, w, h]);
+  useEffect(() => () => map.dispose(), [map]);
+  return map;
+}
+const drawPanel = (x: CanvasRenderingContext2D, w: number, h: number) => {
+  x.fillStyle = "#a4552d";
+  x.fillRect(0, 0, w, h);
+  x.fillStyle = "#5a2c18";
+  x.font = "bold 26px monospace";
+  x.textAlign = "center";
+  PANEL_001.forEach((l, i) => x.fillText(l, w / 2, 90 + i * 40));
+  x.font = "bold 34px monospace";
+  x.fillText("001", w / 2, h - 50);
+};
+const drawSlab = (i: number) => (x: CanvasRenderingContext2D, w: number, h: number) => {
+  x.fillStyle = "#cfc8bb";
+  x.fillRect(0, 0, w, h);
+  x.fillStyle = "#4a443b";
+  x.textAlign = "center";
+  x.font = "34px sans-serif";
+  SLABS[i].forEach((l, j) => x.fillText(l, w / 2, 70 + j * 52));
+};
+const drawSlab0 = drawSlab(0),
+  drawSlab1 = drawSlab(1);
+const NAMES = 0x7d3d22;
 export function Memorial({ p, font }: Props) {
   const sign = useSign("International Bomber\nCommand Centre", "#3a2a20", font);
+  const panel = useCanvasTexture(drawPanel, 400, 480);
+  const slabs = [useCanvasTexture(drawSlab0, 400, 240), useCanvasTexture(drawSlab1, 400, 240)];
   const SPIRE = { z: -1.2 };
   const walls = useMemo(() => {
     const out: Inst[] = [];
@@ -274,6 +315,25 @@ export function Memorial({ p, font }: Props) {
       {/* the path in from the north, between the open ends of the walls */}
       <mesh geometry={geo.box(2.2, 0.08, p.d / 2 - SPIRE.z - 4)} material={toon(0xd9d4c8)} position={[0, 0.07, (p.d / 2 + SPIRE.z + 4) / 2]} receiveShadow />
       <Many geometry={geo.box(1.25, 1.4, 0.16)} color={NAMES} list={walls} />
+      {/* Walls of Names panel 001 beside the path in, its face towards the south, as the camera usually sees it; off to one side, so the view north stays open */}
+      <group position={[-3.4, 0, p.d / 2 - 3]} rotation-y={Math.PI}>
+        <Part geometry={geo.box(1.6, 1.9, 0.12)} color={CORTEN} outline={0.03} position-y={0.95} />
+        <mesh position={[0, 0.95, 0.07]}>
+          <planeGeometry args={[1.5, 1.8]} />
+          <meshBasicMaterial map={panel} toneMapped={false} />
+        </mesh>
+      </group>
+      {/* two paving slabs of dedications, set in the path and  */}
+      {/* Rex's nearest the spire and Denis's beyond it, off to the side of the path where the spire's blades don't hide them, each with a stone border, the text upright for the usual view from the south */}
+      {[1, 0].map((i, n) => (
+        <group key={i} position={[3.4, 0, SPIRE.z + 4.4 + n * 1.5]}>
+          <mesh geometry={geo.box(1.7, 0.03, 1.1)} material={toon(0x9a948a)} position-y={0.12} />
+          <mesh position-y={0.14} rotation={[-Math.PI / 2, 0, Math.PI]}>
+            <planeGeometry args={[1.5, 0.9]} />
+            <meshBasicMaterial map={slabs[i]} toneMapped={false} />
+          </mesh>
+        </group>
+      ))}
       {/* the spire on its plinth */}
       <group position={[0, 0, SPIRE.z]}>
         <Part geometry={geo.box(3.2, 0.4, 1.4)} color={0x9a948a} outline={0.04} position-y={0.2} />

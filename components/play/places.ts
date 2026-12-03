@@ -1424,6 +1424,8 @@ export const PLACES: Place[] = [
     intro: [
       "The International Bomber Command Centre on Canwick Hill remembers the men and women who served and supported RAF Bomber Command in the Second World War, and those who lost their lives.",
       "Its steel Memorial Spire looks across the city to the cathedral, a landmark for crews flying from Lincolnshire. Around it, the Walls of Names list those who died.",
+      "Names are cut through the steel panels in stencil letters, and paving slabs on the paths carry personal dedications. Here is the first panel, 001, and two slabs, \u201cIn memory of Denis W. Alexander, SGT 1238970\u201d and \u201cIn memory of Rex Alexander, SGT 1595535\u201d.",
+      "A dedication to Rex Alexander from his family: \u201cIn loving memory. Elizabeth, Robert and Stephen.\u201d",
     ],
     link: { href: "https://internationalbcc.co.uk/", label: "Visit internationalbcc.co.uk", external: true },
   },
