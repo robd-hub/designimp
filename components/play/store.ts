@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { PLACES, inSeason, currentSeason, type Place, type Season } from "./places";
 import { NPCS, npcPos, type Npc } from "./npcs";
 import { crossings, inCornhill, CORNHILL_WAY, RAIL, APPROACH, clearLine, upOnWalls, WALL_WALK, WATERSIDE_WAY } from "./colliders";
+import { duskAt } from "./sunclock";
 import { cleanName, cleanType, cleanColour, type ShopType } from "./shop";
 
 type PlayState = {
@@ -20,7 +21,8 @@ type PlayState = {
   endTalk: () => void;
   openPlace: (p: Place) => void;
   close: () => void;
-  night: boolean;
+  night: boolean; // follows the real local time (daylight.tsx) unless `manual` is set
+  manual: boolean | null; // the sun button's override: true night, false day, null follow the clock
   season: Season; // December: the Christmas market is in town
   toggleNight: () => void;
   street: boolean; // first-person "street view"
@@ -101,8 +103,7 @@ export function isMatchday() {
 }
 
 function isNight() {
-  const h = new Date().getHours();
-  return h < 7 || h >= 19;
+  return duskAt(new Date()) > 0.5;
 }
 
 function saveShop(shop: PlayState["shop"]) {
@@ -170,10 +171,12 @@ export const usePlay = create<PlayState>((set) => ({
   // set on mount (not during server render) so the HUD hydrates cleanly
   night: false,
   season: null,
+  manual: null,
   toggleNight: () =>
     set(({ night }) => {
       track("play_night_toggled", { night: !night });
-      return { night: !night };
+      // pressing it again at the real hour hands control back to the clock
+      return { night: !night, manual: !night === isNight() ? null : !night };
     }),
   street: false,
   toggleStreet: () =>
