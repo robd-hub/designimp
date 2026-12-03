@@ -30,6 +30,9 @@ type PlayState = {
   found: string[];
   lastFound: string | null; // the imp just picked up, for the "found one" toast
   clearLastFound: () => void;
+  parkSeen: string[]; // the Arboretum trail's creatures spotted so far
+  lastSpotted: string | null; // the one just spotted, for its toast
+  spot: (id: string) => void;
   huntOpen: boolean; // the Imp hunt clue list
   setHuntOpen: (o: boolean) => void;
   collect: (id: string, total: number) => void;
@@ -58,6 +61,15 @@ const FOUND_KEY = "imp-hunt";
 function loadFound(): string[] {
   try {
     const v = JSON.parse(localStorage.getItem(FOUND_KEY) ?? "[]");
+    return Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+const PARK_KEY = "imp-arboretum";
+function loadSeen(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(PARK_KEY) ?? "[]");
     return Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
   } catch {
     return [];
@@ -198,12 +210,24 @@ export const usePlay = create<PlayState>((set) => ({
   found: [],
   lastFound: null,
   clearLastFound: () => set({ lastFound: null }),
+  parkSeen: [],
+  lastSpotted: null,
+  spot: (id) =>
+    set(({ parkSeen }) => {
+      if (parkSeen.includes(id)) return {};
+      const next = [...parkSeen, id];
+      try {
+        localStorage.setItem(PARK_KEY, JSON.stringify(next));
+      } catch {}
+      track("play_trail_spotted", { seen: next.length });
+      return { parkSeen: next, lastSpotted: id };
+    }),
   huntOpen: false,
   setHuntOpen: (huntOpen) => set({ huntOpen }),
   hydrate: () => {
     const linked = shopFromLink();
     if (linked) saveShop(linked);
-    set({ night: isNight(), season: currentSeason(), found: loadFound(), shop: linked ?? loadShop(), welcome: firstArrival() });
+    set({ night: isNight(), season: currentSeason(), found: loadFound(), parkSeen: loadSeen(), shop: linked ?? loadShop(), welcome: firstArrival() });
   },
   welcome: false,
   setWelcome: (welcome) => {

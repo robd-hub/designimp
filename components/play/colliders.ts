@@ -1036,7 +1036,10 @@ function groundCrossings(from: [number, number], to: [number, number]): [number,
   if (a && b) return aroundStand([from, to]).slice(1, -1);
   if (a) return [...aroundStand([from, AF_IN]).slice(1), AF_OUT, ...outside(AF_OUT, to)];
   if (b) return [...outside(from, AF_OUT), AF_OUT, ...aroundStand([AF_IN, to]).slice(0, -1)];
-  return throughCastle(aroundClose([from, ...outside(from, to), to])).slice(1, -1);
+  // into or out of the Arboretum: by way of its gates, and the rest of the walk from or to just outside them
+  if (inPark(to) && !inPark(from)) return [...groundCrossings(from, PARK_OUT), PARK_OUT, ...throughPark([PARK_OUT, to]).slice(1, -1)];
+  if (inPark(from) && !inPark(to)) return [...throughPark([from, PARK_OUT]).slice(1), ...groundCrossings(PARK_OUT, to)];
+  return throughPark(throughCastle(aroundClose([from, ...outside(from, to), to]))).slice(1, -1);
 }
 function townCrossings(from: [number, number], to: [number, number]): [number, number][] {
   const off = leaveDyke(from, to),
@@ -1381,6 +1384,160 @@ export const WEST_PARADE_TERRACES: TerraceHouse[] = [
 // Terraces along Clasketgate, either side of the path down from the Usher Gallery, and along Monks Road: its south
 // side all the way out, its north side either side of the Arboretum.
 const arbBox = footprint(PLACES.find((p) => p.id === "arboretum")!);
+// Inside the Arboretum (Arboretum.tsx): open lawn behind its railings, in through the gates off Monks Road. Gravel
+// paths wind past the stone lion on the west side and the pond on the east to the bandstand in the middle, with one
+// straight up from the gates, and on up to a bench along the top. Local coordinates from the park's middle, +z south
+// towards the gates. A few creatures to spot along the way make up the Arboretum trail.
+type Pt = [number, number];
+const ARB_HW = (arbBox.x1 - arbBox.x0) / 2,
+  ARB_HD = (arbBox.z1 - arbBox.z0) / 2;
+const ARB_X = (arbBox.x0 + arbBox.x1) / 2,
+  ARB_Z = (arbBox.z0 + arbBox.z1) / 2;
+const ARB_BAND: Pt = [0, -5];
+const ring = (i: number): Pt => [ARB_BAND[0] + Math.sin((i * Math.PI) / 4) * 3.9, ARB_BAND[1] + Math.cos((i * Math.PI) / 4) * 3.9];
+// the path network: named points, and the paths as runs of them
+const AP: Record<string, Pt> = {
+  gate: [0, ARB_HD - 0.2],
+  in: [0, 10.5],
+  fork: [0, 7.5],
+  w1: [-4, 5.6],
+  w2: [-6.8, 2.5],
+  w3: [-7, -1.6],
+  e1: [4, 5.6],
+  e2: [5.6, 2.2],
+  e3: [5.6, -1.6],
+  top: [0, -10.4],
+  tw: [-7, -10.4],
+  te: [7, -10.4],
+  ...Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`r${i}`, ring(i)])),
+};
+const ARB_RUNS: string[][] = [
+  ["gate", "in", "fork", "r0"], // straight up from the gates to the bandstand
+  ["fork", "w1", "w2", "w3", "r6"], // round past the lion
+  ["fork", "e1", "e2", "e3", "r2"], // round past the pond
+  ["r0", "r1", "r2", "r3", "r4", "r5", "r6", "r7", "r0"], // round the bandstand
+  ["r4", "top"],
+  ["tw", "top", "te"], // along the top, past the bench
+];
+export const ARBORETUM = {
+  x: ARB_X,
+  z: ARB_Z,
+  hw: ARB_HW,
+  hd: ARB_HD,
+  gate: 1.8, // half the gateway's width
+  band: ARB_BAND,
+  lion: { x: -10.2, z: 2.5 },
+  pond: { x: 10, z: 2.5, rx: 2.9, rz: 2 },
+  bench: { x: -3, z: -11.7 },
+  paths: ARB_RUNS.map((r) => r.map((k) => AP[k])),
+  // the Arboretum trail: things to spot, each picked up by walking within `r` of it
+  finds: [
+    { id: "squirrel", x: -10, z: -4.5, r: 1.9, name: "A grey squirrel", clue: "Something bushy-tailed on the lawn west of the bandstand." },
+    { id: "ducks", x: 9.6, z: 2.6, r: 3.6, name: "Ducks on the pond", clue: "Something paddling on the pond." },
+    { id: "robin", x: -3, z: -12.05, r: 2.2, name: "A robin on the bench", clue: "Someone resting on the bench along the top path." },
+    { id: "hedgehog", x: 11, z: -8.5, r: 1.9, name: "A hedgehog", clue: "Something prickly under the trees in the far north-east corner." },
+  ],
+};
+export const ARB_WORLD = ([x, z]: Pt): Pt => [ARB_X + x, ARB_Z + z];
+const segDist = ([px, pz]: Pt, [ax, az]: Pt, [bx, bz]: Pt) => {
+  const dx = bx - ax,
+    dz = bz - az;
+  const t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz || 1)));
+  return Math.hypot(px - ax - t * dx, pz - az - t * dz);
+};
+export const nearArbPath = (p: Pt, d: number) => ARBORETUM.paths.some((run) => run.slice(1).some((b, i) => segDist(p, run[i], b) < d));
+// The trees, in the same local coordinates: kept off the paths and clear of everything else.
+export const ARB_TREES: { x: number; z: number; s: number }[] = (() => {
+  const A = ARBORETUM;
+  const rand = seeded(73);
+  const out: { x: number; z: number; s: number }[] = [];
+  const clear = (x: number, z: number) =>
+    !nearArbPath([x, z], 2) &&
+    Math.hypot(x - A.band[0], z - A.band[1]) > 6 &&
+    Math.hypot((x - A.pond.x) / (A.pond.rx + 1.6), (z - A.pond.z) / (A.pond.rz + 1.6)) > 1 &&
+    Math.hypot(x - A.lion.x, z - A.lion.z) > 2.8 &&
+    Math.hypot(x - A.bench.x, z - A.bench.z) > 2.4 &&
+    A.finds.every((f) => Math.hypot(x - f.x, z - f.z) > 2.2) &&
+    !(Math.abs(x) < 4 && z > A.hd - 4);
+  for (let tries = 0; out.length < 20 && tries < 2000; tries++) {
+    const x = -A.hw + 1.6 + rand() * (2 * A.hw - 3.2),
+      z = -A.hd + 1.6 + rand() * (2 * A.hd - 3.2);
+    if (!clear(x, z) || out.some((t) => Math.hypot(t.x - x, t.z - z) < 3)) continue;
+    out.push({ x, z, s: 0.8 + rand() * 0.6 });
+  }
+  return out;
+})();
+const ARB_BOXES = (() => {
+  const A = ARBORETUM,
+    T = 0.2;
+  const local = [
+    // the railings all round, open at the gates
+    { x0: -A.hw - T, x1: A.hw + T, z0: -A.hd - T, z1: -A.hd + T },
+    { x0: -A.hw - T, x1: -A.hw + T, z0: -A.hd, z1: A.hd },
+    { x0: A.hw - T, x1: A.hw + T, z0: -A.hd, z1: A.hd },
+    { x0: -A.hw - T, x1: -A.gate, z0: A.hd - T, z1: A.hd + T },
+    { x0: A.gate, x1: A.hw + T, z0: A.hd - T, z1: A.hd + T },
+    sq(A.band[0], A.band[1], 2.45), // the bandstand
+    { x0: A.lion.x - 1.15, x1: A.lion.x + 1.15, z0: A.lion.z - 0.65, z1: A.lion.z + 0.65 }, // the lion's plinth, side on
+    { x0: A.pond.x - A.pond.rx, x1: A.pond.x + A.pond.rx, z0: A.pond.z - A.pond.rz, z1: A.pond.z + A.pond.rz },
+    { x0: A.bench.x - 1, x1: A.bench.x + 1, z0: A.bench.z - 0.3, z1: A.bench.z + 0.3 },
+    ...ARB_TREES.map((t) => sq(t.x, t.z, 0.3 * t.s + 0.15)), // trunks only: the Imp can walk under the branches
+  ];
+  return local.map((b) => ({ x0: ARB_X + b.x0, x1: ARB_X + b.x1, z0: ARB_Z + b.z0, z1: ARB_Z + b.z1 }));
+})();
+const inPark = ([x, z]: Pt) => x > arbBox.x0 + 0.5 && x < arbBox.x1 - 0.5 && z > arbBox.z0 + 0.5 && z < arbBox.z1 - 0.5;
+const PARK_IN = ARB_WORLD(AP.in),
+  PARK_OUT = ARB_WORLD([0, ARB_HD + 1.8]);
+// The way between two points in the park, along the paths unless it's a straight walk anyway: the points in between.
+const ARB_NODES = Object.keys(AP);
+const ARB_EDGES = new Map<string, string[]>(ARB_NODES.map((k) => [k, []]));
+for (const run of ARB_RUNS)
+  run.slice(1).forEach((b, i) => {
+    ARB_EDGES.get(run[i])!.push(b);
+    ARB_EDGES.get(b)!.push(run[i]);
+  });
+function parkWay(a: Pt, b: Pt): Pt[] {
+  if (clearLine(a, b)) return [];
+  const w = (k: string) => ARB_WORLD(AP[k]);
+  const d = (p: Pt, q: Pt) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const nearest = (p: Pt) => ARB_NODES.filter((k) => clearLine(p, w(k))).sort((k, l) => d(p, w(k)) - d(p, w(l)))[0] ?? ARB_NODES.sort((k, l) => d(p, w(k)) - d(p, w(l)))[0];
+  const s = nearest(a),
+    t = nearest(b);
+  // Dijkstra over the few dozen path points
+  const dist = new Map(ARB_NODES.map((k) => [k, Infinity])),
+    prev = new Map<string, string>(),
+    todo = new Set(ARB_NODES);
+  dist.set(s, 0);
+  while (todo.size) {
+    const u = [...todo].reduce((m, k) => (dist.get(k)! < dist.get(m)! ? k : m));
+    todo.delete(u);
+    if (u === t) break;
+    for (const v of ARB_EDGES.get(u)!) {
+      const alt = dist.get(u)! + d(w(u), w(v));
+      if (alt < dist.get(v)!) {
+        dist.set(v, alt);
+        prev.set(v, u);
+      }
+    }
+  }
+  const way: string[] = [t];
+  while (way[0] !== s) way.unshift(prev.get(way[0])!);
+  return way.map(w);
+}
+// A walk into or out of the Arboretum goes through its gates and along its paths.
+function throughPark(route: Pt[]) {
+  const out: Pt[] = [route[0]];
+  for (const b of route.slice(1)) {
+    const a = out.at(-1)!;
+    const ia = inPark(a),
+      ib = inPark(b);
+    if (ia && ib) out.push(...parkWay(a, b));
+    else if (ia) out.push(...parkWay(a, PARK_IN), PARK_IN, PARK_OUT);
+    else if (ib) out.push(PARK_OUT, PARK_IN, ...parkWay(PARK_IN, b));
+    out.push(b);
+  }
+  return out;
+}
 // The Theatre Royal takes the corner of Danesgate on the north side, and the Drill Hall the run east of the footpath on
 // the south side; the houses carry on from beside them.
 const theatreBox = footprint(PLACES.find((p) => p.id === "theatre-royal")!);
@@ -1522,6 +1679,7 @@ const boxes = PLACES.filter((p) => !["tank", "gate", "arch", "market", "gatehous
     return Object.values(BRAYFORD).map((b) => ({ x0: p.x + b.x0, x1: p.x + b.x1, z0: p.z + b.z0, z1: p.z + b.z1 }));
   }
   if (p.kind === "castle") return CASTLE_BOXES.map((b) => toWorld(p, b)); // the bailey's open, its walls and buildings solid
+  if (p.kind === "park") return ARB_BOXES; // the lawn's open, its railings, bandstand, lion, pond, bench and tree trunks solid
   if (p.kind === "oldhouse") return [f]; // fills its plot in the row exactly, like the houses either side
   if (p.kind === "airfield") {
     // the runway and apron are walkable; the buildings, the cars and the fence are solid (the parked jet only while it's

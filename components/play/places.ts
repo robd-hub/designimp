@@ -1357,6 +1357,7 @@ export const PLACES: Place[] = [
     intro: [
       "Lincoln Arboretum is a Victorian park on the hillside east of the city centre, opened in 1872.",
       "Look out for the bandstand and the stone lion, both from the park's early years, and the ponds and winding paths between the trees.",
+      "Walk in through the gates on Monks Road: four creatures are hiding along the paths. They're the Arboretum trail, listed under the Imp hunt.",
     ],
     link: { href: "https://www.lincoln.gov.uk/parks-open-spaces/lincoln-arboretum-1", label: "Visit the Arboretum", external: true },
   },

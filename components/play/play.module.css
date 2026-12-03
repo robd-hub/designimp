@@ -833,6 +833,11 @@
   margin: 0 28px 2px 0;
   color: var(--tomato);
 }
+.hunt h3 {
+  font: 400 18px var(--display);
+  margin: 14px 0 2px;
+  color: var(--tomato);
+}
 .hunt .sub {
   margin: 0 0 8px;
   color: var(--muted);
