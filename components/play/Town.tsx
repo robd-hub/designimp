@@ -932,7 +932,10 @@ function Clouds({ reduce, color = 0xffffff }: { reduce: boolean; color?: number 
       }
       // zoomed out, the camera sits at cloud height: shrink a cloud away as it nears the lens
       // rather than let it fill the screen
-      const t = Math.min(1, Math.max(0, (c.position.distanceTo(camera.position) - 7) / 11));
+      let t = Math.min(1, Math.max(0, (c.position.distanceTo(camera.position) - 7) / 11));
+      // looking down on the map, a cloud below the camera reads as a white blob on the ground: fade those out
+      // (from the cathedral tower they're left as puffs over the town)
+      if (!usePlay.getState().tower) t = Math.min(t, Math.max(0, (c.position.y - camera.position.y + 4) / 4));
       c.scale.setScalar(t * t * (3 - 2 * t) || 0.001);
     });
   });
