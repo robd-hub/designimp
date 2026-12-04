@@ -3,7 +3,8 @@ import * as THREE from "three";
 import { useFrame, type ThreeElements } from "@react-three/fiber";
 import type { Place } from "./places";
 import { Part, geo, toon, signTexture, INK, WINDOW, LAMP, STONE, STONE_DARK } from "./toon";
-import { placeEvents } from "./store";
+import { game, placeEvents } from "./store";
+import { Marina, BarSigns, Festoons, MARINA } from "./BrayfordMarina";
 import { BRAYFORD, CANNONS, CASTLE, NEWPORT, walkwayY, RIVER, RIVER_RUNS, STONEBOW, STREET_ROW, seeded, streetHouses } from "./colliders";
 import { Strip, groundY, groundTilt, humpY, FOOT_HUMP } from "./terrain";
 import { useRoof } from "./MoreLandmarks";
@@ -561,20 +562,39 @@ const WX = (W.x0 + W.x1) / 2,
   WRX = (W.x1 - W.x0) / 2,
   WRZ = (W.z1 - W.z0) / 2;
 
-// Swans paddling slow loops round the pool.
-function Swan({ phase, reduce, r }: { phase: number; reduce: boolean; r: number }) {
+// Swans paddling slow loops round the pool, east of the marina. Stand at the railing on the promenade and they come
+// over to see if you've brought anything; walk off and they drift back to their loops. The cygnets (young: smaller and
+// grey) follow a little way behind their parent.
+const SWAN_X = WX + 2.5,
+  SWAN_RX = WRX - 5;
+const LURE = { x0: MARINA.x + 4, x1: W.x1 - 2.5, z: W.z1 - 1 };
+function Swan({ phase, reduce, r, i, young = false, at }: { phase: number; reduce: boolean; r: number; i: number; young?: boolean; at: [number, number] }) {
   const g = useRef<THREE.Group>(null!);
-  useFrame(({ clock }) => {
+  const pull = useRef(0); // 0 on its loop .. 1 come over to the Imp
+  useFrame(({ clock }, delta) => {
     const t = reduce ? phase : clock.elapsedTime * 0.1 + phase;
-    g.current.position.set(WX + Math.cos(t) * (WRX - 2.5) * r, 0.15, WZ + Math.sin(t) * (WRZ - 1.6) * r);
-    g.current.rotation.y = -t;
+    const lx = SWAN_X + Math.cos(t) * SWAN_RX * r,
+      lz = WZ + Math.sin(t) * (WRZ - 1.6) * r;
+    // the Imp, in the pool's coordinates: on the promenade just south of the railing, along the open water
+    const ix = game.pos.x - at[0],
+      iz = game.pos.z - at[1];
+    const lured = iz > W.z1 && iz < W.z1 + 3.5 && ix > LURE.x0 - 2 && ix < LURE.x1 + 2;
+    pull.current = reduce ? +lured : THREE.MathUtils.damp(pull.current, +lured, 0.6, Math.min(delta, 0.05));
+    const tx = Math.min(LURE.x1, Math.max(LURE.x0, ix)) + ((i % 5) - 2) * 1.2,
+      tz = LURE.z - (i % 2) * 0.9 - (young ? 0.5 : 0);
+    const k = pull.current;
+    g.current.position.set(lx + (tx - lx) * k, 0.15, lz + (tz - lz) * k);
+    g.current.rotation.y = k > 0.6 ? 0 : -t; // facing the Imp once they're over
   });
+  const c = young ? 0x9a948c : 0xffffff;
   return (
     <group ref={g}>
-      <Part geometry={geo.sphere(0.45)} color={0xffffff} outline={0.04} scale={[1, 0.7, 1.4]} position-y={0.2} />
-      <Part geometry={geo.cyl(0.1, 0.12, 0.8, 8)} color={0xffffff} outline={0.03} position={[0, 0.65, 0.5]} rotation-x={-0.3} />
-      <Part geometry={geo.sphere(0.16)} color={0xffffff} outline={0.03} position={[0, 1.05, 0.62]} />
-      <Part geometry={geo.cone(0.07, 0.25, 6)} color={0xff7a1a} outline={0.02} position={[0, 1.03, 0.82]} rotation-x={Math.PI / 2} />
+      <group scale={young ? 0.55 : 1}>
+        <Part geometry={geo.sphere(0.45)} color={c} outline={0.04} scale={[1, 0.7, 1.4]} position-y={0.2} />
+        <Part geometry={geo.cyl(0.1, 0.12, 0.8, 8)} color={c} outline={0.03} position={[0, 0.65, 0.5]} rotation-x={-0.3} />
+        <Part geometry={geo.sphere(0.16)} color={c} outline={0.03} position={[0, 1.05, 0.62]} />
+        <Part geometry={geo.cone(0.07, 0.25, 6)} color={young ? 0x4a4440 : 0xff7a1a} outline={0.02} position={[0, 1.03, 0.82]} rotation-x={Math.PI / 2} />
+      </group>
     </group>
   );
 }
@@ -584,7 +604,7 @@ function TourBoat({ reduce }: { reduce: boolean }) {
   const g = useRef<THREE.Group>(null!);
   useFrame(({ clock }) => {
     const t = reduce ? 1 : clock.elapsedTime * 0.06;
-    g.current.position.set(WX + Math.cos(t) * (WRX - 7), 0.1, WZ + Math.sin(t) * (WRZ - 3.2));
+    g.current.position.set(WX + 2 + Math.cos(t) * (WRX - 10), 0.1, WZ + Math.sin(t) * (WRZ - 4.2)); // clear of the marina, and of the swans at the railing
     g.current.rotation.y = -t;
   });
   return (
@@ -665,8 +685,14 @@ export function Brayford({ p, font, reduce }: { p: Place; font: string; reduce: 
       <Boat color={0x2b59c3} position={[-42, 0.15, (C.z0 + C.z1) / 2]} rotation-y={Math.PI / 2} len={5.5} />
       <TourBoat reduce={reduce} />
       {[0, 1.3, 2.6, 3.9, 5.2].map((ph, i) => (
-        <Swan key={ph} phase={ph} reduce={reduce} r={i % 2 ? 0.55 : 0.85} />
+        <Swan key={ph} phase={ph} reduce={reduce} r={i % 2 ? 0.55 : 0.85} i={i} at={[p.x, p.z]} />
       ))}
+      {[0.14, 0.24, 0.33].map((lag, j) => (
+        <Swan key={lag} phase={-lag} reduce={reduce} r={0.85} i={j + 1} young at={[p.x, p.z]} />
+      ))}
+      <Marina />
+      <BarSigns front={FRONT} font={font} />
+      <Festoons />
       {/* railings and lamps along the near quay */}
       {Array.from({ length: 17 }, (_, i) => -35 + i * 2.75).map((x) =>
         x > 3.5 && x < 6.5 ? null : <Part key={x} geometry={geo.cyl(0.07, 0.07, 1, 6)} color={0x2b2633} outline={0.02} position={[x, 0.7, W.z1 + 0.45]} />,
