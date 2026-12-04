@@ -191,7 +191,7 @@ function aroundClose(route: [number, number][]) {
   // and round the two sides of Danesgate (and of Michaelgate) and the runs of terraces along Clasketgate and Monks Road, turning on the
   // middle of the lane or the road (a few times over, as the way round one run can cut across another)
   const pass = (r: [number, number][]) =>
-    eastRows().reduce((acc, b) => aroundBox(acc, b, CLASKET.half + 0.4), [...DANES_ROWS, ...michaelRows()].reduce((acc, b) => aroundBox(acc, b, DANESGATE.half), r));
+    westRows().reduce((acc, b) => aroundBox(acc, b, CARLINE.half), eastRows().reduce((acc, b) => aroundBox(acc, b, CLASKET.half + 0.4), [...DANES_ROWS, ...michaelRows()].reduce((acc, b) => aroundBox(acc, b, DANESGATE.half), r)));
   return untangle(pass(pass(pass(closed))));
 }
 // The passes can stack detours on one another, leaving a walk that goes up a lane and back down it again. Cut out any
@@ -815,6 +815,56 @@ const michaelRows = () => {
 const nearMichael = (x: number, z: number, pad: number) =>
   [...MICHAEL_ROADS, ...MICHAEL_FRONTS.map(danesBox), MG_LOT].some((b) => x > b.x0 - pad && x < b.x1 + pad && z > b.z0 - pad && z < b.z1 + pad);
 
+// The West End, on the slope below The Lawn and west of the castle (WestEnd.tsx). Drury Lane drops from the path in to
+// The Lawn's gate, by the castle's south-west corner, down to West Parade: cobbled, with old houses and a couple of
+// shops either side, laid out like Michaelgate's. Carline Road runs west off it across the hillside to the edge of the
+// map, Victorian terraces both sides (WEST_END_TERRACES, laid out further down with the other terraces), and the To Let
+// plot (tolet-carline-road) at its east end, on the corner of Drury Lane. (The real Drury Lane bends down to Spring Hill
+// and the real Carline Road runs on further west, past Yarborough Road; here both run square, as the map's streets do.)
+const DL_DEEP = 4,
+  DL_ALLEY = 2.6;
+export const DRURY = { x: -50, half: 2.1, z0: LAWN_PATH_Z + 1, z1: WEST_PARADE.z - WEST_PARADE.half };
+export const CARLINE = { z: -93, half: 2.1, x0: -BOUND, x1: DRURY.x - DRURY.half };
+const CL_LOT = footprint(PLACES.find((p) => p.id === "tolet-carline-road")!);
+// each run of plots: [side, z0, z1, plots], from the top of the lane down; the west side is broken by Carline Road
+const DL_RUNS: [-1 | 1, number, number, number][] = [
+  [-1, DRURY.z0 + 0.3, CARLINE.z - CARLINE.half, 3],
+  [-1, CARLINE.z + CARLINE.half, DRURY.z1, 4],
+  [1, DRURY.z0 + 0.3, CARLINE.z - DL_ALLEY / 2, 3],
+  [1, CARLINE.z + DL_ALLEY / 2, DRURY.z1, 4],
+];
+export const DRURY_FRONTS = DL_RUNS.flatMap(([side, z0, z1, n]) =>
+  Array.from({ length: n }, (_, i) => {
+    const len = (z1 - z0) / n;
+    return { side, x: DRURY.x + side * (DRURY.half + DL_DEEP / 2), z: z0 + len * (i + 0.5), len, deep: DL_DEEP };
+  }),
+);
+export const WEST_END_ROADS = [
+  { x0: DRURY.x - DRURY.half, x1: DRURY.x + DRURY.half, z0: DRURY.z0, z1: DRURY.z1 },
+  { x0: CARLINE.x0, x1: CARLINE.x1, z0: CARLINE.z - CARLINE.half, z1: CARLINE.z + CARLINE.half },
+];
+// For planning walks: each run of Drury Lane's fronts as one block, and each run of terraces along Carline Road and
+// West Parade's north side (the alleys are there to wander through; a walk somewhere goes round by the ends), turning
+// on the middle of the road. Worked out when first needed, as the terraces are laid out further down.
+let WEST_ROWS: { x0: number; x1: number; z0: number; z1: number }[] | null = null;
+function westRows() {
+  if (WEST_ROWS) return WEST_ROWS;
+  const rows: { x0: number; x1: number; z0: number; z1: number }[] = [];
+  const houses = [...WEST_END_TERRACES, ...WEST_PARADE_TERRACES.filter((t) => t.z < WEST_PARADE.z && t.x < PATH_X)].map(terraceBox);
+  for (const b of [...houses, CL_LOT].sort((p, q) => p.z0 - q.z0 || p.x0 - q.x0)) {
+    const last = rows.at(-1);
+    if (last && Math.abs(last.z0 - b.z0) < 0.1 && b.x0 - last.x1 < 3) last.x1 = Math.max(last.x1, b.x1);
+    else rows.push({ ...b });
+  }
+  for (const [side, z0, z1] of DL_RUNS) {
+    const x = DRURY.x + side * (DRURY.half + DL_DEEP / 2);
+    rows.push({ x0: x - DL_DEEP / 2, x1: x + DL_DEEP / 2, z0, z1 });
+  }
+  return (WEST_ROWS = rows);
+}
+const nearWestEnd = (x: number, z: number, pad: number) =>
+  [...WEST_END_ROADS, ...DRURY_FRONTS.map(danesBox), ...WEST_END_TERRACES.map(terraceBox), CL_LOT].some((b) => x > b.x0 - pad && x < b.x1 + pad && z > b.z0 - pad && z < b.z1 + pad);
+
 // The Stonebow: the old city gate with the Guildhall above it, spanning the pedestrianised
 // High Street just north of the Post and the Town Hall, partway up to Steep Hill. As on the real
 // south front, a low segmental arch over the street is flanked by two narrow walkway arches either
@@ -1141,8 +1191,40 @@ function groundCrossings(from: [number, number], to: [number, number]): [number,
   // into or out of the Arboretum: by way of its gates, and the rest of the walk from or to just outside them
   if (inPark(to) && !inPark(from)) return [...groundCrossings(from, PARK_OUT), PARK_OUT, ...throughPark([PARK_OUT, to]).slice(1, -1)];
   if (inPark(from) && !inPark(to)) return [...throughPark([from, PARK_OUT]).slice(1), ...groundCrossings(PARK_OUT, to)];
-  return throughPark(throughCastle(aroundClose([from, ...outside(from, to), to]))).slice(1, -1);
+  // between the streets west of the castle (The Lawn, Union Road, Westgate) and anywhere down the hill: along the path
+  // below the castle's south wall, then down Drury Lane into the West End, or on to the castle footpath for the rest
+  const plain = (f: [number, number], t: [number, number]) => throughPark(throughCastle(aroundClose([f, ...outside(f, t), t]))).slice(1, -1);
+  const a1 = aboveWestEnd(from),
+    b1 = aboveWestEnd(to);
+  const low = a1 ? to : from;
+  if (a1 !== b1 && low[1] > LAWN_PATH_Z + 1) {
+    const way: [number, number][] = [[UNION.x, LAWN_PATH_Z], inWestEnd(low) ? [DRURY.x, LAWN_PATH_Z] : [PATH_X, LAWN_PATH_Z]];
+    if (b1) way.reverse();
+    const pts: [number, number][] = [from, ...way, to];
+    return pts.slice(1).flatMap((t, i) => [...plain(pts[i], t), ...(i < way.length ? [t] : [])]);
+  }
+  // and between the West End and the town below or Steep Hill's side: by the foot of Drury Lane, along West Parade
+  // from the castle footpath
+  const a2 = inWestEnd(from),
+    b2 = inWestEnd(to);
+  const other = a2 ? to : from;
+  // (or from up by the castle, along the path below its south wall to the top of Drury Lane)
+  const north = other[1] < LAWN_PATH_Z + 1,
+    south = other[1] > WEST_PARADE.z - WEST_PARADE.half || other[0] > PATH_X - 1;
+  if (a2 !== b2 && (north || south)) {
+    const way: [number, number][] = north
+      ? [[PATH_X, LAWN_PATH_Z], [DRURY.x, LAWN_PATH_Z]]
+      : other[0] > DRURY.x ? [[PATH_X, WEST_PARADE.z], [DRURY.x, WEST_PARADE.z]] : [[DRURY.x, WEST_PARADE.z]];
+    if (a2) way.reverse();
+    const pts: [number, number][] = [from, ...way, to];
+    return pts.slice(1).flatMap((t, i) => [...plain(pts[i], t), ...(i < way.length ? [t] : [])]);
+  }
+  return plain(from, to);
 }
+// West of the castle and north of the path below its south wall (The Lawn, Union Road, Westgate and Burton Road), and
+// the West End's streets down the slope below it.
+const aboveWestEnd = ([x, z]: [number, number]) => x < castle.x0 && z < LAWN_PATH_Z + 1;
+const inWestEnd = ([x, z]: [number, number]) => x < PATH_X - 1 && z >= LAWN_PATH_Z + 1 && z < WEST_PARADE.z - WEST_PARADE.half;
 function townCrossings(from: [number, number], to: [number, number]): [number, number][] {
   const off = leaveDyke(from, to),
     on = leaveDyke(to, from).reverse();
@@ -1477,11 +1559,19 @@ const WG_N = WESTGATE.z - WESTGATE.half - UP_SET,
 // Victorian terraces both sides of West Parade, leaving the castle footpath's crossing clear.
 const WP_N = WEST_PARADE.z - WEST_PARADE.half - UP_SET,
   WP_S = WEST_PARADE.z + WEST_PARADE.half + UP_SET;
+const DRURY_FOOT = { x0: DRURY.x - DRURY.half - DL_DEEP - 0.3, x1: DRURY.x + DRURY.half + DL_DEEP + 0.3 }; // Drury Lane's foot
 export const WEST_PARADE_TERRACES: TerraceHouse[] = [
-  ...terraceRow(-BOUND + 4, PATH_X - 2.5, (x) => [x, WP_N], 0, 400),
+  ...terraceRow(-BOUND + 4, PATH_X - 2.5, (x) => [x, WP_N], 0, 400).filter((t) => t.x + TERRACE.w / 2 < DRURY_FOOT.x0 || t.x - TERRACE.w / 2 > DRURY_FOOT.x1),
   // (Michaelgate's foot stands where the next run was)
   ...terraceRow(-BOUND + 4, PATH_X - 2.5, (x) => [x, WP_S], Math.PI, 460),
   ...terraceRow(PATH_X + 2.5, -HIGH_ST - 5.5, (x) => [x, WP_S], Math.PI, 500),
+];
+// Carline Road's terraces, both sides from the edge of the map to Drury Lane (on the south side, to the To Let plot).
+const CL_N = CARLINE.z - CARLINE.half - UP_SET,
+  CL_S = CARLINE.z + CARLINE.half + UP_SET;
+export const WEST_END_TERRACES: TerraceHouse[] = [
+  ...terraceRow(-BOUND + 4, DRURY.x - DRURY.half - DL_DEEP - 0.6, (x) => [x, CL_N], 0, 800),
+  ...terraceRow(-BOUND + 4, CL_LOT.x0 - 0.4, (x) => [x, CL_S], Math.PI, 840),
 ];
 // Terraces along Clasketgate, either side of the path down from the Usher Gallery, and along Monks Road: its south
 // side all the way out, its north side either side of the Arboretum.
@@ -1791,7 +1881,7 @@ const boxes = PLACES.filter((p) => !["tank", "gate", "arch", "market", "gatehous
     return [AIRFIELD.hangar, AIRFIELD.tower, AIRFIELD.heritage, AIRFIELD.guard, ...cars, ...AIRFIELD_FENCE].map((b) => toWorld(p, b));
   }
   return [{ x0: f.x0 - 0.4, x1: f.x1 + 0.4, z0: f.z0 - 0.4, z1: f.z1 + 0.4 }];
-}).concat(HOUSES.map((h) => ({ x0: h.x - HOUSE.d / 2, x1: h.x + HOUSE.d / 2, z0: h.z - HOUSE.w / 2, z1: h.z + HOUSE.w / 2 })), SHOPFRONTS.map((h) => ({ x0: h.x - h.deep / 2, x1: h.x + h.deep / 2, z0: h.z - h.len / 2, z1: h.z + h.len / 2 })), STALLS.map((s) => ({ x0: s.x - STALL.w / 2, x1: s.x + STALL.w / 2, z0: s.z - STALL.d / 2, z1: s.z + STALL.d / 2 })), WHARF_BARS.map(barBox), ST_MARKS.units.map(barBox), TERRACES.map(terraceBox), CASTLE_TERRACES.map(terraceBox), WEST_PARADE_TERRACES.map(terraceBox), EAST_TERRACES.map(terraceBox), SQUARE_FRONTS.map(frontBox), DANES_FRONTS.map(danesBox), MICHAEL_FRONTS.map(danesBox), TRITTON_BOXES, STONEBOW_PIERS, NEWPORT_PIERS, EXCHEQUER_BOXES, MINSTER.south.map(yardBox), [...MINSTER.closeWest, MINSTER.deanery, MINSTER.chancery, ...MINSTER.east].map(yardBox), RIVER_BOXES, WITHAM_BOXES, RAIL_FENCES, STATION_BOXES, DYKE_BOXES);
+}).concat(HOUSES.map((h) => ({ x0: h.x - HOUSE.d / 2, x1: h.x + HOUSE.d / 2, z0: h.z - HOUSE.w / 2, z1: h.z + HOUSE.w / 2 })), SHOPFRONTS.map((h) => ({ x0: h.x - h.deep / 2, x1: h.x + h.deep / 2, z0: h.z - h.len / 2, z1: h.z + h.len / 2 })), STALLS.map((s) => ({ x0: s.x - STALL.w / 2, x1: s.x + STALL.w / 2, z0: s.z - STALL.d / 2, z1: s.z + STALL.d / 2 })), WHARF_BARS.map(barBox), ST_MARKS.units.map(barBox), TERRACES.map(terraceBox), CASTLE_TERRACES.map(terraceBox), WEST_PARADE_TERRACES.map(terraceBox), WEST_END_TERRACES.map(terraceBox), DRURY_FRONTS.map(danesBox), EAST_TERRACES.map(terraceBox), SQUARE_FRONTS.map(frontBox), DANES_FRONTS.map(danesBox), MICHAEL_FRONTS.map(danesBox), TRITTON_BOXES, STONEBOW_PIERS, NEWPORT_PIERS, EXCHEQUER_BOXES, MINSTER.south.map(yardBox), [...MINSTER.closeWest, MINSTER.deanery, MINSTER.chancery, ...MINSTER.east].map(yardBox), RIVER_BOXES, WITHAM_BOXES, RAIL_FENCES, STATION_BOXES, DYKE_BOXES);
 
 const HIGH_STREET = { x0: -HIGH_ST, x1: HIGH_ST, z0: hill.z1, z1: -4.3 };
 const onRoad = (x: number, z: number) =>
@@ -1822,7 +1912,7 @@ const nearBuilding = (x: number, z: number, pad: number) =>
 const OLD_BOUND = 76;
 const EMERGENCY_IDS = ["fire-station", "ambulance-station"];
 // The Theatre Royal, the Mint Wall, the Drill Hall, the Central Library, the two Labs shops, Agent Parrot and MTDbadger, and Michaelgate's plot came later still.
-const LATER_IDS = ["theatre-royal", "mint-wall", "drill-hall", "central-library", "agent-report-card", "cheap-first", "agent-parrot", "mtdbadger", "tolet-michaelgate", "temple-gardens"];
+const LATER_IDS = ["theatre-royal", "mint-wall", "drill-hall", "central-library", "agent-report-card", "cheap-first", "agent-parrot", "mtdbadger", "tolet-michaelgate", "temple-gardens", "tolet-carline-road"];
 // (a few of the first lot landed in Brayford Pool itself)
 const inPool = (x: number, z: number) => {
   const p = PLACES.find((q) => q.kind === "water")!;
@@ -1875,7 +1965,7 @@ export const TREES: [number, number, number][] = (() => {
     }
   }
   // the streets down to Sincil Bank came later: the trees already there stay put, bar any in their way
-  return [...out.filter(([x, z]) => !nearSincil(x, z, 2) && !nearTritton(x, z, 2) && !nearAirfield(x, z, 3.5) && !nearEmergency(x, z, 2) && !nearCastleStreets(x, z, 2) && !nearMinsterMore(x, z, 2) && !nearWestParade(x, z, 2) && !nearEastStreets(x, z, 2) && !nearMichael(x, z, 2) && !inPool(x, z) && !inTempleGardens(x, z, 1.5) && !nearLater(x, z, 3.5)), ...YARD_TREES];
+  return [...out.filter(([x, z]) => !nearSincil(x, z, 2) && !nearTritton(x, z, 2) && !nearAirfield(x, z, 3.5) && !nearEmergency(x, z, 2) && !nearCastleStreets(x, z, 2) && !nearMinsterMore(x, z, 2) && !nearWestParade(x, z, 2) && !nearEastStreets(x, z, 2) && !nearMichael(x, z, 2) && !nearWestEnd(x, z, 2) && !inPool(x, z) && !inTempleGardens(x, z, 1.5) && !nearLater(x, z, 3.5)), ...YARD_TREES];
 })();
 
 const circles = TREES.map(([cx, cz, s]) => ({ cx, cz, r: 0.7 * s + 0.5 }));

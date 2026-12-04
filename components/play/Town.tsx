@@ -42,6 +42,7 @@ import CastleStreets from "./CastleStreets";
 import EastStreets from "./EastStreets";
 import Danesgate from "./Danesgate";
 import Michaelgate from "./Michaelgate";
+import WestEnd from "./WestEnd";
 import { TempleGardens } from "./TempleGardens";
 import { TrittonPark, TrittonShell } from "./TrittonPark";
 import { Lawn } from "./Lawn";
@@ -1095,6 +1096,7 @@ export default function Town({ font }: { font: string }) {
       <EastStreets font={font} />
       {signsReady && <Danesgate font={font} />}
       {signsReady && <Michaelgate font={font} />}
+      {signsReady && <WestEnd font={font} />}
       {signsReady &&
         PLACES.map((p) => {
           if (p.kind === "tank" || !inSeason(p, season)) return null;
