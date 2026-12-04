@@ -5,7 +5,7 @@ export type PlaceItem = { title: string; detail: string; href?: string; image?: 
 export type Place = {
   id: string;
   // defaults to shop; tank is drawn on its roundabout; lots open the mockup form
-  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial";
+  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple";
   name: string; // shown on the building sign
   kicker: string;
   nav?: string; // label in the "Go to" list, when the kicker is too long
@@ -1100,6 +1100,28 @@ export const PLACES: Place[] = [
       label: "See it on Visit Lincoln",
       external: true,
     },
+  },
+  {
+    id: "temple-gardens",
+    kind: "temple",
+    name: "Temple Gardens",
+    kicker: "The gardens behind the Usher Gallery",
+    nav: "Temple Gardens",
+    // the little temple at the top of the gardens, which climb the hill behind the gallery (the whole garden is
+    // TEMPLE_GARDENS in colliders.ts, drawn in TempleGardens.tsx)
+    x: 73,
+    z: -103.6,
+    w: 5,
+    d: 3.2,
+    h: 4,
+    wall: 0xe8dcc2,
+    roof: 0x8fbf6a,
+    roofType: "flat",
+    rot: 0,
+    intro: [
+      "Temple Gardens climb the hillside behind the Usher Gallery, below the cathedral and the Bishop's Old Palace.",
+      "They take their name from the little classical temple at the top of the slope. Walk up the steps between the flower beds and terraces to find it.",
+    ],
   },
   {
     id: "bishops-palace",
