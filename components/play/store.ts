@@ -27,6 +27,8 @@ type PlayState = {
   toggleNight: () => void;
   street: boolean; // first-person "street view"
   toggleStreet: () => void;
+  tower: boolean; // looking out from the top of the cathedral's central tower
+  setTower: (on: boolean) => void;
   found: string[];
   lastFound: string | null; // the imp just picked up, for the "found one" toast
   clearLastFound: () => void;
@@ -196,6 +198,24 @@ export const usePlay = create<PlayState>((set) => ({
       // pressing it again at the real hour hands control back to the clock
       return { night: !night, manual: !night === isNight() ? null : !night };
     }),
+  tower: false,
+  setTower: (on) => {
+    if (on) {
+      // come down again at the cathedral's door, wherever the climb started (the card can be opened from afar)
+      const door = DOORS.get("cathedral");
+      if (door) game.pos.set(door.x, 0, door.z);
+      // and look out south down Steep Hill over the town to start with
+      game.target = null;
+      game.via = [];
+      game.pending = null;
+      game.pendingNpc = null;
+      game.face = -0.15;
+      game.pitch = -0.32;
+      syncUrl(null);
+      track("play_tower_climbed");
+    }
+    set(on ? { tower: true, street: false, open: null } : { tower: false });
+  },
   street: false,
   toggleStreet: () =>
     set(({ street }) => {
@@ -205,7 +225,7 @@ export const usePlay = create<PlayState>((set) => ({
         game.pitch = 0;
       }
       track("play_street_view_toggled", { on: !street });
-      return { street: !street };
+      return { street: !street, tower: false };
     }),
   found: [],
   lastFound: null,
