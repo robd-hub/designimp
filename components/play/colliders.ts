@@ -186,7 +186,8 @@ function aroundClose(route: [number, number][]) {
   const palace = footprint(PLACES.find((p) => p.kind === "ruins")!);
   const south = MINSTER.south.map(yardBox),
     row = { x0: south[0].x0, x1: south.at(-1)!.x1, z0: south[0].z0, z1: south[0].z1 };
-  const closed = aroundBox(aroundBox(aroundBox(aroundBox(route, cathedral, P.w / 2 + 0.6), gallery, 2), palace, 2.5), row, 1.5);
+  // (and through Temple Gardens behind the gallery by the steps, or round the ends of its terrace walls)
+  const closed = TG_WALLS.reduce((acc, b) => aroundBox(acc, b, 0.7), aroundBox(aroundBox(aroundBox(aroundBox(route, cathedral, P.w / 2 + 0.6), gallery, 2), palace, 2.5), row, 1.5));
   // and round the two sides of Danesgate (and of Michaelgate) and the runs of terraces along Clasketgate and Monks Road, turning on the
   // middle of the lane or the road (a few times over, as the way round one run can cut across another)
   const pass = (r: [number, number][]) =>
@@ -262,6 +263,55 @@ export const GREESTONE = [
 // From the foot of the stairs a path heads west along the gallery's front and turns south, down past the
 // bus station's west end and over the Witham on a footbridge to the main road.
 const EAST_PATH_X = gallery.x0 - 10;
+// Temple Gardens: the hillside behind the Usher Gallery, up to the row of houses below the cathedral, between the
+// Greestone Stairs and Lindum Hill. Three lawn terraces held up by low walls, with steps up the middle from behind the
+// gallery to the little temple at the top (the place temple-gardens), flower beds either side and benches by the
+// temple. Open at both ends, onto the stairs and the hill.
+const templePlace = PLACES.find((p) => p.id === "temple-gardens")!;
+export const TEMPLE_GARDENS = {
+  x0: gallery.x0 + 1,
+  x1: gallery.x1 + 13,
+  z0: templePlace.z - templePlace.d / 2 - 0.3,
+  z1: gallery.z0 - 1.5,
+  cx: templePlace.x,
+  steps: 1.4, // half the width of the steps
+  walls: [-98.6, -95.2],
+  wallEnds: 1.5, // the walls stop short of each side, to walk round
+  beds: [
+    { x0: 64, x1: 70, z0: -94.4, z1: -93.3 },
+    { x0: 76, x1: 82, z0: -94.4, z1: -93.3 },
+    { x0: 63, x1: 70, z0: -97.6, z1: -96.5 },
+    { x0: 76, x1: 83, z0: -97.6, z1: -96.5 },
+  ],
+  benches: [67.5, 78.5].map((x) => ({ x, z: -101.2 })),
+  trees: [
+    [61, -103.2, 1.1],
+    [85, -103.4, 1.2],
+    [60.6, -97, 0.9],
+    [85.6, -96.8, 1],
+  ] as [number, number, number][],
+};
+const TG = TEMPLE_GARDENS;
+// for planning walks: each side of each terrace wall together with the flower bed below it, as one block to go round,
+// and the benches
+const TG_WALLS = TG.walls.flatMap((z) => {
+  const below = TG.beds.filter((b) => b.z0 > z && b.z0 < z + 2);
+  const z1 = Math.max(z + 0.25, ...below.map((b) => b.z1));
+  return [
+    { x0: TG.x0 + TG.wallEnds, x1: TG.cx - TG.steps, z0: z - 0.25, z1 },
+    { x0: TG.cx + TG.steps, x1: TG.x1 - TG.wallEnds, z0: z - 0.25, z1 },
+  ];
+}).concat(TG.benches.map((b) => ({ x0: b.x - 0.9, x1: b.x + 0.9, z0: b.z - 0.3, z1: b.z + 0.3 })));
+const TG_BOXES = [
+  ...TG.walls.flatMap((z) => [
+    { x0: TG.x0 + TG.wallEnds, x1: TG.cx - TG.steps, z0: z - 0.25, z1: z + 0.25 },
+    { x0: TG.cx + TG.steps, x1: TG.x1 - TG.wallEnds, z0: z - 0.25, z1: z + 0.25 },
+  ]),
+  ...TG.beds,
+  ...TG.benches.map((b) => ({ x0: b.x - 0.9, x1: b.x + 0.9, z0: b.z - 0.3, z1: b.z + 0.3 })),
+  ...TG.trees.map(([x, z, s]) => ({ x0: x - 0.3 * s - 0.15, x1: x + 0.3 * s + 0.15, z0: z - 0.3 * s - 0.15, z1: z + 0.3 * s + 0.15 })),
+];
+const inTempleGardens = (x: number, z: number, pad: number) => x > TG.x0 - pad && x < TG.x1 + pad && z > TG.z0 - pad && z < TG.z1 + pad;
 export const EAST_FOOTPATH = [
   { x0: EAST_PATH_X - 1, x1: gallery.x0 - 2.5, z0: gallery.z1 + 0.6, z1: gallery.z1 + 2.6 },
   { x0: EAST_PATH_X - 1, x1: EAST_PATH_X + 1, z0: gallery.z1 + 2.6, z1: -4.3 },
@@ -1731,6 +1781,7 @@ const boxes = PLACES.filter((p) => !["tank", "gate", "arch", "market", "gatehous
     return Object.values(BRAYFORD).map((b) => ({ x0: p.x + b.x0, x1: p.x + b.x1, z0: p.z + b.z0, z1: p.z + b.z1 }));
   }
   if (p.kind === "castle") return CASTLE_BOXES.map((b) => toWorld(p, b)); // the bailey's open, its walls and buildings solid
+  if (p.kind === "temple") return [{ x0: f.x0 - 0.2, x1: f.x1 + 0.2, z0: f.z0 - 0.2, z1: f.z1 + 0.2 }, ...TG_BOXES]; // and the gardens' walls, beds, benches and trees
   if (p.kind === "park") return ARB_BOXES; // the lawn's open, its railings, bandstand, lion, pond, bench and tree trunks solid
   if (p.kind === "oldhouse") return [f]; // fills its plot in the row exactly, like the houses either side
   if (p.kind === "airfield") {
@@ -1771,7 +1822,7 @@ const nearBuilding = (x: number, z: number, pad: number) =>
 const OLD_BOUND = 76;
 const EMERGENCY_IDS = ["fire-station", "ambulance-station"];
 // The Theatre Royal, the Mint Wall, the Drill Hall, the Central Library, the two Labs shops, Agent Parrot and MTDbadger, and Michaelgate's plot came later still.
-const LATER_IDS = ["theatre-royal", "mint-wall", "drill-hall", "central-library", "agent-report-card", "cheap-first", "agent-parrot", "mtdbadger", "tolet-michaelgate"];
+const LATER_IDS = ["theatre-royal", "mint-wall", "drill-hall", "central-library", "agent-report-card", "cheap-first", "agent-parrot", "mtdbadger", "tolet-michaelgate", "temple-gardens"];
 // (a few of the first lot landed in Brayford Pool itself)
 const inPool = (x: number, z: number) => {
   const p = PLACES.find((q) => q.kind === "water")!;
@@ -1824,7 +1875,7 @@ export const TREES: [number, number, number][] = (() => {
     }
   }
   // the streets down to Sincil Bank came later: the trees already there stay put, bar any in their way
-  return [...out.filter(([x, z]) => !nearSincil(x, z, 2) && !nearTritton(x, z, 2) && !nearAirfield(x, z, 3.5) && !nearEmergency(x, z, 2) && !nearCastleStreets(x, z, 2) && !nearMinsterMore(x, z, 2) && !nearWestParade(x, z, 2) && !nearEastStreets(x, z, 2) && !nearMichael(x, z, 2) && !inPool(x, z) && !nearLater(x, z, 3.5)), ...YARD_TREES];
+  return [...out.filter(([x, z]) => !nearSincil(x, z, 2) && !nearTritton(x, z, 2) && !nearAirfield(x, z, 3.5) && !nearEmergency(x, z, 2) && !nearCastleStreets(x, z, 2) && !nearMinsterMore(x, z, 2) && !nearWestParade(x, z, 2) && !nearEastStreets(x, z, 2) && !nearMichael(x, z, 2) && !inPool(x, z) && !inTempleGardens(x, z, 1.5) && !nearLater(x, z, 3.5)), ...YARD_TREES];
 })();
 
 const circles = TREES.map(([cx, cz, s]) => ({ cx, cz, r: 0.7 * s + 0.5 }));
