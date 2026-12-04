@@ -578,6 +578,27 @@ export const PLACES: Place[] = [
     link: { href: "/get-started", label: "Open the full form" },
   },
   {
+    id: "tolet-carline-road",
+    kind: "lot",
+    name: "To Let",
+    kicker: "Shop to let on Carline Road",
+    nav: "To let (Carline Road)",
+    // at the east end of Carline Road's south side, on the corner of Drury Lane, its front onto Carline Road
+    x: -58.75,
+    z: -88.5,
+    w: 4.5,
+    d: 4,
+    h: 0,
+    wall: 0xb36bff,
+    roof: 0xffd23f,
+    roofType: "flat",
+    rot: Math.PI,
+    intro: [
+      "A corner shop on Carline Road, in the terraced streets of Lincoln's West End below the castle. Tell me a little about your business and I'll design a free mockup of your new website before you spend a penny.",
+    ],
+    link: { href: "/get-started", label: "Open the full form" },
+  },
+  {
     id: "high-street-east-1",
     kind: "lot",
     name: "To Let",

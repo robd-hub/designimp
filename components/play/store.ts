@@ -321,7 +321,12 @@ function leaveApproach(to: string): [number, number][] {
     const pts: [number, number][] = [...way, [d.x, d.z]];
     let shared = 0;
     while (target && shared < way.length && shared < target.length && way[shared][0] === target[shared][0] && way[shared][1] === target[shared][1]) shared++;
-    const stop = (j: number) => j < shared || (!target && clearLine(pts[j], [goal.x, goal.z]));
+    // back down the path until there's a clear way to the goal from it: a straight line, or the planned walk
+    const clear = (a: [number, number]) => {
+      const r: [number, number][] = [a, ...crossings(a, [goal.x, goal.z]), [goal.x, goal.z]];
+      return r.every((q, k) => k === 0 || clearLine(r[k - 1], q));
+    };
+    const stop = (j: number) => j < shared || (!target && (clearLine(pts[j], [goal.x, goal.z]) || clear(pts[j])));
     for (let i = pts.length - 2; i > 0; i--) {
       const [[ax, az], [bx, bz]] = [pts[i], pts[i + 1]];
       const len = Math.hypot(bx - ax, bz - az) || 1;
