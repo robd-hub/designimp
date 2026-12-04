@@ -924,11 +924,16 @@ const CLOUDS = Array.from({ length: 16 }, (_, i) => ({
 
 function Clouds({ reduce, color = 0xffffff }: { reduce: boolean; color?: number }) {
   const refs = useRef<THREE.Group[]>([]);
-  useFrame((_, delta) => {
-    if (reduce) return;
+  useFrame(({ camera }, delta) => {
     refs.current.forEach((c, i) => {
-      c.position.x += Math.min(delta, 0.05) * (0.6 + (i % 3) * 0.2);
-      if (c.position.x > EAST - 5) c.position.x = -BOUND - 19;
+      if (!reduce) {
+        c.position.x += Math.min(delta, 0.05) * (0.6 + (i % 3) * 0.2);
+        if (c.position.x > EAST - 5) c.position.x = -BOUND - 19;
+      }
+      // zoomed out, the camera sits at cloud height: shrink a cloud away as it nears the lens
+      // rather than let it fill the screen
+      const t = Math.min(1, Math.max(0, (c.position.distanceTo(camera.position) - 7) / 11));
+      c.scale.setScalar(t * t * (3 - 2 * t) || 0.001);
     });
   });
   return (
