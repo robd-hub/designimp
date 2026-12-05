@@ -156,9 +156,9 @@ export default function Minimap() {
       <rect x={FARM.field.x0} y={FARM.field.z0} width={(FARM.field.x1 - FARM.field.x0) / 2} height={FARM.field.z1 - FARM.field.z0} fill="#8a5a33" pointerEvents="none" />
       <rect x={(FARM.field.x0 + FARM.field.x1) / 2} y={FARM.field.z0} width={(FARM.field.x1 - FARM.field.x0) / 2} height={FARM.field.z1 - FARM.field.z0} fill="#dcbc60" pointerEvents="none" />
       <rect x={FARM.barn.x - FARM.barn.w / 2} y={FARM.barn.z - FARM.barn.d / 2} width={FARM.barn.w} height={FARM.barn.d} fill="#9c3a2c" stroke="#1a1320" strokeWidth={1} pointerEvents="none" />
-      {/* Hartsholme's lake and the lane in to it, on top of the park's green patch */}
+      {/* Hartsholme's lake (its real shape, roughly) and the lane in to it, on top of the park's green patch */}
       <rect x={HARTSHOLME.lane.x0} y={HARTSHOLME.lane.z - HARTSHOLME.lane.half} width={HARTSHOLME.lane.x1 - HARTSHOLME.lane.x0} height={HARTSHOLME.lane.half * 2} fill="#6b6573" pointerEvents="none" />
-      <ellipse cx={HARTSHOLME.lake.x} cy={HARTSHOLME.lake.z} rx={HARTSHOLME.lake.rx} ry={HARTSHOLME.lake.rz} fill="#3aa6e8" pointerEvents="none" />
+      <polygon points={HARTSHOLME.lake.poly.map(([x, z]) => `${HARTSHOLME.lake.x + x},${HARTSHOLME.lake.z + z}`).join(" ")} fill="#3aa6e8" pointerEvents="none" />
       {PLACES.filter((p) => p.kind === "street").flatMap((p) =>
         streetHouses(p).map((h) => (
           <rect key={`${p.id}${h.side}${h.i}`} x={p.x + h.x - STREET_ROW / 2} y={p.z + h.z - h.len / 2} width={STREET_ROW} height={h.len} fill={hex(p.roof)} pointerEvents="none" />

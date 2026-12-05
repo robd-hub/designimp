@@ -1,18 +1,20 @@
 "use client";
 
 import type { Place } from "./places";
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
-import { HARTSHOLME } from "./colliders";
+import { HARTSHOLME, lakeSpan } from "./colliders";
 import { Part, geo } from "./toon";
 import { placeEvents } from "./store";
 import { Sign, useRoof, useSign } from "./MoreLandmarks";
 import { Wildlife } from "./HartsholmeWildlife";
+import { Woods } from "./HartsholmeWoods";
 
-// Hartsholme Country Park, out south-west on the strip of map added for it (the woods are in TREES, in colliders.ts): a lane
-// west off Tritton Road to a gate, a little car park, a path in to a lake with a white footbridge across it, a path right round
-// the lake, a café with tables, benches, a picnic spot, an island and swans. Stylised and made up, not a plan of the real park.
+// Hartsholme Country Park, out south-west on the strip of map added for it: a lane west off Tritton Road to a gate, a little car
+// park, a path in to a lake shaped roughly like the real one (a broad body and a narrower arm to the south-west) with a white
+// footbridge across its neck, a path right round it, a café with tables, benches, a picnic spot, an island and swans, all in thick
+// woods (HartsholmeWoods.tsx) with a campsite. Stylised and made up, not a plan of the real park.
 // The place is the whole park and its local origin is the middle of it; the lane, the lake's solid parts and the café's walls
 // are in HARTSHOLME (world coordinates) and are solid from the start.
 const PATH = 0xd9c9a3;
@@ -20,9 +22,43 @@ const TARMAC = 0x6b6573;
 const PAVE = 0xd9ccb2;
 const WATER = 0x3aa6e8;
 const WHITE = 0xf6f3ea;
-const PATH_RING = { rx: 22.2, rz: 15 }; // the path round the lake: centred on it, a little outside its edge
-const RING = new THREE.RingGeometry(0.9, 1, 72).rotateX(-Math.PI / 2);
 const RING_MAT = new THREE.MeshToonMaterial({ color: PATH });
+
+// The lake's outline pushed out by d (positive) or pulled in, in the lake's own coordinates.
+function offset(poly: [number, number][], d: number): [number, number][] {
+  const n = poly.length;
+  return poly.map(([x, z], i) => {
+    const [ax, az] = poly[(i + n - 1) % n],
+      [bx, bz] = poly[(i + 1) % n];
+    const dx = bx - ax,
+      dz = bz - az,
+      l = Math.hypot(dx, dz) || 1;
+    return [x + (dz / l) * d, z - (dx / l) * d]; // the outline runs clockwise on the map, so outwards is to its left
+  });
+}
+// A flat shape on the ground from an outline in x, z.
+function flat(poly: [number, number][]) {
+  const g = new THREE.ShapeGeometry(new THREE.Shape(poly.map(([x, z]) => new THREE.Vector2(x, -z)))).rotateX(-Math.PI / 2);
+  g.computeBoundingBox();
+  return g;
+}
+// The path round the lake: a band between two outlines.
+function band(inner: [number, number][], outer: [number, number][]) {
+  const pos: number[] = [],
+    idx: number[] = [];
+  inner.forEach(([x, z], i) => pos.push(x, 0, z, outer[i][0], 0, outer[i][1]));
+  const n = inner.length;
+  for (let i = 0; i < n; i++) {
+    const a = 2 * i,
+      b = 2 * ((i + 1) % n);
+    idx.push(a, b, a + 1, a + 1, b, b + 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
 const CAR_COLOURS = [0xc0392b, 0x2b59c3, 0xe8e4da, 0x2f2f35];
 
 function Swan({ lx, lz, rx, rz, phase, speed, reduce }: { lx: number; lz: number; rx: number; rz: number; phase: number; speed: number; reduce: boolean }) {
@@ -101,8 +137,15 @@ export function HartsholmePark({ p, font, reduce }: { p: Place; font: string; re
     hd = (H.z1 - H.z0) / 2;
   const laneLen = H.lane.x1 - H.lane.x0;
   const laneMid = (H.lane.x0 + H.lane.x1) / 2 - p.x;
-  const bx = (H.bridge.x0 + H.bridge.x1) / 2 - p.x;
-  const bridgeHalf = H.lake.rz * Math.sqrt(1 - Math.pow((bx - lx) / H.lake.rx, 2)) + 1.6;
+  const bz = (H.bridge.z0 + H.bridge.z1) / 2 - p.z,
+    bw = H.bridge.z1 - H.bridge.z0;
+  const bridgeLen = H.bridge.xb - H.bridge.xa,
+    bx = (H.bridge.xa + H.bridge.xb) / 2 - p.x;
+  const pathIn = lakeSpan(H.lane.z)[1] - p.x + 1.4; // where the path in from the gate meets the path round the lake
+  const shapes = useMemo(() => {
+    const poly = H.lake.poly;
+    return { water: flat(poly), sand: flat(offset(poly, 0.8)), ring: band(offset(poly, 1.6), offset(poly, 3.6)) };
+  }, [H]);
   const cp = { x: (H.carPark.x0 + H.carPark.x1) / 2 - p.x, z: (H.carPark.z0 + H.carPark.z1) / 2 - p.z };
 
   return (
@@ -125,38 +168,37 @@ export function HartsholmePark({ p, font, reduce }: { p: Place; font: string; re
       <Part geometry={geo.box(0.3, 0.9, 7.5)} color={0x2f5d3a} outline={0.04} position={[hw, 2.7, 0]} />
       <Sign map={gate} w={6.4} h={0.7} position={[hw + 0.17, 2.7, 0]} rotation-y={Math.PI / 2} />
       {/* the path in from the gate to the lake, and the one right round it */}
-      <Part geometry={geo.box(hw - (lx + H.lake.rx) - 0.5, 0.05, 2)} color={PATH} outline={0} shadow={false} position={[(hw + lx + H.lake.rx) / 2 + 0.25, 0.06, 0]} />
-      <mesh geometry={RING} material={RING_MAT} position={[lx, 0.065, lz]} scale={[PATH_RING.rx, 1, PATH_RING.rz]} receiveShadow />
+      <Part geometry={geo.box(hw - pathIn, 0.05, 2)} color={PATH} outline={0} shadow={false} position={[(hw + pathIn) / 2, 0.06, 0]} />
+      <mesh geometry={shapes.ring} material={RING_MAT} position={[lx, 0.065, lz]} receiveShadow />
       <Part geometry={geo.box(2, 0.05, -(cz + 3.6))} color={PATH} outline={0} shadow={false} position={[cx, 0.06, (cz + 3.6) / 2]} />
       {/* the lake, with a sandy edge, and an island with a willow */}
-      <Part geometry={geo.cyl(1, 1, 0.05, 64)} color={0xe6d8a8} outline={0} shadow={false} position={[lx, 0.035, lz]} scale={[H.lake.rx + 0.8, 1, H.lake.rz + 0.8]} />
-      <Part geometry={geo.cyl(1, 1, 0.05, 64)} color={WATER} outline={0} shadow={false} position={[lx, 0.07, lz]} scale={[H.lake.rx, 1, H.lake.rz]} />
-      <group position={[lx - 10, 0, lz + 1.5]}>
+      <mesh geometry={shapes.sand} material={RING_MAT} position={[lx, 0.06, lz]} receiveShadow />
+      <Part geometry={shapes.water} color={WATER} outline={0} shadow={false} position={[lx, 0.075, lz]} />
+      <group position={[lx - 6, 0, lz - 8.5]}>
         <Part geometry={geo.cyl(2.3, 2.5, 0.2, 14)} color={0x6fb85a} outline={0.04} position-y={0.1} />
         <Part geometry={geo.cyl(0.2, 0.3, 1.8, 7)} color={0x8a5a33} outline={0.04} position-y={1} />
         <Part geometry={geo.sphere(1.5, 12, 8)} color={0x7dbb5a} outline={0.05} position-y={2.5} scale={[1, 0.9, 1]} />
       </group>
-      {[[4, -3], [8, 5], [-3, 7], [-14, -6], [11, 0]].map(([dx, dz], i) => (
+      {[[2, -13], [7, -2], [-9, 2], [-10, -14], [8, -13], [-2, 17]].map(([dx, dz], i) => (
         <Part key={i} geometry={geo.cyl(0.55, 0.55, 0.03, 10)} color={0x4a9a4a} outline={0} shadow={false} position={[lx + dx, 0.1, lz + dz]} />
       ))}
       {[0, 1, 2].map((i) => (
-        <Swan key={i} lx={lx} lz={lz} rx={H.lake.rx * (0.55 + i * 0.1)} rz={H.lake.rz * (0.5 + i * 0.12)} phase={i * 2.1} speed={0.05 + i * 0.012} reduce={!!reduce} />
+        <Swan key={i} lx={lx - 3} lz={lz - 7} rx={7.6 + i * 0.7} rz={8 + i * 0.7} phase={i * 2.1} speed={0.05 + i * 0.012} reduce={!!reduce} />
       ))}
-      {/* the white footbridge across the lake: a deck, and a rail either side */}
-      <Part geometry={geo.box(H.bridge.x1 - H.bridge.x0, 0.12, bridgeHalf * 2)} color={WHITE} outline={0.03} position={[bx, 0.14, lz]} />
+      {/* the white footbridge across the lake's neck: a deck, and a rail either side */}
+      <Part geometry={geo.box(bridgeLen, 0.12, bw)} color={WHITE} outline={0.03} position={[bx, 0.14, bz]} />
       {[-1, 1].map((s) => (
         <group key={s}>
-          <Part geometry={geo.box(0.1, 0.1, bridgeHalf * 2)} color={WHITE} outline={0.02} position={[bx + s * (H.bridge.x1 - H.bridge.x0) * 0.5, 1.05, lz]} />
+          <Part geometry={geo.box(bridgeLen, 0.1, 0.1)} color={WHITE} outline={0.02} position={[bx, 1.05, bz + s * bw * 0.5]} />
           {[-1, -0.5, 0, 0.5, 1].map((k) => (
-            <Part key={k} geometry={geo.box(0.08, 0.9, 0.08)} color={WHITE} outline={0.015} position={[bx + s * (H.bridge.x1 - H.bridge.x0) * 0.5, 0.6, lz + k * (bridgeHalf - 0.2)]} />
+            <Part key={k} geometry={geo.box(0.08, 0.9, 0.08)} color={WHITE} outline={0.015} position={[bx + k * (bridgeLen / 2 - 0.2), 0.6, bz + s * bw * 0.5]} />
           ))}
         </group>
       ))}
       {/* benches round the path, looking out over the water */}
-      <Bench x={lx + 0.6 * PATH_RING.rx + 0.4} z={lz - 0.82 * PATH_RING.rz + 0.6} face={Math.PI / 2 + 0.6} />
-      <Bench x={lx - 0.9 * PATH_RING.rx} z={lz - 0.45 * PATH_RING.rz} face={Math.PI / 2 + 1.1} />
-      <Bench x={lx - 0.55 * PATH_RING.rx} z={lz + 0.84 * PATH_RING.rz} face={-0.6} />
-      <Bench x={lx + 0.85 * PATH_RING.rx} z={lz + 0.5 * PATH_RING.rz} face={-Math.PI / 2 - 0.4} />
+      {H.benches.map((b, i) => (
+        <Bench key={i} x={b.x - p.x} z={b.z - p.z} face={b.face} />
+      ))}
       {/* the café: a low building with a pitched roof, its door on the south side, tables and parasols in front */}
       <group position={[cx, 0, cz]}>
         <Part geometry={geo.box(9.4, 0.3, 6.4)} color={0xc8c0b0} outline={0.04} position-y={0.15} />
@@ -182,6 +224,8 @@ export function HartsholmePark({ p, font, reduce }: { p: Place; font: string; re
           ))}
         </group>
       ))}
+      {/* the woods, with their undergrowth, paths and campsite */}
+      <Woods p={p} font={font} />
       {/* ducks, geese, coots and a heron on the lake, and a deer in the woods */}
       <Wildlife lx={lx} lz={lz} reduce={!!reduce} />
       {/* flower beds either side of the gate path */}
