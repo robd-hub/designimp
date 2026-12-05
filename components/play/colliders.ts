@@ -1149,6 +1149,18 @@ export const HARTSHOLME = (() => {
   const carPark = { x0: f.x1 + 4, x1: f.x1 + 20, z0: hartsholme.z - 12, z1: hartsholme.z - 3.4 };
   return { ...f, lake, bridge, cafe, lane, carPark };
 })();
+// Pyewipe (Pyewipe.tsx), on the Fossdyke's north bank out at the west end of the map: the inn, its lodge to the east, a terrace
+// and towpath between them and the canal, and a car park behind. The inn's front and the terrace face south onto the water.
+const pyewipeInn = PLACES.find((p) => p.id === "pyewipe-inn")!;
+export const PYEWIPE = (() => {
+  const inn = footprint(pyewipeInn);
+  const lodge = { x0: inn.x1 + 1, x1: inn.x1 + 10, z0: inn.z0 + 0.5, z1: inn.z1 - 0.5 };
+  const b = PLACES.find((p) => p.kind === "water")!;
+  const canal = { x0: b.x + BRAYFORD.canal.x0, x1: b.x + BRAYFORD.canal.x1, z0: b.z + BRAYFORD.canal.z0, z1: b.z + BRAYFORD.canal.z1 };
+  const terrace = { x0: inn.x0 - 8, x1: lodge.x1 + 2, z0: inn.z1, z1: canal.z0 };
+  const carPark = { x0: inn.x0 - 4, x1: lodge.x1 + 4, z0: inn.z0 - 12, z1: inn.z0 - 3 };
+  return { inn, lodge, canal, terrace, carPark };
+})();
 // The lake's solid part: strips either side of the bridge, each no taller than the ellipse at its inner end.
 const HARTSHOLME_LAKE_BOXES = (() => {
   const { lake, bridge } = HARTSHOLME;
@@ -1172,6 +1184,11 @@ const HARTSHOLME_BOXES = [
   ...[0, 1, 2, 3].map((i) => ({ x0: HARTSHOLME.carPark.x0 + 1.3 + i * 3.6, x1: HARTSHOLME.carPark.x0 + 4.7 + i * 3.6, z0: HARTSHOLME.carPark.z0 + 1.8, z1: HARTSHOLME.carPark.z0 + 3.6 })),
 ];
 // Over the bridge to the retail park's way in on Tritton Road, then down it and over the Witham, and west along the lane to the gate.
+// Over the Fossdyke by Brayford Way's bridge and west along the north bank to the inn's terrace.
+APPROACH["pyewipe-inn"] = [
+  [PLACES.find((p) => p.id === "brayford-way")!.x, PYEWIPE.terrace.z0 + 2.5],
+  [PYEWIPE.inn.x0 + 8, PYEWIPE.terrace.z1 - 1.8],
+];
 APPROACH.hartsholme = [
   [TRITTON_X, 42],
   [TRITTON_X, 96],
@@ -2193,6 +2210,7 @@ const boxes = PLACES.filter((p) => !["tank", "gate", "arch", "market", "gatehous
       .flatMap((b) => (b.z0 < BW.bridge.z1 && b.z1 > BW.bridge.z0 && b.x0 < BW.x - BW.pave && b.x1 > BW.x + BW.pave ? [{ ...b, x1: BW.x - BW.pave }, { ...b, x0: BW.x + BW.pave }] : [b]));
   }
   if (p.kind === "roadbridge") return BW_PARAPETS;
+  if (p.kind === "inn") return [{ x0: f.x0 - 0.2, x1: f.x1 + 0.2, z0: f.z0 - 0.2, z1: f.z1 + 0.2 }, { x0: PYEWIPE.lodge.x0 - 0.2, x1: PYEWIPE.lodge.x1 + 0.2, z0: PYEWIPE.lodge.z0 - 0.2, z1: PYEWIPE.lodge.z1 + 0.2 }]; // the inn and its lodge
   if (p.kind === "castle") return CASTLE_BOXES.map((b) => toWorld(p, b)); // the bailey's open, its walls and buildings solid
   if (p.kind === "temple") return [{ x0: f.x0 - 0.2, x1: f.x1 + 0.2, z0: f.z0 - 0.2, z1: f.z1 + 0.2 }, ...TG_BOXES]; // and the gardens' walls, beds, benches and trees
   if (p.kind === "park") return ARB_BOXES; // the lawn's open, its railings, bandstand, lion, pond, bench and tree trunks solid
@@ -2238,7 +2256,7 @@ const nearBuilding = (x: number, z: number, pad: number) =>
 const OLD_BOUND = 76;
 const EMERGENCY_IDS = ["fire-station", "ambulance-station"];
 // The Theatre Royal, the Mint Wall, the Drill Hall, the Central Library, the two Labs shops, Agent Parrot and MTDbadger, and Michaelgate's plot came later still.
-const LATER_IDS = ["theatre-royal", "mint-wall", "drill-hall", "central-library", "agent-report-card", "cheap-first", "agent-parrot", "mtdbadger", "tolet-michaelgate", "temple-gardens", "tolet-carline-road", "raf-waddington", "st-catherines", "brayford-way", "water-tower", "east-gate", "tolet-north-road", "lindum-sports", "roman-wall", "hmp-lincoln", "titanic-works", "west-common"];
+const LATER_IDS = ["theatre-royal", "mint-wall", "drill-hall", "central-library", "agent-report-card", "cheap-first", "agent-parrot", "mtdbadger", "tolet-michaelgate", "temple-gardens", "tolet-carline-road", "raf-waddington", "st-catherines", "brayford-way", "water-tower", "east-gate", "tolet-north-road", "lindum-sports", "roman-wall", "hmp-lincoln", "titanic-works", "pyewipe-inn", "west-common"];
 LATER_IDS.push("lincs-life"); // the Museum of Lincolnshire Life came later too
 // (a few of the first lot landed in Brayford Pool itself)
 const inPool = (x: number, z: number) => {
