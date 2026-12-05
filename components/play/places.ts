@@ -1518,10 +1518,10 @@ export const PLACES: Place[] = [
     name: "RAF Waddington",
     kicker: "The RAF station south of the city",
     nav: "RAF Waddington",
-    // fenced, east of Canwick Road between Pelham Bridge and the Bomber Command Centre, its gate onto Canwick Road
-    // (w runs north to south, d west to east)
+    // fenced, east of Canwick Road south of the Bomber Command Centre, down to the edge of the map, its gate onto Canwick
+    // Road; walkable inside (w runs north to south, d west to east)
     x: 115.5,
-    z: 76,
+    z: 132,
     w: 68,
     d: 45,
     h: 1,
@@ -1531,7 +1531,7 @@ export const PLACES: Place[] = [
     rot: -Math.PI / 2,
     intro: [
       "RAF Waddington, a few miles south of Lincoln, is one of the RAF's main stations: home to its spy planes, the intelligence, surveillance and reconnaissance aircraft, and since 2022 to the Red Arrows.",
-      "The real station lies south of the Bomber Command Centre; here it sits just north of it.",
+      "Walk in through the gate. The big jet with the radar dish on its back is an AWACS, the kind of airborne early warning plane Waddington flew for decades. Two visiting Eurofighter Typhoons wait outside the hangars, and down at the end is a Protector, the RAF's long-range drone, which flies from here.",
     ],
   },
   {
@@ -1540,9 +1540,9 @@ export const PLACES: Place[] = [
     name: "International Bomber Command Centre",
     kicker: "On Canwick Hill",
     nav: "Bomber Command Centre",
-    // out in the south-east corner, east of Canwick Road, its spire turned north to face the cathedral
+    // east of Canwick Road, north of RAF Waddington, its spire turned north to face the cathedral
     x: 112,
-    z: 124,
+    z: 62,
     w: 16,
     d: 14,
     h: 16,
