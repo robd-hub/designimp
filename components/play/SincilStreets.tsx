@@ -109,16 +109,21 @@ export function TerraceHouses({ list, walls = BRICKS, chimney = 0x8f3f2c }: { li
 }
 
 
-// Back gardens behind the Sincil Bank houses: a lawn, fences between neighbours and along the bottom, and now and
-// then a shed, a small tree or a flower bed. The rows between two streets leave a narrow back lane between their
-// gardens. The Sincil Bank pair back onto short yards. Gardens are scenery: nothing blocks the Imp.
-const LAWNS = [0x5fa84a, 0x6cb653];
-const FENCE = 0xc9b18a;
-const FLOWERS = [0xe0457b, 0xf2c14e, 0xb184e8, 0xf2e2c4];
+// Back gardens behind the Sincil Bank houses, as on a real terraced street: a small walled yard, brick walls between
+// neighbours and along the bottom (some with a timber fence on the bottom instead), a flagstone or lawn patch, and on
+// most a single-storey brick outhouse built onto the back of the house, with a pair of bins by the back door. Now and
+// then a little tree. The rows between two streets leave a narrow back lane between their yards. The Sincil Bank pair
+// back onto short yards. Gardens are scenery: nothing blocks the Imp.
+const PATIO = 0xb9a58a;
+const TURF = 0x6cb653;
+const FENCE = 0xa8744a;
+const BINS = [0x3d4a45, 0x5a5f66];
 function gardenParts(list: House[]) {
-  const lawns = LAWNS.map(() => [] as Item[]);
-  const sides: Item[] = [], ends: Item[] = [], sheds: Item[] = [], shedRoofs: Item[] = [], trunks: Item[] = [], crowns: Item[] = [];
-  const beds = FLOWERS.map(() => [] as Item[]);
+  const patio: Item[] = [], turf: Item[] = [];
+  const walls: Item[][] = BRICKS.map(() => []), ends: Item[][] = BRICKS.map(() => []);
+  const fences: Item[] = [], outhouses: Item[][] = BRICKS.map(() => []);
+  const outRoofs: Item[] = [], bins: Item[][] = BINS.map(() => []);
+  const trunks: Item[] = [], crowns: Item[] = [];
   list.forEach((h) => {
     const yard = h.rot === -Math.PI / 2;
     if (!yard && h.x - W / 2 < 32) return; // the first house of a row is hard by Sincil Bank's pair
@@ -126,36 +131,47 @@ function gardenParts(list: House[]) {
     const back = -(D / 2);
     const mid = back - G / 2;
     const flip = h.k % 2 ? -1 : 1;
-    lawns[h.k % 2].push(onHouse(h, 0, 0.03, mid - 0.05));
-    sides.push(onHouse(h, W / 2 + 0.05, 0.35, mid));
-    ends.push(onHouse(h, 0, 0.35, back - G));
-    if (h.k % 3 === 0 && !yard) {
-      sheds.push(onHouse(h, flip * (W / 2 - 0.9), 0.65, back - G + 0.8));
-      shedRoofs.push(onHouse(h, flip * (W / 2 - 0.9), 1.35, back - G + 0.8));
-    } else if (h.k % 3 === 1 && !yard) {
+    const brick = (h.k * 7) % BRICKS.length;
+    (h.k % 2 ? patio : turf).push(onHouse(h, 0, 0.03, mid - 0.05));
+    walls[brick].push(onHouse(h, W / 2 + 0.05, 0.8, mid)); // side wall
+    if (h.k % 4 === 3) fences.push(onHouse(h, 0, 0.8, back - G));
+    else ends[brick].push(onHouse(h, 0, 0.8, back - G));
+    if (!yard && h.k % 5 !== 4) {
+      // the outhouse on the side away from the back door
+      const ox = -flip * (W / 2 - 1.15);
+      const oz = back - 1.5;
+      outhouses[brick].push(onHouse(h, ox, 1.1, oz));
+      outRoofs.push(onHouse(h, ox, 2.3, oz));
+      bins[h.k % BINS.length].push(onHouse(h, flip * (W / 2 - 0.9), 0.5, back - 0.5));
+    } else if (!yard) {
       trunks.push(onHouse(h, flip * (W / 2 - 1), 0.7, back - G + 1.2));
       crowns.push(onHouse(h, flip * (W / 2 - 1), 2.1, back - G + 1.2));
     }
-    if (h.k % 3 !== 0) beds[h.k % FLOWERS.length].push(onHouse(h, -flip * 1.2, 0.12, back - 0.9));
   });
-  return { lawns, sides, ends, sheds, shedRoofs, trunks, crowns, beds };
+  return { patio, turf, walls, ends, fences, outhouses, outRoofs, bins, trunks, crowns };
 }
 function BackGardens({ list }: { list: House[] }) {
   const P = useMemo(() => gardenParts(list), [list]);
   return (
     <>
-      {P.lawns.map((l, i) => (
-        <Instances key={i} geometry={geo.box(W - 0.2, 0.06, 5.0)} color={LAWNS[i]} list={l} />
+      <Instances geometry={geo.box(W - 0.2, 0.06, 5.0)} color={PATIO} list={P.patio} />
+      <Instances geometry={geo.box(W - 0.2, 0.06, 5.0)} color={TURF} list={P.turf} />
+      {P.walls.map((l, i) => (
+        <Instances key={i} geometry={geo.box(0.18, 1.6, 5.3)} color={BRICKS[i]} list={l} outline={0.04} />
       ))}
-      <Instances geometry={geo.box(0.08, 0.7, 5.3)} color={FENCE} list={P.sides} />
-      <Instances geometry={geo.box(W + 0.1, 0.7, 0.08)} color={FENCE} list={P.ends} />
-      <Instances geometry={geo.box(1.4, 1.3, 1.0)} color={0x8a6b4a} list={P.sheds} outline={0.04} />
-      <Instances geometry={geo.box(1.6, 0.1, 1.2)} color={SLATE} list={P.shedRoofs} />
+      {P.ends.map((l, i) => (
+        <Instances key={i} geometry={geo.box(W + 0.1, 1.6, 0.18)} color={BRICKS[i]} list={l} outline={0.04} />
+      ))}
+      <Instances geometry={geo.box(W + 0.1, 1.6, 0.08)} color={FENCE} list={P.fences} />
+      {P.outhouses.map((l, i) => (
+        <Instances key={i} geometry={geo.box(2.1, 2.2, 3.0)} color={BRICKS[i]} list={l} outline={0.05} />
+      ))}
+      <Instances geometry={geo.box(2.3, 0.14, 3.2)} color={SLATE} list={P.outRoofs} outline={0.04} />
+      {P.bins.map((l, i) => (
+        <Instances key={i} geometry={geo.box(0.5, 1, 0.5)} color={BINS[i]} list={l} />
+      ))}
       <Instances geometry={geo.cyl(0.1, 0.14, 1.4, 6)} color={0x6b4a30} list={P.trunks} />
       <Instances geometry={geo.sphere(0.9)} color={0x3f8f3a} list={P.crowns} outline={0.05} />
-      {P.beds.map((l, i) => (
-        <Instances key={i} geometry={geo.box(1.2, 0.2, 0.5)} color={FLOWERS[i]} list={l} />
-      ))}
     </>
   );
 }
