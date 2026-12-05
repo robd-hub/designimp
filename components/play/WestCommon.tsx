@@ -204,37 +204,133 @@ function HorseAt({ h, reduce }: { h: Horse; reduce: boolean }) {
   );
 }
 
-// The grandstand's terraces step up from the front (north) to the wall at the back; a long roof of corrugated iron slopes down
-// over them on cast-iron posts, with a gable over the middle.
-const STAND_STEPS = [0.45, 0.9, 1.35, 1.8];
+// The grandstand, after the real one: a long, low, open-fronted stand with a pale grey-white pitched roof and a small gabled
+// pediment (with a round window) over the middle, carried on a row of slender dark blue-green iron columns, raked seating in
+// shadow behind. A little two-storey stone block with an arched window sits at the east end, with a lower brick outbuilding
+// behind. Out in front: a white railing, a tall white ticket board and a lamp post, and a little car park beside it to the west.
+const IRON = 0x2f5a52;
+const ROOF = 0xdcdfdc;
+const STONE = 0xd9c58a;
+const COLS = 10;
+// the cars in the car park: offset west of the stand's west end, and colour
+const CARS: [number, number][] = [
+  [-6, 0xb8322b],
+  [-3.8, 0x2f4a8c],
+  [-1.6, 0xe9e6df],
+];
 function Grandstand({ x, z }: { x: number; z: number }) {
   const S = C.stand;
   const front = -S.d / 2;
   const back = S.d / 2;
-  const roofLen = Math.hypot(S.d - 0.4, 1.2);
-  const posts = useMemo(() => Array.from({ length: 9 }, (_, i) => -S.w / 2 + 0.7 + (i * (S.w - 1.4)) / 8), [S.w]);
+  const bw = 4.6; // the stone block's width, at the east end
+  const ox = -S.w / 2; // the open stand runs from ox to ox + ow
+  const ow = S.w - bw - 0.6;
+  const cx = ox + ow / 2;
+  const eave = 4.3;
+  const ridge = 6.3;
+  const slope = Math.atan2(ridge - eave, S.d / 2 + 0.3);
+  const panel = Math.hypot(S.d / 2 + 0.3, ridge - eave);
+  const cols = useMemo(() => Array.from({ length: COLS }, (_, i) => ox + 0.5 + (i * (ow - 1)) / (COLS - 1)), [ox, ow]);
+  const gable = useMemo(() => {
+    const sh = new THREE.Shape();
+    sh.moveTo(-S.d / 2 - 0.3, 0);
+    sh.lineTo(S.d / 2 + 0.3, 0);
+    sh.lineTo(0, ridge - eave);
+    sh.closePath();
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.12, bevelEnabled: false });
+    g.rotateY(Math.PI / 2);
+    g.computeBoundingBox();
+    return g;
+  }, [S.d]);
+  useEffect(() => () => gable.dispose(), [gable]);
+  const pediment = useMemo(() => {
+    const sh = new THREE.Shape();
+    sh.moveTo(-1.8, 0);
+    sh.lineTo(1.8, 0);
+    sh.lineTo(0, 1.5);
+    sh.closePath();
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.3, bevelEnabled: false });
+    g.computeBoundingBox();
+    return g;
+  }, []);
+  useEffect(() => () => pediment.dispose(), [pediment]);
+  const wall = (cx + ow / 2) + 0.3;
   return (
     <group position={[x, 0, z]}>
-      <Part geometry={geo.box(S.w + 0.6, 0.2, S.d + 0.6)} color={0xc8c0b0} outline={0.04} position-y={0.1} />
-      {/* terraces of concrete steps with a timber front */}
-      {STAND_STEPS.map((h, i) => (
-        <Part key={i} geometry={geo.box(S.w - 1, h, 1.4)} color={0xb9b2a4} outline={0.03} position={[0, h / 2 + 0.2, front + 1.2 + i * 1.3]} />
+      <Part geometry={geo.box(S.w + 0.4, 0.16, S.d + 0.4)} color={0xb9b6a8} outline={0.03} shadow={false} position-y={0.08} />
+      {/* raked seating in shadow, stepping up to the dark back wall */}
+      {[0, 1, 2, 3, 4].map((i) => (
+        <Part key={i} geometry={geo.box(ow - 1.2, 0.5 + i * 0.5, 0.9)} color={0x3b4650} outline={0.02} position={[cx, 0.16 + (0.5 + i * 0.5) / 2, front + 1.6 + i * 0.9]} />
       ))}
-      <Part geometry={geo.box(S.w - 1, 0.5, 0.12)} color={0x6b4a3a} outline={0.02} position={[0, 0.6, front + 0.45]} />
-      {/* brick back wall with the little doors and windows, and brick end walls */}
-      <Part geometry={geo.box(S.w, 4.8, 0.7)} color={BRICK} outline={0.05} position={[0, 2.6, back - 0.35]} />
+      <Part geometry={geo.box(ow, 4.2, 0.3)} color={0x23303a} outline={0.03} position={[cx, 2.2, back - 0.2]} />
+      {/* its outside, facing the Fossdyke: pale boarding with a few small windows */}
+      <Part geometry={geo.box(ow, 4.2, 0.06)} color={0xd8d2bf} outline={0.02} position={[cx, 2.2, back - 0.02]} />
+      {[-6, -2, 2, 6].map((wx) => (
+        <Part key={wx} geometry={geo.box(0.9, 0.9, 0.04)} color={0x35424d} outline={0.02} position={[cx + wx, 2.9, back + 0.02]} />
+      ))}
+      {/* low stepped walls at the front of the terraces, and a gangway of steps up the middle */}
+      <Part geometry={geo.box(ow - 0.6, 0.45, 0.25)} color={0xa9a99c} outline={0.03} position={[cx, 0.4, front + 0.95]} />
+      {/* the roof: two slopes up to a ridge, gabled ends, and a gutter along the front */}
       {[-1, 1].map((s) => (
-        <Part key={s} geometry={geo.box(0.6, 4.2, S.d - 0.4)} color={BRICK} outline={0.05} position={[s * (S.w / 2 - 0.3), 2.3, 0]} />
+        <Part key={s} geometry={geo.box(ow + 0.9, 0.14, panel)} color={ROOF} outline={0.04} position={[cx, (eave + ridge) / 2 + 0.05, s * (S.d / 4 + 0.05)]} rotation-x={s * slope} />
       ))}
-      {[-8, -4, 4, 8].map((wx) => (
-        <Part key={wx} geometry={geo.box(1.1, 1.5, 0.08)} color={0xbfe3f5} outline={0.02} position={[wx, 3, back + 0.04]} />
+      {[-1, 1].map((s) => (
+        <Part key={s} geometry={gable} color={ROOF} outline={0.03} position={[cx + s * (ow / 2 + 0.4), eave - 0.05, 0]} />
       ))}
-      <Part geometry={geo.box(1.4, 2.2, 0.1)} color={0x4a2b17} outline={0.02} position={[0, 1.3, back + 0.04]} />
-      {/* the roof, sloping up to the back, on slim cast-iron posts along the front */}
-      <Part geometry={geo.box(S.w + 0.8, 0.16, roofLen)} color={0x8a9a9c} outline={0.04} position={[0, 4.95, 0]} rotation-x={-Math.atan2(1.2, S.d - 0.4)} />
-      <Part geometry={geo.box(S.w + 0.9, 0.3, 0.2)} color={0x3f5a4a} outline={0.03} position={[0, 4.25, front - 0.15]} />
-      {posts.map((px) => (
-        <Part key={px} geometry={geo.box(0.16, 4.1, 0.16)} color={0x2f3a33} outline={0.03} position={[px, 2.15, front + 0.2]} />
+      <Part geometry={geo.box(ow + 0.9, 0.12, 0.14)} color={0x9aa3a0} outline={0.02} position={[cx, eave - 0.05, front - 0.3]} />
+      {/* the little gabled pediment over the middle bay, with its round window */}
+      <group position={[cx, eave + 0.1, front - 0.2]}>
+        <Part geometry={geo.box(3.4, 0.5, 0.3)} color={0xe7e5dc} outline={0.03} position-y={0.25} />
+        <Part geometry={pediment} color={0xe7e5dc} outline={0.03} position={[0, 0.5, -0.15]} />
+        {[-1, 1].map((s) => (
+          <Part key={s} geometry={geo.box(2.45, 0.12, 0.9)} color={ROOF} outline={0.03} position={[s * 0.88, 1.3, 0.2]} rotation-z={-s * 0.695} />
+        ))}
+        <Part geometry={geo.cyl(0.4, 0.4, 0.06, 14)} color={0x2b3640} outline={0.02} position={[0, 0.95, -0.18]} rotation-x={Math.PI / 2} />
+      </group>
+      {/* slender iron columns along the front, and a second row inside */}
+      {cols.map((px) => (
+        <Part key={px} geometry={geo.box(0.16, eave - 0.2, 0.16)} color={IRON} outline={0.03} position={[px, (eave - 0.2) / 2 + 0.16, front + 0.3]} />
+      ))}
+      {cols.filter((_, i) => i % 2 === 0).map((px) => (
+        <Part key={px} geometry={geo.box(0.16, eave - 0.2, 0.16)} color={IRON} outline={0.03} position={[px, (eave - 0.2) / 2 + 0.16, 0.5]} />
+      ))}
+      <Part geometry={geo.box(ow, 0.28, 0.14)} color={IRON} outline={0.02} position={[cx, eave - 0.3, front + 0.3]} />
+      {/* the stone block at the east end: two storeys, an arched window, a low roof; a lower brick outbuilding beyond */}
+      <Part geometry={geo.box(bw, 4.6, S.d - 0.6)} color={STONE} outline={0.05} position={[wall + bw / 2 - 0.3, 2.45, 0]} />
+      <Part geometry={geo.box(bw + 0.4, 0.2, S.d - 0.2)} color={0x7d7a76} outline={0.04} position={[wall + bw / 2 - 0.3, 4.85, 0]} />
+      <Part geometry={geo.box(bw * 0.7, 0.3, S.d - 0.6)} color={0x8f8c86} outline={0.03} position={[wall + bw / 2 - 0.3, 5.1, 0]} />
+      <Part geometry={geo.box(0.9, 1.5, 0.08)} color={0x35424d} outline={0.02} position={[wall + bw / 2 - 0.3, 3.5, front - 0.02 + 0.3]} />
+      <Part geometry={geo.cyl(0.45, 0.45, 0.08, 12)} color={0x35424d} outline={0.02} position={[wall + bw / 2 - 0.3, 4.25, front + 0.28]} rotation-x={Math.PI / 2} />
+      <Part geometry={geo.box(1.4, 2, 0.08)} color={0x5b4a3a} outline={0.02} position={[wall + bw / 2 - 0.3, 1.15, front + 0.28]} />
+      <Part geometry={geo.box(3.4, 2.4, 2.6)} color={BRICK} outline={0.04} position={[S.w / 2 - 2.2, 1.2, back + 1.3]} />
+      <Part geometry={geo.box(3.8, 0.2, 3)} color={0x6f6b66} outline={0.03} position={[S.w / 2 - 2.2, 2.5, back + 1.3]} />
+      {/* the white railing fence along the front, across the lawn */}
+      {Array.from({ length: 21 }, (_, i) => -S.w / 2 - 6 + i * 1.5).map((fx) => (
+        <Part key={fx} geometry={geo.box(0.07, 0.9, 0.07)} color={WHITE} outline={0.01} shadow={false} position={[fx, 0.45, front - 0.55]} />
+      ))}
+      <Part geometry={geo.box(30, 0.07, 0.06)} color={WHITE} outline={0.01} shadow={false} position={[-S.w / 2 + 9, 0.85, front - 0.55]} />
+      <Part geometry={geo.box(30, 0.07, 0.06)} color={WHITE} outline={0.01} shadow={false} position={[-S.w / 2 + 9, 0.55, front - 0.55]} />
+      {/* the tall white ticket board, on slender posts with posters, at the west end of the front */}
+      <group position={[-S.w / 2 - 2.5, 0, front - 0.25]}>
+        {[-1.4, -0.5, 0.5, 1.4].map((bx) => (
+          <Part key={bx} geometry={geo.box(0.1, 4.2, 0.1)} color={WHITE} outline={0.02} position={[bx, 2.1, 0]} />
+        ))}
+        <Part geometry={geo.box(3.2, 0.1, 0.1)} color={WHITE} outline={0.02} position-y={4.15} />
+        <Part geometry={geo.box(3.2, 0.1, 0.1)} color={WHITE} outline={0.02} position-y={1.7} />
+        {[-0.95, 0, 0.95].map((bx, i) => (
+          <Part key={bx} geometry={geo.box(0.8, 1.7, 0.04)} color={[0xe8e2c8, 0xc9d6e0, 0xe8d3c8][i]} outline={0.01} position={[bx, 3, -0.04]} />
+        ))}
+      </group>
+      {/* a lamp post by the railing */}
+      <Part geometry={geo.cyl(0.07, 0.09, 4.5, 6)} color={POLE} outline={0.03} position={[-S.w / 2 - 5.5, 2.25, front - 0.4]} />
+      <Part geometry={geo.sphere(0.28)} color={LAMP} outline={0.04} position={[-S.w / 2 - 5.5, 4.6, front - 0.4]} />
+      {/* the stand's own little car park, beside it to the west, with a few cars parked nose in */}
+      <Part geometry={geo.box(7.2, 0.04, 6.4)} color={0x8d8a92} outline={0} shadow={false} position={[-S.w / 2 - 3.8, 0.03, 0.2]} />
+      {CARS.map(([dx, col]) => (
+        <group key={dx} position={[-S.w / 2 + dx, 0, 1.2]}>
+          <Part geometry={geo.box(1.1, 0.7, 2.2)} color={col} outline={0.03} position-y={0.55} />
+          <Part geometry={geo.box(1, 0.5, 1.1)} color={0x2b3640} outline={0.03} position={[0, 1.1, 0.1]} />
+        </group>
       ))}
     </group>
   );
@@ -286,8 +382,6 @@ export function WestCommon({ p, font, reduce }: { p: Place; font: string; reduce
       ))}
       {/* the racecourse grandstand, over the road to the south */}
       <Grandstand x={C.stand.x - p.x} z={C.stand.z - p.z} />
-      {/* a bench on the stand's forecourt */}
-      <Part geometry={geo.box(1.6, 0.1, 0.5)} color={0x8a5a33} outline={0.02} position={[C.stand.x - p.x + 16, 0.45, C.stand.z - p.z - 3]} />
     </group>
   );
 }
