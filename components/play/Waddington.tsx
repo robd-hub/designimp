@@ -32,6 +32,86 @@ const CARS = [0xd0202e, 0x2b59c3, 0xf2f2f2, 0x2b2633, 0x9aa5b1, 0x3aa655];
 
 const { hw: HW, hd: HD, gate: GATE, runway: RW, taxiway: TW, apron: APRON, hangars: HANGARS, pads: PADS } = WADDINGTON;
 const DRONE = 0xc9ccd1;
+const { lane: LANE, chicane: CHICANE, hut: HUT, barrier2: BARRIER2 } = WADDINGTON;
+const HIVIS = 0xf2d230;
+const BLUE = 0x1f3a5f;
+
+// A guard on duty: dark uniform, hi-vis vest, cap. Faces +z at rot 0.
+function Guard({ x, z, rot }: { x: number; z: number; rot: number }) {
+  return (
+    <group position={[x, 0, z]} rotation-y={rot}>
+      {[-0.13, 0.13].map((dx) => (
+        <Part key={dx} geometry={geo.box(0.2, 0.62, 0.22)} color={0x2b3a52} outline={0.02} position={[dx, 0.31, 0]} />
+      ))}
+      <Part geometry={geo.box(0.58, 0.7, 0.34)} color={HIVIS} outline={0.03} position-y={0.97} />
+      {[-0.35, 0.35].map((dx) => (
+        <Part key={dx} geometry={geo.box(0.14, 0.62, 0.2)} color={0x2b3a52} outline={0.02} position={[dx, 0.95, 0]} />
+      ))}
+      <Part geometry={geo.sphere(0.2, 10, 8)} color={0xf0c8a0} outline={0.03} position-y={1.52} />
+      <Part geometry={geo.box(0.42, 0.14, 0.42)} color={BLUE} outline={0.02} position-y={1.7} />
+    </group>
+  );
+}
+
+// A raised barrier: post at one side of the lane, the red and white arm pointing up.
+function RaisedBarrier({ x, z, len }: { x: number; z: number; len: number }) {
+  return (
+    <>
+      <Part geometry={geo.box(0.3, 1, 0.3)} color={0x2b2633} outline={0.02} position={[x, 0.5, z]} />
+      <group position={[x, 0.95, z]} rotation-x={-1.35}>
+        <Part geometry={geo.box(0.12, 0.12, len)} color={0xd0202e} outline={0.02} position-z={-len / 2} />
+        {[0.2, 0.9, 1.6].map((dz) => (
+          <Part key={dz} geometry={geo.box(0.13, 0.13, 0.5)} color={0xfafafa} outline={0} position-z={-len + 0.4 + dz} />
+        ))}
+      </group>
+    </>
+  );
+}
+
+// The checkpoint just inside the gate: low walls down both sides of the lane, three striped blocks that make it an
+// S-bend, a second barrier and a guard hut at the far end, a STOP board, and guards.
+function Checkpoint({ font, night }: { font: string; night: boolean }) {
+  const stop = useMemo(() => signTexture("STOP · GUARDROOM", "#a8232f", font), [font]);
+  useEffect(() => () => stop.dispose(), [stop]);
+  const mid = (LANE.x0 + LANE.x1) / 2,
+    long = LANE.x1 - LANE.x0;
+  return (
+    <group raycast={() => null}>
+      {[LANE.z0, LANE.z1].map((z) => (
+        <group key={z}>
+          <Part geometry={geo.box(long, 0.55, 0.3)} color={CONCRETE} outline={0.02} position={[mid, 0.28, z]} />
+          <Part geometry={geo.box(long, 0.1, 0.34)} color={0xd0202e} outline={0} position={[mid, 0.58, z]} />
+        </group>
+      ))}
+      {CHICANE.map((b, i) => (
+        <group key={i} position={[(b.x0 + b.x1) / 2, 0, (b.z0 + b.z1) / 2]}>
+          <Part geometry={geo.box(b.x1 - b.x0, 0.9, b.z1 - b.z0)} color={PAINT} outline={0.03} position-y={0.45} />
+          {[-1.2, 0, 1.2].map((dz) => (
+            <Part key={dz} geometry={geo.box(b.x1 - b.x0 + 0.04, 0.9, 0.6)} color={0xd0202e} outline={0} position={[0, 0.45, dz]} />
+          ))}
+        </group>
+      ))}
+      <mesh position={[CHICANE[0].x0 - 0.08, 1.45, (CHICANE[0].z0 + CHICANE[0].z1) / 2]} rotation-y={-Math.PI / 2}>
+        <planeGeometry args={[2.2, 0.55]} />
+        <meshBasicMaterial map={stop} toneMapped={false} />
+      </mesh>
+      {[-0.8, 0.8].map((dz) => (
+        <Part key={dz} geometry={geo.box(0.1, 0.55, 0.1)} color={0x2b2633} outline={0.01} position={[CHICANE[0].x0 - 0.05, 1.1, (CHICANE[0].z0 + CHICANE[0].z1) / 2 + dz]} />
+      ))}
+      <RaisedBarrier x={BARRIER2.x} z={BARRIER2.z1 + 0.3} len={BARRIER2.z1 - BARRIER2.z0} />
+      <Part geometry={geo.box(HUT.w, 2.2, HUT.d)} color={TOWER} outline={0.04} position={[HUT.x, 1.1, HUT.z]} />
+      <Part geometry={geo.box(HUT.w + 0.4, 0.25, HUT.d + 0.4)} color={BLUE} outline={0.03} position={[HUT.x, 2.3, HUT.z]} />
+      <Part geometry={geo.box(1.8, 0.8, 0.1)} color={WINDOW} outline={0.02} position={[HUT.x, 1.4, HUT.z + HUT.d / 2 + 0.02]} />
+      <mesh geometry={geo.sphere(0.16, 8, 6)} position={[HUT.x + 1.1, 2.6, HUT.z + 1]}>
+        <meshBasicMaterial color={night ? 0xff5a4a : 0x8a5a55} toneMapped={false} />
+      </mesh>
+      <Guard x={-HW - 1.1} z={-4.4} rot={-Math.PI / 2} />
+      <Guard x={-HW - 1.4} z={3.5} rot={-Math.PI / 2} />
+      <Guard x={BARRIER2.x - 2.6} z={LANE.z0 - 0.5} rot={0} />
+      <Guard x={BARRIER2.x + 2.3} z={LANE.z0 - 0.5} rot={0} />
+    </group>
+  );
+}
 
 // fence posts round the edge, leaving the gate
 const POSTS: Item[] = [];
@@ -260,8 +340,8 @@ export function Waddington({ p, font, reduce }: { p: Place; font: string; reduce
         <mesh geometry={geo.box(HW * 2, 0.02, HD * 2)} material={toon(GRASS)} position-y={0.02} receiveShadow />
         {/* the way in off Canwick Road, through the gate to the car park */}
         <mesh geometry={geo.box(7, 0.03, GATE * 2 - 0.6)} material={toon(TAXI)} position={[-HW - 1.5, 0.036, 0]} receiveShadow />
-        <mesh geometry={geo.box(10, 0.03, 2.6)} material={toon(TAXI)} position={[-HW + 5, 0.036, -0.5]} receiveShadow />
-        <mesh geometry={geo.box(9, 0.03, 9)} material={toon(TAXI)} position={[-17.4, 0.036, -3]} receiveShadow />
+        <mesh geometry={geo.box(LANE.x1 - LANE.x0, 0.03, LANE.z1 - LANE.z0)} material={toon(TAXI)} position={[(LANE.x0 + LANE.x1) / 2, 0.036, (LANE.z0 + LANE.z1) / 2]} receiveShadow />
+        <mesh geometry={geo.box(9, 0.03, 6.4)} material={toon(TAXI)} position={[-17.4, 0.036, -10.8]} receiveShadow />
         <mesh geometry={geo.box(RW.x1 - RW.x0, 0.03, RW.z1 - RW.z0)} material={toon(RUNWAY)} position={[(RW.x0 + RW.x1) / 2, 0.041, 0]} receiveShadow />
         <mesh geometry={geo.box(TW.x1 - TW.x0, 0.03, TW.z1 - TW.z0)} material={toon(TAXI)} position={[(TW.x0 + TW.x1) / 2, 0.036, 0]} receiveShadow />
         {[TW.z0, TW.z1].map((z) => (
@@ -321,6 +401,7 @@ export function Waddington({ p, font, reduce }: { p: Place; font: string; reduce
       <Part geometry={geo.box(2.8, 0.25, 2.8)} color={0x1f3a5f} outline={0.03} position={[WADDINGTON.guard.x, 2.3, WADDINGTON.guard.z]} />
       <Part geometry={geo.box(0.1, 0.8, 1.6)} color={WINDOW} outline={0.02} position={[WADDINGTON.guard.x + 1.22, 1.4, WADDINGTON.guard.z]} />
       <Part geometry={geo.box(0.1, 0.8, 1.6)} color={WINDOW} outline={0.02} position={[WADDINGTON.guard.x - 1.22, 1.4, WADDINGTON.guard.z]} />
+      <Checkpoint font={font} night={night} />
       {/* the name board outside the gate */}
       {[-1.1, 1.1].map((dz) => (
         <Part key={dz} geometry={geo.box(0.12, 1.6, 0.12)} color={0x2b2633} outline={0.02} position={[-HW - 2, 0.8, -GATE - 2.2 + dz]} />
