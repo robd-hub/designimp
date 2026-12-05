@@ -17,6 +17,7 @@ import Imp from "./Imp";
 import Hunt from "./Hunt";
 import Ghost from "./Ghost";
 import Fox from "./Fox";
+import NorthFields from "./NorthFields";
 import Birds from "./Birds";
 import Flyover from "./Flyover";
 import Railway from "./Railway";
@@ -1137,6 +1138,7 @@ export default function Town({ font }: { font: string }) {
       {signsReady && <TaxiRank font={font} />}
       <Hunt reduce={reduce} />
       {night && <Ghost reduce={reduce} />}
+      <NorthFields reduce={reduce} />
       {night && <Fox reduce={reduce} />}
       <Flyover reduce={reduce} />
       <Birds reduce={reduce} sky={wx.sky} night={night} />
