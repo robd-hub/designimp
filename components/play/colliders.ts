@@ -381,7 +381,7 @@ const LINDUM_HALF = (LH.x1 - LH.x0) / 2;
 const LEG_X = 104; // the road's centre line along the cathedral's east end
 const CURVE_Z = -88; // where the straight road ends and the curve begins
 const LEG_END = -141;
-// Greetwell Road carries on north from the end of the Lindum Hill road to the map's edge, past HMP Lincoln and the County Hospital (Greetwell.tsx)
+// Greetwell Road carries on north from the end of the Lindum Hill road to the map's edge, past HMP Lincoln (Greetwell.tsx)
 export const GREETWELL = { x0: LEG_X - LINDUM_HALF, x1: LEG_X + LINDUM_HALF, z0: MAP_NORTH, z1: LEG_END };
 // The centre line of the road on from the top of the hill, a cubic curve from the end of the straight road (heading north)
 // round to the north along the east end, then straight on. It starts well down the hill so the bend is gentle.
@@ -446,7 +446,6 @@ export const APPROACH: Record<string, [number, number][]> = {
   "lion-and-snake": [[0, -141.55]],
   // off the main road, up Broadgate and Lindum Hill, round the bend at the top and on north along Greetwell Road (the Lindum Hill road's way on)
   "hmp-lincoln": [[lindum.x, 0], [lindum.x, CLASKET.z], ...[10, 20, 30, 40].map((i) => LINDUM_PATH[i]), [LEG_X, LEG_END], [LEG_X, -158]],
-  "county-hospital": [[lindum.x, 0], [lindum.x, CLASKET.z], ...[10, 20, 30, 40].map((i) => LINDUM_PATH[i]), [LEG_X, LEG_END], [LEG_X, -175]],
   // the same way along, then east to the gate on the south side of Lindum Sports Club's ground, well north of the arch
   "lindum-sports": [[0, -156], [42, -156]],
   // over the east footbridge and up the path to the library's steps, rather than straight at it past Waterside
@@ -2143,7 +2142,7 @@ const nearBuilding = (x: number, z: number, pad: number) =>
 const OLD_BOUND = 76;
 const EMERGENCY_IDS = ["fire-station", "ambulance-station"];
 // The Theatre Royal, the Mint Wall, the Drill Hall, the Central Library, the two Labs shops, Agent Parrot and MTDbadger, and Michaelgate's plot came later still.
-const LATER_IDS = ["theatre-royal", "mint-wall", "drill-hall", "central-library", "agent-report-card", "cheap-first", "agent-parrot", "mtdbadger", "tolet-michaelgate", "temple-gardens", "tolet-carline-road", "raf-waddington", "st-catherines", "brayford-way", "water-tower", "east-gate", "tolet-north-road", "lindum-sports", "roman-wall", "hmp-lincoln", "county-hospital"];
+const LATER_IDS = ["theatre-royal", "mint-wall", "drill-hall", "central-library", "agent-report-card", "cheap-first", "agent-parrot", "mtdbadger", "tolet-michaelgate", "temple-gardens", "tolet-carline-road", "raf-waddington", "st-catherines", "brayford-way", "water-tower", "east-gate", "tolet-north-road", "lindum-sports", "roman-wall", "hmp-lincoln"];
 LATER_IDS.push("lincs-life"); // the Museum of Lincolnshire Life came later too
 // (a few of the first lot landed in Brayford Pool itself)
 const inPool = (x: number, z: number) => {

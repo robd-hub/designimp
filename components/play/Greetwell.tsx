@@ -1,17 +1,15 @@
 "use client";
 
 import type { Place } from "./places";
-import { useEffect } from "react";
-import { EXTRA_BOXES, GREETWELL } from "./colliders";
+import { GREETWELL } from "./colliders";
 import { Part, geo, STONE, STONE_DARK, WINDOW, LAMP } from "./toon";
 import { Strip } from "./terrain";
 import { placeEvents } from "./store";
 import { Sign, useRoof, useSign } from "./MoreLandmarks";
 
-// Greetwell Road's way on north from the top of Lindum Hill to the map's edge, with HMP Lincoln on its east side and
-// Lincoln County Hospital on its west. Both are stylised and made up, not copies of the real buildings, and kept plain:
-// the prison is a wall, a gate and towers seen from the road, the hospital a recognisable block with an ambulance bay
-// and a helipad on the roof. Each place's front faces the road (turned by rot).
+// Greetwell Road's way on north from the top of Lindum Hill to the map's edge, with HMP Lincoln on its east side.
+// The prison is stylised and made up, not a copy of the real one, and kept plain: a Victorian wall, a gatehouse and
+// cell halls seen from the road. Its front faces the road (turned by rot).
 const TARMAC = 0x6b6573;
 const PAVEMENT = 0xe8dcc2;
 const DARK = 0x3a3f4a;
@@ -34,136 +32,117 @@ export function GreetwellRoad() {
   );
 }
 
-// HMP Lincoln: a high brick wall right round, a gatehouse on the road side with the gate shut, a long red-brick wing
-// inside under a slate roof, and a watch tower at each back corner. Nothing more than that.
+// HMP Lincoln: a high buff-brick wall with stone coping and buttresses right round, a red-brick gatehouse with a round
+// arch (the gate shut), turrets and a gable, three cell halls spreading from a round hub inside, a boiler stack,
+// floodlight masts that glow at night and a watch tower at each back corner. Nothing more than that.
 export function Prison({ p, font }: { p: Place; font: string }) {
   const sign = useSign("HMP Lincoln", "#2b2633", font);
   const hw = p.w / 2,
     hd = p.d / 2;
-  const roof = useRoof(7.4, 1.8, 20.8);
-  const WALL = 0x9b8b7a;
-  const WH = 3.6;
+  const gableRoof = useRoof(3.8, 1.7, 9.6);
+  const wingRoof = useRoof(5.6, 1.7, 8.8);
+  const backRoof = useRoof(5.6, 1.7, 8.2);
+  const WALL = 0xb59d7e;
+  const BRICK = p.wall;
+  const BRICK_DARK = 0x8c4331;
+  const WH = 4.2;
+  const gateX = 4.5; // half the gatehouse's width
+  // buttresses along the wall
+  const front = [-12, -9, 9, 12];
+  const side = [-9, -4.5, 0, 4.5, 9];
   return (
     <group position={[p.x, 0, p.z]} rotation-y={p.rot} {...placeEvents(p)}>
       <Part geometry={geo.box(p.w, 0.06, p.d)} color={0x9a948a} outline={0} shadow={false} position-y={0.03} />
-      {/* the wall: back and sides, and the front either side of the gate */}
-      <Part geometry={geo.box(p.w, WH, 0.8)} color={WALL} outline={0.05} position={[0, WH / 2, -hd + 0.4]} />
+      {/* the wall: back, sides, and the front either side of the gatehouse, with stone coping and buttresses */}
+      <Part geometry={geo.box(p.w, WH, 0.9)} color={WALL} outline={0.05} position={[0, WH / 2, -hd + 0.45]} />
+      <Part geometry={geo.box(p.w + 0.3, 0.3, 1.2)} color={STONE} outline={0.03} position={[0, WH + 0.15, -hd + 0.45]} />
       {[-1, 1].map((s) => (
-        <Part key={s} geometry={geo.box(0.8, WH, p.d)} color={WALL} outline={0.05} position={[s * (hw - 0.4), WH / 2, 0]} />
-      ))}
-      {[-1, 1].map((s) => (
-        <Part key={s} geometry={geo.box(hw - 2.5 - 2.8, WH, 0.8)} color={WALL} outline={0.05} position={[s * ((hw + 5.3) / 2), WH / 2, hd - 0.4]} />
-      ))}
-      {/* the gatehouse: a tower either side of the gate, a lintel over it with the name, the gate itself shut */}
-      {[-1, 1].map((s) => (
-        <group key={s} position={[s * 3.9, 0, hd - 1.4]}>
-          <Part geometry={geo.box(2.8, 6, 2.8)} color={0xa9553d} outline={0.05} position-y={3} />
-          <Part geometry={geo.box(3.2, 0.3, 3.2)} color={STONE_DARK} outline={0.03} position-y={6.1} />
-          <Part geometry={geo.box(0.9, 1, 0.12)} color={WINDOW} outline={0.03} position={[0, 4.4, 1.46]} />
+        <group key={s}>
+          <Part geometry={geo.box(0.9, WH, p.d)} color={WALL} outline={0.05} position={[s * (hw - 0.45), WH / 2, 0]} />
+          <Part geometry={geo.box(1.2, 0.3, p.d + 0.3)} color={STONE} outline={0.03} position={[s * (hw - 0.45), WH + 0.15, 0]} />
         </group>
       ))}
-      <Part geometry={geo.box(5.2, 2.2, 2.8)} color={0xa9553d} outline={0.05} position={[0, 4.9, hd - 1.4]} />
-      <Part geometry={geo.box(4.6, 3.4, 0.2)} color={DARK} outline={0.03} position={[0, 1.7, hd - 0.9]} />
-      <Sign map={sign} w={4.6} h={0.8} position={[0, 4.9, hd + 0.02]} />
       {[-1, 1].map((s) => (
-        <Part key={s} geometry={geo.sphere(0.2, 8, 6)} color={LAMP} outline={0} shadow={false} position={[s * 2.8, 3.8, hd + 0.4]} />
+        <group key={s}>
+          <Part geometry={geo.box(hw - gateX, WH, 0.9)} color={WALL} outline={0.05} position={[s * ((hw + gateX) / 2), WH / 2, hd - 0.45]} />
+          <Part geometry={geo.box(hw - gateX, 0.3, 1.2)} color={STONE} outline={0.03} position={[s * ((hw + gateX) / 2), WH + 0.15, hd - 0.45]} />
+        </group>
       ))}
-      {/* the cell wing inside, with a slate roof, rows of small windows, and a ventilation turret on the ridge */}
-      <group position={[0, 0, -2.5]}>
-        <Part geometry={geo.box(20, 6.5, 7)} color={0xa9553d} outline={0.06} position-y={3.25} />
-        <Part geometry={roof} color={p.roof} outline={0.05} position-y={6.5} />
-        <Part geometry={geo.box(1.8, 1.8, 1.8)} color={STONE} outline={0.04} position-y={8.2} />
-        <Part geometry={geo.cone(1.4, 1.3, 4)} color={p.roof} outline={0.04} position-y={9.7} rotation-y={Math.PI / 4} />
-        {[-8, -5.4, -2.8, -0.2, 2.4, 5, 7.6].flatMap((x) =>
-          [2, 4.4].map((y) => <Part key={`${x},${y}`} geometry={geo.box(0.6, 0.9, 0.12)} color={WINDOW} outline={0.02} position={[x, y, 3.52]} />),
-        )}
+      {front.map((x) => (
+        <Part key={`f${x}`} geometry={geo.box(0.7, WH - 0.4, 0.5)} color={WALL} outline={0.04} position={[x, (WH - 0.4) / 2, hd + 0.2]} />
+      ))}
+      {side.map((z) => (
+        <Part key={`s${z}`} geometry={geo.box(0.5, WH - 0.4, 0.7)} color={WALL} outline={0.04} position={[hw + 0.2, (WH - 0.4) / 2, z]} />
+      ))}
+      {/* the gatehouse: red brick with a round archway, stone dressings, the name over the arch, a gabled roof, and a turret each side */}
+      <group position={[0, 0, hd - 1.8]}>
+        <Part geometry={geo.arches(2 * gateX, 7.4, 3.6, [[0, 3.6, 2.4]])} color={BRICK} outline={0.06} />
+        <Part geometry={geo.arches(2 * gateX + 0.5, 0.35, 3.9, [])} color={STONE} outline={0.03} position-y={7.4} />
+        <Part geometry={gableRoof} color={p.roof} outline={0.05} position-y={7.6} />
+        <Part geometry={geo.box(4.5, 0.18, 0.3)} color={STONE} outline={0.03} position={[0, 4.4, 1.85]} />
+        <Part geometry={geo.box(5.2, 1, 0.18)} color={STONE} outline={0.03} position={[0, 5.8, 1.82]} />
+        <Sign map={sign} w={4.8} h={0.8} position={[0, 5.8, 1.93]} />
+        {/* the gate, shut: steel doors filling the arch */}
+        <Part geometry={geo.box(3.4, 2.4, 0.18)} color={0x3a3f4a} outline={0.03} position={[0, 1.2, 1.2]} />
+        <Part geometry={geo.cyl(1.8, 1.8, 0.18, 20)} color={0x3a3f4a} outline={0.03} position={[0, 2.4, 1.2]} rotation-x={Math.PI / 2} />
+        {[-1, 1].map((s) => (
+          <group key={s} position={[s * (gateX + 0.6), 0, 0.2]}>
+            <Part geometry={geo.cyl(1.2, 1.3, 8.6, 12)} color={BRICK_DARK} outline={0.05} position-y={4.3} />
+            <Part geometry={geo.cyl(1.5, 1.5, 0.3, 12)} color={STONE} outline={0.03} position-y={8.7} />
+            <Part geometry={geo.cone(1.45, 2.2, 12)} color={p.roof} outline={0.05} position-y={9.95} />
+            {[2.6, 5.4].map((y) => (
+              <Part key={y} geometry={geo.box(0.3, 1.1, 0.2)} color={WINDOW} outline={0.02} position={[0, y, 1.25]} />
+            ))}
+          </group>
+        ))}
+        {[-1, 1].map((s) => (
+          <Part key={s} geometry={geo.sphere(0.22, 8, 6)} color={LAMP} outline={0} shadow={false} position={[s * 2.4, 3.6, 1.95]} />
+        ))}
       </group>
-      {/* a watch tower at each back corner, standing a little out from the wall */}
+      {/* inside: a round hub with three cell halls spreading from it (to the sides and the back), roofs of slate */}
+      <group position={[0, 0, -1]}>
+        <Part geometry={geo.cyl(3.2, 3.2, 8.4, 8)} color={BRICK} outline={0.06} position-y={4.2} />
+        <Part geometry={geo.cyl(3.5, 3.5, 0.3, 8)} color={STONE} outline={0.03} position-y={8.5} />
+        <Part geometry={geo.cone(3.4, 3.2, 8)} color={p.roof} outline={0.05} position-y={10.2} />
+        <Part geometry={geo.cyl(0.5, 0.5, 1.4, 8)} color={STONE} outline={0.03} position-y={12.4} />
+        {[-1, 1].map((s) => (
+          <group key={s} position={[s * 7.3, 0, 0]}>
+            <Part geometry={geo.box(8.8, 6.6, 5.6)} color={BRICK} outline={0.06} position-y={3.3} />
+            <Part geometry={wingRoof} color={p.roof} outline={0.05} position-y={6.6} />
+            {[-3.2, -1.1, 1.1, 3.2].flatMap((x) =>
+              [2.2, 4.6].flatMap((y) => [-1, 1].map((f) => <Part key={`${x},${y},${f}`} geometry={geo.box(0.55, 1, 0.12)} color={WINDOW} outline={0.02} position={[x, y, f * 2.83]} />)),
+            )}
+          </group>
+        ))}
+        <group position={[0, 0, -7.2]} rotation-y={Math.PI / 2}>
+          <Part geometry={geo.box(8.2, 6.6, 5.6)} color={BRICK} outline={0.06} position-y={3.3} />
+          <Part geometry={backRoof} color={p.roof} outline={0.05} position-y={6.6} />
+          {[-3, -1, 1, 3].flatMap((x) =>
+            [2.2, 4.6].flatMap((y) => [-1, 1].map((f) => <Part key={`${x},${y},${f}`} geometry={geo.box(0.55, 1, 0.12)} color={WINDOW} outline={0.02} position={[x, y, f * 2.83]} />)),
+          )}
+        </group>
+      </group>
+      {/* a boiler stack in the corner of the yard */}
+      <Part geometry={geo.cyl(0.5, 0.75, 10, 10)} color={BRICK_DARK} outline={0.05} position={[-hw + 3, 5, 3]} />
+      <Part geometry={geo.cyl(0.75, 0.75, 0.4, 10)} color={STONE} outline={0.03} position={[-hw + 3, 10.1, 3]} />
+      {/* floodlight masts at the front corners, glowing at night */}
       {[-1, 1].map((s) => (
-        <group key={s} position={[s * (hw - 0.4), 0, -hd + 0.4]}>
+        <group key={s} position={[s * (hw - 1.8), 0, hd - 1.8]}>
+          <Part geometry={geo.cyl(0.12, 0.16, 8, 6)} color={0x4a4f58} outline={0.03} position-y={4} />
+          <Part geometry={geo.box(1.4, 0.35, 0.5)} color={LAMP} outline={0.02} shadow={false} position-y={8.1} />
+        </group>
+      ))}
+      {/* a watch tower at each back corner, standing a little out from the wall, with a pitched cap */}
+      {[-1, 1].map((s) => (
+        <group key={s} position={[s * (hw - 0.45), 0, -hd + 0.45]}>
           <Part geometry={geo.box(2.4, 8, 2.4)} color={WALL} outline={0.05} position-y={4} />
           <Part geometry={geo.box(3.4, 1.7, 3.4)} color={STONE_DARK} outline={0.05} position-y={8.9} />
           <Part geometry={geo.box(3.5, 0.9, 3.5)} color={WINDOW} outline={0.03} position-y={8.9} />
-          <Part geometry={geo.box(3.8, 0.3, 3.8)} color={DARK} outline={0.04} position-y={9.9} />
+          <Part geometry={geo.cone(2.7, 1.6, 4)} color={p.roof} outline={0.05} position-y={10.55} rotation-y={Math.PI / 4} />
         </group>
       ))}
       {/* the pavement outside the gate */}
       <Part geometry={geo.box(p.w, 0.05, 2.4)} color={PAVEMENT} outline={0} shadow={false} position={[0, 0.03, hd + 1.2]} />
-    </group>
-  );
-}
-
-// Lincoln County Hospital: a low entrance block with glass doors under a canopy, a taller ward block behind it with
-// a helipad on its roof and a green cross on its face, and an ambulance bay under its own canopy at one end of the front.
-const BAY_X = -10; // the ambulance bay's place along the front
-export function Hospital({ p, font }: { p: Place; font: string }) {
-  const sign = useSign("Lincoln County Hospital", "#2b2633", font);
-  const hd = p.d / 2;
-  const GREEN = 0x2f9e5b;
-  // the ambulance waiting in the bay is solid
-  useEffect(() => {
-    const id = `${p.id}-ambulance`;
-    // local (BAY_X, hd + 1.6) turned by rot (a quarter turn east): local z is world x, local x is world -z
-    const cx = p.x + hd + 1.6,
-      cz = p.z - BAY_X * Math.sin(p.rot);
-    EXTRA_BOXES.set(id, { x0: cx - 1.6, x1: cx + 1.6, z0: cz - 0.8, z1: cz + 0.8 });
-    return () => void EXTRA_BOXES.delete(id);
-  }, [p, hd]);
-  const podiumH = 4.2;
-  return (
-    <group position={[p.x, 0, p.z]} rotation-y={p.rot} {...placeEvents(p)}>
-      {/* the ward block at the back, and the lower entrance block in front of it */}
-      <Part geometry={geo.box(22, p.h, 10)} color={p.wall} outline={0.06} position={[0, p.h / 2, -6]} />
-      <Part geometry={geo.box(p.w, podiumH, 12)} color={p.wall} outline={0.06} position={[0, podiumH / 2, hd - 6]} />
-      <Part geometry={geo.box(p.w + 0.4, 0.3, 12.4)} color={p.roof} outline={0.04} position={[0, podiumH + 0.15, hd - 6]} />
-      <Part geometry={geo.box(22.4, 0.3, 10.4)} color={p.roof} outline={0.04} position={[0, p.h + 0.15, -6]} />
-      {/* windows: a glass band across the front of the entrance block, rows up the ward block */}
-      {[-1, 1].map((s) => (
-        <Part key={s} geometry={geo.box(9, 1.5, 0.12)} color={WINDOW} outline={0.03} position={[s * 9.5, 2.2, hd + 0.02]} />
-      ))}
-      {[-9.5, -6.5, -3.5, -0.5, 2.5, 5.5, 8.5].flatMap((x) =>
-        [5.8, 7.9].map((y) => <Part key={`${x},${y}`} geometry={geo.box(1.7, 1.1, 0.12)} color={WINDOW} outline={0.02} position={[x, y, -0.98]} />),
-      )}
-      {[-1, 1].map((s) =>
-        [-9, -6, -3].flatMap((z) =>
-          [2.8, 5.8, 7.9].map((y) => <Part key={`${s},${z},${y}`} geometry={geo.box(0.12, 1.1, 1.7)} color={WINDOW} outline={0.02} position={[s * 11.02, y, z]} />),
-        ),
-      )}
-      {/* the main entrance: glass doors under a canopy on posts, the name above */}
-      <Part geometry={geo.box(3.2, 2.6, 0.14)} color={WINDOW} outline={0.03} position={[0, 1.4, hd + 0.03]} />
-      <Part geometry={geo.box(6.4, 0.3, 2.8)} color={STONE} outline={0.04} position={[0, 3.2, hd + 1.4]} />
-      {[-1, 1].map((s) => (
-        <Part key={s} geometry={geo.box(0.22, 3.1, 0.22)} color={STONE_DARK} outline={0.03} position={[s * 2.9, 1.55, hd + 2.6]} />
-      ))}
-      <Sign map={sign} w={6.2} h={0.7} position={[0, 3.85, hd + 0.03]} />
-      {/* the green cross on the ward block's face */}
-      <Part geometry={geo.box(2.8, 0.8, 0.14)} color={GREEN} outline={0.03} position={[7, 6.9, -0.96]} />
-      <Part geometry={geo.box(0.8, 2.8, 0.14)} color={GREEN} outline={0.03} position={[7, 6.9, -0.96]} />
-      {/* the ambulance bay: a yellow-edged canopy out over the pavement, an ambulance waiting under it */}
-      <group position={[BAY_X, 0, hd]}>
-        <Part geometry={geo.box(7, 0.3, 2.8)} color={0xdfe3e6} outline={0.04} position={[0, 3.4, 1.4]} />
-        <Part geometry={geo.box(7, 0.4, 0.14)} color={0xf2d21b} outline={0.02} position={[0, 3.35, 2.85]} />
-        {[-1, 1].map((s) => (
-          <Part key={s} geometry={geo.box(0.22, 3.3, 0.22)} color={STONE_DARK} outline={0.03} position={[s * 3.3, 1.65, 2.6]} />
-        ))}
-        <Part geometry={geo.box(3.4, 0.05, 3.2)} color={0x7d7885} outline={0} shadow={false} position={[0, 0.03, 1.6]} />
-        <group position={[0, 0, 1.6]} rotation-y={Math.PI / 2}>
-          <Part geometry={geo.box(3.2, 1.7, 1.5)} color={0xf4f1ea} outline={0.04} position-y={1.05} />
-          <Part geometry={geo.box(1, 1.1, 1.52)} color={WINDOW} outline={0.03} position={[1.15, 1.35, 0]} />
-          <Part geometry={geo.box(3.22, 0.3, 1.52)} color={0xf2d21b} outline={0.02} position-y={0.75} />
-          <Part geometry={geo.box(0.4, 0.2, 0.8)} color={0x2b59c3} outline={0.02} position={[0.6, 2, 0]} />
-        </group>
-      </group>
-      {/* the helipad on the ward block's roof: a ring, a pad and a white H */}
-      <group position={[4, p.h + 0.3, -6]}>
-        <Part geometry={geo.cyl(4.2, 4.2, 0.2, 32)} color={0xf2d21b} outline={0.03} position-y={0.1} />
-        <Part geometry={geo.cyl(3.7, 3.7, 0.26, 32)} color={0x4a5560} outline={0} shadow={false} position-y={0.12} />
-        <Part geometry={geo.box(0.6, 0.06, 3)} color={0xffffff} outline={0} shadow={false} position={[-0.9, 0.28, 0]} />
-        <Part geometry={geo.box(0.6, 0.06, 3)} color={0xffffff} outline={0} shadow={false} position={[0.9, 0.28, 0]} />
-        <Part geometry={geo.box(1.8, 0.06, 0.6)} color={0xffffff} outline={0} shadow={false} position={[0, 0.28, 0]} />
-      </group>
-      {/* the pavement out front */}
-      <Part geometry={geo.box(p.w, 0.05, 3.2)} color={PAVEMENT} outline={0} shadow={false} position={[0, 0.03, hd + 1.6]} />
     </group>
   );
 }

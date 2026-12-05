@@ -5,7 +5,7 @@ export type PlaceItem = { title: string; detail: string; href?: string; image?: 
 export type Place = {
   id: string;
   // defaults to shop; tank is drawn on its roundabout; lots open the mockup form
-  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower" | "romangate" | "museum" | "cricket" | "prison" | "hospital";
+  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower" | "romangate" | "museum" | "cricket" | "prison";
   name: string; // shown on the building sign
   kicker: string;
   nav?: string; // label in the "Go to" list, when the kicker is too long
@@ -1609,27 +1609,6 @@ export const PLACES: Place[] = [
     intro: [
       "HMP Lincoln is the city's prison. It stands on Greetwell Road, east of the centre, behind a high wall with its gate onto the road.",
       "It is a working prison, so this is just a view from the road: the wall, the gatehouse and a watch tower. Here it is stylised, not a copy of the real one.",
-    ],
-  },
-  {
-    id: "county-hospital",
-    kind: "hospital",
-    name: "Lincoln County Hospital",
-    kicker: "Greetwell Road",
-    nav: "County Hospital",
-    // on the west side of Greetwell Road, north of the cathedral's east end: the real hospital is also on Greetwell Road, out to the north-east
-    x: 86,
-    z: -175,
-    w: 30,
-    d: 22,
-    h: 9,
-    wall: 0xe9e4d8,
-    roof: 0x8fa3b5,
-    roofType: "flat",
-    rot: Math.PI / 2,
-    intro: [
-      "Lincoln County Hospital is on Greetwell Road, out to the north-east of the cathedral, and serves the city and the county around it.",
-      "Here it is a stylised block: an ambulance bay at the front and a helipad on the roof. The layout is made up, not a copy of the real hospital.",
     ],
   },
   {
