@@ -18,6 +18,7 @@ import Hunt from "./Hunt";
 import Ghost from "./Ghost";
 import Fox from "./Fox";
 import Birds from "./Birds";
+import Flyover from "./Flyover";
 import Railway from "./Railway";
 import Cars from "./Cars";
 import Soundscape from "./Soundscape";
@@ -1135,6 +1136,7 @@ export default function Town({ font }: { font: string }) {
       <Hunt reduce={reduce} />
       {night && <Ghost reduce={reduce} />}
       {night && <Fox reduce={reduce} />}
+      <Flyover reduce={reduce} />
       <Birds reduce={reduce} sky={wx.sky} night={night} />
       <Imp reduce={reduce} />
       <Soundscape />
