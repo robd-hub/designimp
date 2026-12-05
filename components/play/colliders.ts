@@ -1259,6 +1259,11 @@ function townCrossings(from: [number, number], to: [number, number]): [number, n
 // and edge the outer edge of the pavement.
 const tank = PLACES.find((p) => p.kind === "tank")!;
 export const ROUNDABOUT = { x: tank.x, z: tank.z, island: 4.3, ring: 6.8, edge: 8.2 };
+// St Catherine's roundabout, at the very bottom of the south road (the place st-catherines, drawn by StCatherines.tsx):
+// the High Street comes in from the north and Newark Road leaves south off the map. (The real one also has South Park
+// going off east along the Sincil Dyke, where here the stadium and the ambulance station stand.)
+const scPlace = PLACES.find((p) => p.id === "st-catherines")!;
+export const ST_CATHERINES = { x: scPlace.x, z: scPlace.z, island: scPlace.w / 2, ring: scPlace.w / 2 + 2.6, edge: scPlace.w / 2 + 4 };
 
 // Two cannons guarding the castle gate, one either side of the way in, out in front of the gate's towers (in the
 // castle's own coordinates).
@@ -1873,6 +1878,7 @@ const boxes = PLACES.filter((p) => !["tank", "gate", "arch", "market", "gatehous
   if (p.kind === "castle") return CASTLE_BOXES.map((b) => toWorld(p, b)); // the bailey's open, its walls and buildings solid
   if (p.kind === "temple") return [{ x0: f.x0 - 0.2, x1: f.x1 + 0.2, z0: f.z0 - 0.2, z1: f.z1 + 0.2 }, ...TG_BOXES]; // and the gardens' walls, beds, benches and trees
   if (p.kind === "park") return ARB_BOXES; // the lawn's open, its railings, bandstand, lion, pond, bench and tree trunks solid
+  if (p.kind === "stcatherines") return []; // its island is a circle, in groundBlocked
   if (p.kind === "oldhouse") return [f]; // fills its plot in the row exactly, like the houses either side
   if (p.kind === "airfield") {
     // the runway and apron are walkable; the buildings, the cars and the fence are solid (the parked jet only while it's
@@ -1912,7 +1918,7 @@ const nearBuilding = (x: number, z: number, pad: number) =>
 const OLD_BOUND = 76;
 const EMERGENCY_IDS = ["fire-station", "ambulance-station"];
 // The Theatre Royal, the Mint Wall, the Drill Hall, the Central Library, the two Labs shops, Agent Parrot and MTDbadger, and Michaelgate's plot came later still.
-const LATER_IDS = ["theatre-royal", "mint-wall", "drill-hall", "central-library", "agent-report-card", "cheap-first", "agent-parrot", "mtdbadger", "tolet-michaelgate", "temple-gardens", "tolet-carline-road"];
+const LATER_IDS = ["theatre-royal", "mint-wall", "drill-hall", "central-library", "agent-report-card", "cheap-first", "agent-parrot", "mtdbadger", "tolet-michaelgate", "temple-gardens", "tolet-carline-road", "st-catherines"];
 // (a few of the first lot landed in Brayford Pool itself)
 const inPool = (x: number, z: number) => {
   const p = PLACES.find((q) => q.kind === "water")!;
@@ -1965,7 +1971,7 @@ export const TREES: [number, number, number][] = (() => {
     }
   }
   // the streets down to Sincil Bank came later: the trees already there stay put, bar any in their way
-  return [...out.filter(([x, z]) => !nearSincil(x, z, 2) && !nearTritton(x, z, 2) && !nearAirfield(x, z, 3.5) && !nearEmergency(x, z, 2) && !nearCastleStreets(x, z, 2) && !nearMinsterMore(x, z, 2) && !nearWestParade(x, z, 2) && !nearEastStreets(x, z, 2) && !nearMichael(x, z, 2) && !nearWestEnd(x, z, 2) && !inPool(x, z) && !inTempleGardens(x, z, 1.5) && !nearLater(x, z, 3.5)), ...YARD_TREES];
+  return [...out.filter(([x, z]) => !nearSincil(x, z, 2) && !nearTritton(x, z, 2) && !nearAirfield(x, z, 3.5) && !nearEmergency(x, z, 2) && !nearCastleStreets(x, z, 2) && !nearMinsterMore(x, z, 2) && !nearWestParade(x, z, 2) && !nearEastStreets(x, z, 2) && !nearMichael(x, z, 2) && Math.hypot(x - ST_CATHERINES.x, z - ST_CATHERINES.z) > ST_CATHERINES.edge + 2 && !nearWestEnd(x, z, 2) && !inPool(x, z) && !inTempleGardens(x, z, 1.5) && !nearLater(x, z, 3.5)), ...YARD_TREES];
 })();
 
 const circles = TREES.map(([cx, cz, s]) => ({ cx, cz, r: 0.7 * s + 0.5 }));
@@ -1983,6 +1989,7 @@ function groundBlocked(x: number, z: number, barrier: boolean) {
   if (AIRFIELD_STATE.parked && x > STAND_BOX.x0 && x < STAND_BOX.x1 && z > STAND_BOX.z0 && z < STAND_BOX.z1) return true;
   if (x < -BOUND || x > EAST || z > SOUTH || z < NORTH) return true;
   if (Math.hypot(x - ROUNDABOUT.x, z - ROUNDABOUT.z) < ROUNDABOUT.island) return true;
+  if (Math.hypot(x - ST_CATHERINES.x, z - ST_CATHERINES.z) < ST_CATHERINES.island) return true;
   for (const c of circles) if (Math.hypot(x - c.cx, z - c.cz) < c.r) return true;
   for (const b of boxes) if (x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) return true;
   for (const b of EXTRA_BOXES.values()) if (x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) return true;
