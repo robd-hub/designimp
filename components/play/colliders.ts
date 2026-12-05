@@ -645,7 +645,7 @@ export const MINSTER = {
   // with a short row of houses north of it; and the Bishop's Old Palace's grounds on the slope below its vineyard
   // terrace, walled, with more vines and a gate onto the Greestone path. (w is always the x extent, d the z extent.)
   closeWest: [39, 44, 49].map((x) => ({ x, z: yardPlace.z, w: 5, d: yardPlace.d })),
-  deanery: { x: 94.4, z: -156, w: 12, d: 7 },
+  deanery: { x: 93.65, z: -156, w: 10.5, d: 7 },
   chancery: { x: 111.6, z: -120, w: 5.2, d: 11 },
   east: [-139.4, -135.2, -131].map((z) => ({ x: 110.8, z, w: 3.6, d: 4.2 })),
   grounds: { x0: P.x0 + 1.5, x1: gallery.x0 - 3.5, z0: -95.5, z1: -83 },
