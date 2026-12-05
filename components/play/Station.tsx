@@ -1,5 +1,6 @@
-import { useEffect, useMemo } from "react";
-import type { ThreeElements } from "@react-three/fiber";
+import { useEffect, useMemo, useRef } from "react";
+import { useFrame, type ThreeElements } from "@react-three/fiber";
+import type { Group } from "three";
 import type { Place } from "./places";
 import { Part, geo, toon, signTexture, INK, WINDOW, LAMP } from "./toon";
 import { placeEvents } from "./store";
@@ -16,6 +17,61 @@ function Prism({ w, h, len, color, ...g }: { w: number; h: number; len: number; 
   return (
     <group {...g}>
       <Part geometry={geo.cyl(1, 1, len, 3)} color={color} outline={0.05} rotation-x={-Math.PI / 2} scale={[w / 1.732, 1, h / 1.5]} position-y={h / 3} />
+    </group>
+  );
+}
+
+// The booking hall's clock tower: a square brick tower at the east end of the frontage with a clock
+// on each face, a stone cornice, and a pyramid roof. Its hands follow the visitor's own clock.
+function ClockTower({ x, z, base }: { x: number; z: number; base: number }) {
+  const hours = useRef<Group[]>([]);
+  const mins = useRef<Group[]>([]);
+  useFrame(() => {
+    const t = new Date();
+    const m = t.getMinutes() + t.getSeconds() / 60;
+    const h = (t.getHours() % 12) + m / 60;
+    for (const g of hours.current) if (g) g.rotation.z = -(h / 12) * Math.PI * 2;
+    for (const g of mins.current) if (g) g.rotation.z = -(m / 60) * Math.PI * 2;
+  });
+  const shaft = 9 - base,
+    top = 9 + 2.6;
+  return (
+    <group position={[x, base, z]}>
+      <Part geometry={geo.box(2.6, shaft, 2.6)} color={0xc98a5b} outline={0.08} position-y={shaft / 2} />
+      {/* stone string courses and the clock stage */}
+      <Part geometry={geo.box(2.9, 0.25, 2.9)} color={COPING} outline={0.04} position-y={shaft * 0.45} />
+      <Part geometry={geo.box(2.9, 2.6, 2.9)} color={0xc98a5b} outline={0.08} position-y={shaft + 1.3} />
+      <Part geometry={geo.box(3.2, 0.3, 3.2)} color={COPING} outline={0.04} position-y={shaft + 2.75} />
+      {/* narrow arched windows low down the shaft */}
+      {[0, 1, 2, 3].map((i) => (
+        <group key={`w${i}`} rotation-y={(i * Math.PI) / 2}>
+          <Part geometry={geo.box(0.45, 1.3, 0.1)} color={WINDOW} outline={0.03} position={[0, shaft * 0.7, 1.33]} />
+        </group>
+      ))}
+      {/* a clock on each face */}
+      {[0, 1, 2, 3].map((i) => (
+        <group key={i} rotation-y={(i * Math.PI) / 2} position-y={shaft + 1.3}>
+          <group position-z={1.48}>
+            <Part geometry={geo.cyl(1.05, 1.05, 0.1, 24)} color={COPING} outline={0.05} rotation-x={Math.PI / 2} />
+            <Part geometry={geo.cyl(0.9, 0.9, 0.14, 24)} color={0xfff8e7} outline={0.03} rotation-x={Math.PI / 2} />
+            {[0, 1, 2, 3].map((k) => (
+              <group key={k} rotation-z={(k * Math.PI) / 2}>
+                <mesh geometry={geo.box(0.07, 0.17, 0.04)} material={toon(INK)} position={[0, 0.74, 0.08]} />
+              </group>
+            ))}
+            <group ref={(g) => { if (g) hours.current[i] = g; }} position-z={0.1}>
+              <mesh geometry={geo.box(0.09, 0.45, 0.03)} material={toon(INK)} position-y={0.2} />
+            </group>
+            <group ref={(g) => { if (g) mins.current[i] = g; }} position-z={0.13}>
+              <mesh geometry={geo.box(0.06, 0.68, 0.03)} material={toon(INK)} position-y={0.3} />
+            </group>
+          </group>
+        </group>
+      ))}
+      {/* pyramid roof, with a finial and a weathervane */}
+      <Part geometry={geo.cyl(0.01, 2.6, 3.4, 4)} color={0x4a4f5c} outline={0.06} rotation-y={Math.PI / 4} position-y={top + 1.7} />
+      <Part geometry={geo.cyl(0.04, 0.04, 1.2, 6)} color={INK} outline={0.02} position-y={top + 3.9} />
+      <Part geometry={geo.sphere(0.14)} color={0xc8973a} outline={0.03} position-y={top + 4.5} />
     </group>
   );
 }
@@ -46,9 +102,8 @@ export function Station({ p, font }: { p: Place; font: string }) {
         <Part geometry={geo.box(p.w, p.h, p.d)} color={p.wall} outline={0.09} position-y={p.h / 2} />
         <Part geometry={geo.box(p.w + 0.2, 0.3, p.d + 0.2)} color={0xc9a46b} outline={0.04} position-y={p.h - 0.15} />
         <Prism w={p.d + 0.8} h={2.4} len={p.w + 0.6} color={p.roof} position-y={p.h} rotation-y={Math.PI / 2} />
-        {[-1, 1].map((sx) => (
-          <Part key={sx} geometry={geo.box(0.7, 1.6, 0.7)} color={0xb5543a} outline={0.04} position={[sx * (hw - 2), p.h + 2, 0]} />
-        ))}
+        <Part geometry={geo.box(0.7, 1.6, 0.7)} color={0xb5543a} outline={0.04} position={[-(hw - 2), p.h + 2, 0]} />
+        <ClockTower x={hw - 1.8} z={hd - 1.6} base={0} />
         {/* tall windows along the front and back */}
         {[-1, 1].flatMap((sz) =>
           [-5.5, -4, -2.6, 2.6, 4, 5.5].map((x) => (

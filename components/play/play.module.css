@@ -398,9 +398,9 @@
   position: fixed;
   right: calc(14px + env(safe-area-inset-right, 0px));
   bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-  /* about twice as tall as wide: the town runs north up the hill and a long way down the south road */
-  width: 129px;
-  height: 220px;
+  /* nearly square: the town runs north up the hill and a long way down the south road, and out west to Hartsholme */
+  width: 190px;
+  height: 211px;
   padding: 0;
   overflow: hidden;
   box-sizing: border-box;
@@ -411,7 +411,7 @@
 
 .zoom {
   position: fixed;
-  right: calc(175px + env(safe-area-inset-right, 0px));
+  right: calc(236px + env(safe-area-inset-right, 0px));
   bottom: calc(14px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
@@ -602,8 +602,8 @@
     /* below the status row, which runs the full width of a phone */
     top: calc(128px + env(safe-area-inset-top, 0px));
     bottom: auto;
-    width: 94px; /* the map is about 0.68 as wide as tall */
-    height: 138px;
+    width: 118px; /* the map is about 0.9 as wide as tall */
+    height: 131px;
   }
   .places {
     max-height: 34vh;

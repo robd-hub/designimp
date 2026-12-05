@@ -118,15 +118,15 @@ const PATIO = 0xb9a58a;
 const TURF = 0x6cb653;
 const FENCE = 0xa8744a;
 const BINS = [0x3d4a45, 0x5a5f66];
-function gardenParts(list: House[]) {
+function gardenParts(list: House[], all: boolean, deep: boolean) {
   const patio: Item[] = [], turf: Item[] = [];
   const walls: Item[][] = BRICKS.map(() => []), ends: Item[][] = BRICKS.map(() => []);
   const fences: Item[] = [], outhouses: Item[][] = BRICKS.map(() => []);
   const outRoofs: Item[] = [], bins: Item[][] = BINS.map(() => []);
   const trunks: Item[] = [], crowns: Item[] = [];
   list.forEach((h) => {
-    const yard = h.rot === -Math.PI / 2;
-    if (!yard && h.x - W / 2 < 32) return; // the first house of a row is hard by Sincil Bank's pair
+    const yard = !deep && h.rot === -Math.PI / 2;
+    if (!all && !yard && h.x - W / 2 < 32) return; // the first house of a row is hard by Sincil Bank's pair
     const G = yard ? 2.3 : 5.3;
     const back = -(D / 2);
     const mid = back - G / 2;
@@ -150,8 +150,9 @@ function gardenParts(list: House[]) {
   });
   return { patio, turf, walls, ends, fences, outhouses, outRoofs, bins, trunks, crowns };
 }
-function BackGardens({ list }: { list: House[] }) {
-  const P = useMemo(() => gardenParts(list), [list]);
+// `all` keeps the first house of each row; `deep` gives east-facing rows full-depth yards too (streets elsewhere in town).
+export function BackGardens({ list, all = false, deep = false }: { list: House[]; all?: boolean; deep?: boolean }) {
+  const P = useMemo(() => gardenParts(list, all, deep), [list, all, deep]);
   return (
     <>
       <Instances geometry={geo.box(W - 0.2, 0.06, 5.0)} color={PATIO} list={P.patio} />
