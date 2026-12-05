@@ -1143,20 +1143,20 @@ export const PLACES: Place[] = [
     kicker: "Canalside pub on the Fossdyke",
     nav: "Pyewipe Inn",
     // Pyewipe is on the Fossdyke's north bank, a couple of miles west of Brayford Pool and the city centre on Saxilby Road. Here it
-    // stands on the north bank at the new west end of the map, its front and terrace facing the canal
-    x: -150,
+    // stands on the north bank at the far west end of the map (past the golf course, by the A46), its front and terrace facing the canal
+    x: -285,
     z: -43,
     w: 16,
     d: 7,
     h: 5.2,
-    wall: 0xb5603f,
-    roof: 0x4f5a66,
+    wall: 0xf1ede2,
+    roof: 0x3d3a44,
     roofType: "pitch",
     rot: 0,
     intro: [
       "Pyewipe is the canalside edge of Lincoln out along the Fossdyke, a walk of about half an hour from the city centre by the water. The Pyewipe Inn stands on Saxilby Road, beside the canal, with a terrace by the towpath and room to tie up a narrowboat.",
       "It is a pub, restaurant and inn with rooms, popular with walkers and boaters, and its Lodge was added in 2001. Directories list a pub here by the 1840s.",
-      "Here Pyewipe is stylised and brought in close: the real one is further out along the canal than the map reaches. The inn, the lodge and the car park are made up, not a copy of the real buildings.",
+      "Here Pyewipe is stylised and brought in close: the real one is further out along the canal than the map reaches. The buildings are drawn in the real pub's style, a white two-storey block beside a lower red-brick wing, but they are a stylised sketch, not an exact copy.",
     ],
   },
   {
