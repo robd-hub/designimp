@@ -346,7 +346,7 @@ const LAWN_PATH_Z = LAWN_DOOR.z + 0.7; // just south of The Lawn's gate, clear o
 // and Burton Road north off Westgate's west end, with Ellis Mill on the corner. (The real mill is a little way up
 // Burton Road and along Mill Road; here it fronts Westgate.)
 const lawnBox = footprint(PLACES.find((p) => p.id === "the-lawn")!);
-export const BURTON = { x: -70, half: 2.5, z0: NORTH, z1: castle.z0 - 2.4 };
+export const BURTON = { x: -70, half: 2.5, z0: MAP_NORTH + 3, z1: castle.z0 - 2.4 }; // runs up the ridge to the map's north edge, out past the old town edge
 export const WESTGATE = { z: castle.z0 - 5, half: 2.6, x0: BURTON.x - BURTON.half, x1: -4.3 }; // east end: Bailgate's west side
 export const UNION = { x: (castle.x0 + lawnBox.x1) / 2 - 0.3, half: 1.9, z0: WESTGATE.z + WESTGATE.half, z1: LAWN_PATH_Z + 1 };
 export const CASTLE_ROADS = [
@@ -2022,6 +2022,8 @@ export const EAST_TERRACES: TerraceHouse[] = [
   ...terraceRow(LH.x1 + 3.7, arbBox.x0 - 0.5, (x) => [x, CG_N], 0, 720),
   ...terraceRow(arbBox.x1 + 0.5, EAST - 1, (x) => [x, CG_N], 0, 740),
 ];
+// Burton Road's east side, from the north end down to Ellis Mill; the mill and its yard take the rest (houses facing west).
+const BURTON_EAST = terraceRow(BURTON.z0 + 1, millBox.z0 - 0.8, (z) => [BURTON.x + BURTON.half + UP_SET, z], -Math.PI / 2, 400);
 // Newport, the north road beyond the arch: terraced houses either side, set back behind a verge with street trees, out to the
 // cricket ground on the east side (so the east gardens are short). Generic, with no cards.
 export const NEWPORT_ROAD = { x0: -4.3, x1: 4.3, z0: MAP_NORTH, z1: -163 };
@@ -2036,7 +2038,8 @@ export const CASTLE_TERRACES: TerraceHouse[] = [
   ...terraceRow(millBox.x1 + 2, mintBox.x0 - 0.6, (x) => [x, WG_N], 0, 300).filter((t) => t.x + TERRACE.w / 2 < towerBox.x0 || t.x - TERRACE.w / 2 > towerBox.x1), // the water tower takes two
   ...terraceRow(BURTON.x - BURTON.half, UNION.x - UNION.half - 0.4, (x) => [x, WG_S], Math.PI, 340),
   ...terraceRow(castle.x1 + 3, WESTGATE.x1 - 4.5, (x) => [x, WG_S], Math.PI, 360),
-  ...terraceRow(NORTH + 1, WESTGATE.z + WESTGATE.half, (z) => [BURTON.x - BURTON.half - UP_SET, z], Math.PI / 2, 380).filter((t) => t.z + TERRACE.w / 2 < museumBox.z0 - 0.3 || t.z - TERRACE.w / 2 > museumBox.z1 + 0.3), // the museum takes a run of them
+  ...terraceRow(BURTON.z0 + 1, WESTGATE.z + WESTGATE.half, (z) => [BURTON.x - BURTON.half - UP_SET, z], Math.PI / 2, 380).filter((t) => t.z + TERRACE.w / 2 < museumBox.z0 - 0.3 || t.z - TERRACE.w / 2 > museumBox.z1 + 0.3), // the museum takes a run of them
+  ...BURTON_EAST,
 ];
 export const terraceBox = (h: TerraceHouse) => {
   const side = Math.abs(Math.sin(h.rot)) > 0.5;
