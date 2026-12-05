@@ -1599,12 +1599,19 @@ export const CARHOLME = {
   pave: 4.3,
   x0: -BOUND,
   x1: BRAYFORD_WAY.x - BRAYFORD_WAY.pave + 0.2,
-  // the grandstand, facing north across the road: its middle, width and depth (solid, see WestCommon.tsx)
-  stand: { x: -139, z: -45, w: 27, d: 7.4 },
+  // the grandstand, facing north across the road: its middle, width and depth (solid, see WestCommon.tsx). As in real
+  // Lincoln it stands at the town end of the common, on the far side of the road from the course, between the Pyewipe's
+  // car park and Brayford Way.
+  stand: { x: -111.5, z: -45, w: 24, d: 7.4 },
+  // the golf course between the road and the Fossdyke, west of the Pyewipe (the real one lies south-west of the road)
+  golf: { x0: -183, x1: -167.5, z0: -48, z1: -34 },
   // the old course: an oval of worn turf with the winning post on its south side, in the common's own middle
   course: { x: commonPlace.x, z: commonPlace.z, rx: 30, rz: 6.2 },
 };
-export const CARHOLME_BOXES = [{ x0: CARHOLME.stand.x - CARHOLME.stand.w / 2, x1: CARHOLME.stand.x + CARHOLME.stand.w / 2, z0: CARHOLME.stand.z - CARHOLME.stand.d / 2, z1: CARHOLME.stand.z + CARHOLME.stand.d / 2 }];
+export const CARHOLME_BOXES = [{ x0: CARHOLME.stand.x - CARHOLME.stand.w / 2, x1: CARHOLME.stand.x + CARHOLME.stand.w / 2, z0: CARHOLME.stand.z - CARHOLME.stand.d / 2, z1: CARHOLME.stand.z + CARHOLME.stand.d / 2 },
+  // the brick outbuilding behind the stone block at the east end
+  { x0: CARHOLME.stand.x + CARHOLME.stand.w / 2 - 3.9, x1: CARHOLME.stand.x + CARHOLME.stand.w / 2 - 0.5, z0: CARHOLME.stand.z + CARHOLME.stand.d / 2, z1: CARHOLME.stand.z + CARHOLME.stand.d / 2 + 2.6 },
+];
 const nearCarholme = (x: number, z: number, pad: number) =>
   x < CARHOLME.x1 + pad && z > commonPlace.z - commonPlace.d / 2 - pad && z < CARHOLME.z + CARHOLME.pave + 8 + pad;
 // up Brayford Way over the Fossdyke, then west along the road's north pavement to the common
@@ -2348,7 +2355,7 @@ function westCommonTrees() {
   const rand = seeded(91);
   const out: [number, number, number][] = [];
   for (let x = CARHOLME.x0 + 5; x < CARHOLME.x1 - 8; x += 9 + rand() * 7) out.push([x, commonPlace.z - commonPlace.d / 2 + 0.6 + rand() * 1.6, 0.9 + (out.length % 4) * 0.14]);
-  [[-176, -40], [-165, -38.5], [-118, -39.5], [-108, -41], [-181, -62], [-104.5, -64]].forEach(([x, z]) => out.push([x, z, 1 + (out.length % 3) * 0.12]));
+  [[-176, -40], [-165, -38.5], [-121, -38.5], [-114, -39], [-181, -62], [-104.5, -64]].forEach(([x, z]) => out.push([x, z, 1 + (out.length % 3) * 0.12]));
   return out.filter(([, z]) => !(Math.abs(z - CARHOLME.z) < CARHOLME.pave + 1));
 }
 // Hartsholme's woods: thick round its edges, thinner on the lawns, clear of the lake, its path, the café, the car park and the lane.
