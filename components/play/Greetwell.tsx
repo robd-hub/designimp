@@ -12,7 +12,6 @@ import { Sign, useRoof, useSign } from "./MoreLandmarks";
 // cell halls seen from the road. Its front faces the road (turned by rot).
 const TARMAC = 0x6b6573;
 const PAVEMENT = 0xe8dcc2;
-const DARK = 0x3a3f4a;
 
 export function GreetwellRoad() {
   const g = GREETWELL;
