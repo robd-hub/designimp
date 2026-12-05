@@ -579,16 +579,17 @@
     padding: 4px 6px;
   }
   .minimap {
-    top: calc(84px + env(safe-area-inset-top, 0px));
+    /* below the status row, which runs the full width of a phone */
+    top: calc(128px + env(safe-area-inset-top, 0px));
     bottom: auto;
-    width: 80px;
-    height: 137px;
+    width: 94px; /* the map is about 0.68 as wide as tall */
+    height: 138px;
   }
   .places {
     max-height: 34vh;
   }
   .zoom {
-    top: calc(229px + env(safe-area-inset-top, 0px));
+    top: calc(274px + env(safe-area-inset-top, 0px));
     bottom: auto;
     right: calc(14px + env(safe-area-inset-right, 0px));
     flex-direction: row;
