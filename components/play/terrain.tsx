@@ -3,7 +3,7 @@ import * as THREE from "three";
 import type { ThreeElements } from "@react-three/fiber";
 import { PLACES, footprint } from "./places";
 import { toon } from "./toon";
-import { PELHAM, RIVER, WALL_WALK, wallWalkY } from "./colliders";
+import { BRAYFORD_WAY, PELHAM, RIVER, WALL_WALK, wallWalkY } from "./colliders";
 
 // Uphill Lincoln: the ground climbs Steep Hill to the cathedral and castle on the hilltop,
 // while the high street, the Brayford and everything south of them stay down by the river.
@@ -43,6 +43,12 @@ export function deckY(x: number, z: number) {
   const P = PELHAM;
   const dz = z - RIVER.z;
   if (Math.abs(dz) < FOOT_HUMP.half) for (const b of FOOTBRIDGES) if (x > b.x0 - 0.1 && x < b.x1 + 0.1) return humpY(dz);
+  const B = BRAYFORD_WAY;
+  if (Math.abs(x - B.x) < B.pave + 0.1) {
+    const out = Math.max(B.bridge.z0 - z, z - B.bridge.z1); // how far off the deck, along the road
+    if (out <= 0) return B.bridge.top;
+    if (out < B.bridge.ramp) return B.bridge.top * (1 - out / B.bridge.ramp);
+  }
   if (x < P.x0 - 0.1 || x > P.x1 + 0.1 || z <= P.a || z >= P.d) return 0;
   if (z < P.b) return (P.h * (z - P.a)) / (P.b - P.a);
   if (z > P.c) return (P.h * (P.d - z)) / (P.d - P.c);

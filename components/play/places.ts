@@ -5,7 +5,7 @@ export type PlaceItem = { title: string; detail: string; href?: string; image?: 
 export type Place = {
   id: string;
   // defaults to shop; tank is drawn on its roundabout; lots open the mockup form
-  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple";
+  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "roadbridge";
   name: string; // shown on the building sign
   kicker: string;
   nav?: string; // label in the "Go to" list, when the kicker is too long
@@ -1205,6 +1205,27 @@ export const PLACES: Place[] = [
       },
     ],
     link: { href: "https://www.lincolnmuseum.com", label: "Visit the Usher Gallery", external: true },
+  },
+  {
+    id: "brayford-way",
+    kind: "roadbridge",
+    name: "Brayford Way",
+    kicker: "The road bridge over the Fossdyke",
+    nav: "Brayford Way bridge",
+    // Brayford Way's low bridge over the Fossdyke, west of Brayford Pool (the road itself is laid out in colliders.ts)
+    x: -94,
+    z: -31,
+    w: 8.6,
+    d: 7,
+    h: 1,
+    wall: 0xc9bfa6,
+    roof: 0x6b6573,
+    roofType: "flat",
+    rot: 0,
+    intro: [
+      "Brayford Way runs north from the tank roundabout, over the railway and the Fossdyke, up to Carholme Road. Here it runs on to the end of West Parade.",
+      "The Fossdyke below is thought to have been dug by the Romans to join the Witham at Brayford Pool with the Trent at Torksey, which makes it one of the oldest canals in England still in use.",
+    ],
   },
   {
     id: "brayford",
