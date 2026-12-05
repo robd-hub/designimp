@@ -5,7 +5,7 @@ export type PlaceItem = { title: string; detail: string; href?: string; image?: 
 export type Place = {
   id: string;
   // defaults to shop; tank is drawn on its roundabout; lots open the mockup form
-  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower" | "romangate" | "museum" | "cricket" | "works" | "countrypark" | "prison";
+  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower" | "romangate" | "museum" | "cricket" | "works" | "countrypark" | "prison" | "golf";
   name: string; // shown on the building sign
   kicker: string;
   nav?: string; // label in the "Go to" list, when the kicker is too long
@@ -1757,6 +1757,28 @@ export const PLACES: Place[] = [
       "Walk in through the gate. The big jet with the radar dish on its back is an AWACS, the kind of airborne early warning plane Waddington flew for decades. Two visiting Eurofighter Typhoons wait outside the hangars, and every so often take off as a pair for a loop round the city. Down at the end is a Protector, the RAF's long-range drone, which flies from here.",
     ],
     link: { href: "https://www.visitlincoln.com/listing/raf-waddington/96703101/", label: "RAF Waddington on Visit Lincoln", external: true },
+  },
+  {
+    id: "canwick-golf",
+    kind: "golf",
+    name: "Canwick Park Golf Course",
+    kicker: "Parkland on Canwick Hill",
+    nav: "Canwick Park Golf",
+    // east of Canwick Road beside the Bomber Command Centre, reached by the Centre's path, its gate in the middle of the south side; the third hole runs on south along the Centre's east side (GOLF_EXTRA in colliders.ts)
+    x: 120.5,
+    z: 39.5,
+    w: 37,
+    d: 23,
+    h: 0,
+    wall: 0x66bd55,
+    roof: 0x9a3b2c,
+    roofType: "flat",
+    rot: 0,
+    intro: [
+      "Canwick Park Golf Club was an 18-hole parkland course on Canwick Hill, south-east of the city off Washingborough Road, laid out by Hawtree and known for its views across Lincoln to the cathedral. The club's roots go back to 1893, and the course opened in 1975.",
+      "The club closed in 2018 and its clubhouse has stood empty since, with sheep now grazing the land. Here it is drawn as it played, with a clubhouse, a few holes with a flag each, bunkers, a pond, a golfer driving off the first tee and some of the sheep.",
+      "It is stylised and brought closer to the city, not a plan of the real course.",
+    ],
   },
   {
     id: "ibcc",
