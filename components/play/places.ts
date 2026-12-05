@@ -5,7 +5,7 @@ export type PlaceItem = { title: string; detail: string; href?: string; image?: 
 export type Place = {
   id: string;
   // defaults to shop; tank is drawn on its roundabout; lots open the mockup form
-  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower" | "romangate" | "museum" | "cricket" | "works" | "countrypark" | "inn";
+  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower" | "romangate" | "museum" | "cricket" | "works" | "countrypark" | "prison" | "inn";
   name: string; // shown on the building sign
   kicker: string;
   nav?: string; // label in the "Go to" list, when the kicker is too long
@@ -1644,6 +1644,27 @@ export const PLACES: Place[] = [
     intro: [
       "Lindum Sports Club has its ground out on Newport, the road north of the Roman arch, where the town gives way to open country. Cricket is played on the square in the middle, with the pavilion to watch from.",
       "Here it is stylised: the pitch, the players and the pavilion are made up, not copies of the real ones.",
+    ],
+  },
+  {
+    id: "hmp-lincoln",
+    kind: "prison",
+    name: "HMP Lincoln",
+    kicker: "Greetwell Road",
+    nav: "HMP Lincoln",
+    // east of the cathedral on the east side of Greetwell Road (the road on north from Lindum Hill), its gate onto the road; the real prison is on Greetwell Road east of the centre
+    x: 123,
+    z: -158,
+    w: 30,
+    d: 26,
+    h: 4,
+    wall: 0xa9553d,
+    roof: 0x4a4a55,
+    roofType: "flat",
+    rot: -Math.PI / 2,
+    intro: [
+      "HMP Lincoln is the city's prison. It stands on Greetwell Road, east of the centre, behind a high wall with its gate onto the road.",
+      "It is a working prison, so this is just a view from the road: the wall, the gatehouse and a watch tower. Here it is stylised, not a copy of the real one.",
     ],
   },
   {

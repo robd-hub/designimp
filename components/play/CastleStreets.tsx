@@ -2,7 +2,7 @@
 
 import { geo, LAMP } from "./toon";
 import { BURTON, CASTLE_TERRACES, UNION, WESTGATE, WEST_PARADE, WEST_PARADE_TERRACES } from "./colliders";
-import { Instances, NameSign, TerraceHouses, type Item } from "./SincilStreets";
+import { BackGardens, Instances, NameSign, TerraceHouses, type Item } from "./SincilStreets";
 import { Strip, groundY } from "./terrain";
 
 // The streets round the castle (laid out in colliders.ts): Westgate along its north side from Bailgate, Union Road down
@@ -26,6 +26,8 @@ const LAMPS: [number, number][] = [
   ...Array.from({ length: Math.floor((W.x1 - W.x0 - 8) / 12) + 1 }, (_, i): [number, number] => [W.x0 + 6 + i * 12, W.z + W.half - 0.3]).filter(([x]) => Math.abs(x - U.x) > 4 && x < W.x1 - 3),
   ...[-138, -124, -112].map((z): [number, number] => [U.x + U.half - 0.3, z]),
 ];
+// and up Burton Road, alternating sides, clear of the junction
+LAMPS.push(...Array.from({ length: Math.floor((W.z - W.half - 4 - B.z0) / 12) }, (_, i): [number, number] => [B.x + (i % 2 ? 1 : -1) * (B.half - 0.3), W.z - W.half - 4 - i * 12]));
 const WP = WEST_PARADE;
 const wpLen = WP.x1 - WP.x0;
 const WP_LAMPS: [number, number][] = Array.from({ length: Math.floor(wpLen / 14) }, (_, i): [number, number] => [WP.x0 + 7 + i * 14, WP.z + (i % 2 ? 1 : -1) * (WP.half + 0.1)]).filter(([x]) => Math.abs(x + 29) > 4);
@@ -45,6 +47,8 @@ export default function CastleStreets({ font }: { font: string }) {
       <Strip w={B.half * 2 - 0.6} d={bLen} color={ROAD} x={B.x} z={(B.z0 + W.z - W.half) / 2} y={0.044} />
 
       <TerraceHouses list={CASTLE_TERRACES} walls={WALLS} chimney={0x9c8f7a} />
+      {/* walled back gardens behind Burton Road's houses */}
+      <BackGardens list={CASTLE_TERRACES.filter((t) => Math.abs(t.x - B.x) < B.half + 3.5 && t.z < W.z)} all deep />
 
       {/* West Parade */}
       <Strip w={wpLen} d={WP.half * 2 + 0.8} color={PAVE} x={(WP.x0 + WP.x1) / 2} z={WP.z} y={0.033} />
