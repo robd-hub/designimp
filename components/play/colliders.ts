@@ -423,6 +423,10 @@ export const lindumBox = (h: (typeof LINDUM.houses)[number]) => ({
   z1: h.z + h.len / 2,
 });
 // Going to one of them (or the Christmas market) from Go to: join its path at the nearest of these points and follow it in.
+// the foot of Brayford Way, off the tank roundabout's north-west edge (as BRAYFORD_WAY.link, laid out further down)
+const BW_X = PLACES.find((p) => p.id === "brayford-way")!.x,
+  BW_TANK = PLACES.find((p) => p.kind === "tank")!;
+const BW_FOOT: [number, number] = [BW_TANK.x - 8.2 * Math.SQRT1_2, BW_TANK.z - 8.2 * Math.SQRT1_2];
 export const APPROACH: Record<string, [number, number][]> = {
   // down Canwick Road to level with its path, then east along it
   ibcc: [[CANWICK_EAST - 1.5, IBCC_DOOR.z], [CANWICK_EAST + 1, IBCC_DOOR.z]],
@@ -431,6 +435,8 @@ export const APPROACH: Record<string, [number, number][]> = {
   // over the east footbridge and up the path to the library's steps, rather than straight at it past Waterside
   "central-library": [[EAST_PATH_X, -34.5]],
   // up the castle footpath, west along the path to The Lawn, up Union Road and along Westgate to the mill
+  // off the tank roundabout up Brayford Way to its bridge
+  "brayford-way": [BW_FOOT, [BW_X, -10]],
   "ellis-mill": [
     [PATH_X, 0],
     [PATH_X, LAWN_PATH_Z],
@@ -1200,6 +1206,12 @@ function groundCrossings(from: [number, number], to: [number, number]): [number,
   // into or out of the Arboretum: by way of its gates, and the rest of the walk from or to just outside them
   if (inPark(to) && !inPark(from)) return [...groundCrossings(from, PARK_OUT), PARK_OUT, ...throughPark([PARK_OUT, to]).slice(1, -1)];
   if (inPark(from) && !inPark(to)) return [...throughPark([from, PARK_OUT]).slice(1), ...groundCrossings(PARK_OUT, to)];
+  // over the Fossdyke west of Brayford Pool: by Brayford Way's bridge
+  const foss = overFossdyke(from, to);
+  if (foss) return chain([from, ...foss, to], true);
+  // and from Brayford Way down to the roundabout and beyond, or back up it
+  if (onBrayfordWay(from) && to[1] > BW.z1 - 2 && !onBrayfordWay(to)) return chain([from, ...bwDown(to), to], false);
+  if (onBrayfordWay(to) && from[1] > BW.z1 - 2 && !onBrayfordWay(from)) return chain([from, ...bwDown(from).reverse(), to], true);
   // between the streets west of the castle (The Lawn, Union Road, Westgate) and anywhere down the hill: along the path
   // below the castle's south wall, then down Drury Lane into the West End, or on to the castle footpath for the rest
   const plain = (f: [number, number], t: [number, number]) => throughPark(throughCastle(aroundClose([f, ...outside(f, t), t]))).slice(1, -1);
@@ -1268,6 +1280,62 @@ function townCrossings(from: [number, number], to: [number, number]): [number, n
 // and edge the outer edge of the pavement.
 const tank = PLACES.find((p) => p.kind === "tank")!;
 export const ROUNDABOUT = { x: tank.x, z: tank.z, island: 4.3, ring: 6.8, edge: 8.2 };
+
+// Brayford Way (BrayfordWay.tsx): north off the tank roundabout, bearing north-west from it at first (`link`, from the
+// roundabout's edge to the foot of the straight), then straight up the west side of the map over the Fossdyke on a low
+// road bridge (the place brayford-way, its deck from z0 to z1 of `bridge`) and on to the west end of West Parade. (The
+// real road also bridges the railway, which here runs south of the roundabout, and ends at Carholme Road, which here
+// is West Parade.)
+const brayfordPlace = PLACES.find((p) => p.id === "brayford")!;
+const FOSS = { x1: brayfordPlace.x + BRAYFORD.canal.x1, z0: brayfordPlace.z + BRAYFORD.canal.z0, z1: brayfordPlace.z + BRAYFORD.canal.z1 };
+const bwPlace = PLACES.find((p) => p.id === "brayford-way")!;
+export const BRAYFORD_WAY = {
+  x: bwPlace.x,
+  half: 3,
+  pave: 4.3,
+  z0: WEST_PARADE.z + WEST_PARADE.half,
+  z1: -10,
+  bridge: { z0: bwPlace.z - bwPlace.d / 2, z1: bwPlace.z + bwPlace.d / 2, top: 0.45, ramp: 2.5 },
+  // the bend off the roundabout: from its north-west edge to the foot of the straight
+  link: { from: [ROUNDABOUT.x - ROUNDABOUT.edge * Math.SQRT1_2, ROUNDABOUT.z - ROUNDABOUT.edge * Math.SQRT1_2] as [number, number], to: [bwPlace.x, -10] as [number, number] },
+};
+const BW = BRAYFORD_WAY;
+// its parapets, solid, along both sides of the deck
+export const BW_PARAPETS = [-1, 1].map((s) => ({ x0: BW.x + s * (BW.pave + 0.15) - 0.15, x1: BW.x + s * (BW.pave + 0.15) + 0.15, z0: BW.bridge.z0, z1: BW.bridge.z1 }));
+const BW_PAVED = { x0: BW.x - BW.pave, x1: BW.x + BW.pave, z0: BW.z0, z1: BW.z1 };
+const nearBrayfordWay = (x: number, z: number, pad: number) => {
+  if (x > BW_PAVED.x0 - pad && x < BW_PAVED.x1 + pad && z > BW_PAVED.z0 - pad && z < BW_PAVED.z1 + pad) return true;
+  // and along the bend
+  const [ax, az] = BW.link.from,
+    [bx, bz] = BW.link.to;
+  const t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2)));
+  return Math.hypot(x - (ax + t * (bx - ax)), z - (az + t * (bz - az))) < BW.pave + pad;
+};
+// A walk from one side of the Fossdyke to the other, west of Brayford Pool, crosses on the bridge.
+function overFossdyke(from: [number, number], to: [number, number]): [number, number][] | null {
+  const mid = (FOSS.z0 + FOSS.z1) / 2;
+  if (from[1] < mid === to[1] < mid) return null;
+  const x = from[0] + ((to[0] - from[0]) * (mid - from[1])) / (to[1] - from[1]);
+  if (x > FOSS.x1 + 1.5) return null;
+  const n: [number, number] = [BW.x, BW.bridge.z0 - 1],
+    s: [number, number] = [BW.x, BW.bridge.z1 + 1];
+  // and on the south side, down the road and round the bend when going on towards the roundabout, clear of the
+  // Architecture building
+  const south = from[1] < mid ? to : from;
+  const way: [number, number][] = south[1] > BW.z1 - 2 ? [n, s, ...bwDown(south)] : [n, s];
+  return from[1] < mid ? way : way.reverse();
+}
+// Down Brayford Way from south of the bridge to the roundabout: round the bend, and over the top of the roundabout's
+// ring for anywhere east of it (clear of the tank on its island).
+function bwDown(other: [number, number]): [number, number][] {
+  return [[BW.x, BW.z1], BW.link.from, ...(other[0] > ROUNDABOUT.x ? [[ROUNDABOUT.x, ROUNDABOUT.z - ROUNDABOUT.ring] as [number, number]] : [])];
+}
+const onBrayfordWay = ([x, z]: [number, number]) => Math.abs(x - BW.x) < BW.pave + 1 && z > BW.bridge.z1 && z < BW.z1 + 0.5;
+// The walk through a chain of points: straight between them, routed as usual only into the first and out of the last.
+function chain(pts: [number, number][], routeFirst: boolean): [number, number][] {
+  const n = pts.length;
+  return pts.slice(1).flatMap((t, i) => [...((i === 0 && routeFirst) || i === n - 2 ? groundCrossings(pts[i], t) : []), ...(i < n - 2 ? [t] : [])]);
+}
 
 // Two cannons guarding the castle gate, one either side of the way in, out in front of the gate's towers (in the
 // castle's own coordinates).
@@ -1573,7 +1641,7 @@ const DRURY_FOOT = { x0: DRURY.x - DRURY.half - DL_DEEP - 0.3, x1: DRURY.x + DRU
 export const WEST_PARADE_TERRACES: TerraceHouse[] = [
   ...terraceRow(-BOUND + 4, PATH_X - 2.5, (x) => [x, WP_N], 0, 400).filter((t) => t.x + TERRACE.w / 2 < DRURY_FOOT.x0 || t.x - TERRACE.w / 2 > DRURY_FOOT.x1),
   // (Michaelgate's foot stands where the next run was)
-  ...terraceRow(-BOUND + 4, PATH_X - 2.5, (x) => [x, WP_S], Math.PI, 460),
+  ...terraceRow(-BOUND + 4, PATH_X - 2.5, (x) => [x, WP_S], Math.PI, 460).filter((t) => t.x - TERRACE.w / 2 > BRAYFORD_WAY.x + BRAYFORD_WAY.pave + 0.3), // Brayford Way comes in at its west end
   ...terraceRow(PATH_X + 2.5, -HIGH_ST - 5.5, (x) => [x, WP_S], Math.PI, 500),
 ];
 // Carline Road's terraces, both sides from the edge of the map to Drury Lane (on the south side, to the To Let plot).
@@ -1878,8 +1946,12 @@ const boxes = PLACES.filter((p) => !["tank", "gate", "arch", "market", "gatehous
     }));
   }
   if (p.kind === "water") {
-    return Object.values(BRAYFORD).map((b) => ({ x0: p.x + b.x0, x1: p.x + b.x1, z0: p.z + b.z0, z1: p.z + b.z1 }));
+    // (bar under Brayford Way's bridge over the Fossdyke)
+    return Object.values(BRAYFORD)
+      .map((b) => ({ x0: p.x + b.x0, x1: p.x + b.x1, z0: p.z + b.z0, z1: p.z + b.z1 }))
+      .flatMap((b) => (b.z0 < BW.bridge.z1 && b.z1 > BW.bridge.z0 && b.x0 < BW.x - BW.pave && b.x1 > BW.x + BW.pave ? [{ ...b, x1: BW.x - BW.pave }, { ...b, x0: BW.x + BW.pave }] : [b]));
   }
+  if (p.kind === "roadbridge") return BW_PARAPETS;
   if (p.kind === "castle") return CASTLE_BOXES.map((b) => toWorld(p, b)); // the bailey's open, its walls and buildings solid
   if (p.kind === "temple") return [{ x0: f.x0 - 0.2, x1: f.x1 + 0.2, z0: f.z0 - 0.2, z1: f.z1 + 0.2 }, ...TG_BOXES]; // and the gardens' walls, beds, benches and trees
   if (p.kind === "park") return ARB_BOXES; // the lawn's open, its railings, bandstand, lion, pond, bench and tree trunks solid
@@ -1922,7 +1994,7 @@ const nearBuilding = (x: number, z: number, pad: number) =>
 const OLD_BOUND = 76;
 const EMERGENCY_IDS = ["fire-station", "ambulance-station"];
 // The Theatre Royal, the Mint Wall, the Drill Hall, the Central Library, the two Labs shops, Agent Parrot and MTDbadger, and Michaelgate's plot came later still.
-const LATER_IDS = ["theatre-royal", "mint-wall", "drill-hall", "central-library", "agent-report-card", "cheap-first", "agent-parrot", "mtdbadger", "tolet-michaelgate", "temple-gardens", "tolet-carline-road", "water-tower"];
+const LATER_IDS = ["theatre-royal", "mint-wall", "drill-hall", "central-library", "agent-report-card", "cheap-first", "agent-parrot", "mtdbadger", "tolet-michaelgate", "temple-gardens", "tolet-carline-road", "brayford-way", "water-tower"];
 // (a few of the first lot landed in Brayford Pool itself)
 const inPool = (x: number, z: number) => {
   const p = PLACES.find((q) => q.kind === "water")!;
@@ -1975,7 +2047,7 @@ export const TREES: [number, number, number][] = (() => {
     }
   }
   // the streets down to Sincil Bank came later: the trees already there stay put, bar any in their way
-  return [...out.filter(([x, z]) => !nearSincil(x, z, 2) && !nearTritton(x, z, 2) && !nearAirfield(x, z, 3.5) && !nearEmergency(x, z, 2) && !nearCastleStreets(x, z, 2) && !nearMinsterMore(x, z, 2) && !nearWestParade(x, z, 2) && !nearEastStreets(x, z, 2) && !nearMichael(x, z, 2) && !nearWestEnd(x, z, 2) && !inPool(x, z) && !inTempleGardens(x, z, 1.5) && !nearLater(x, z, 3.5)), ...YARD_TREES];
+  return [...out.filter(([x, z]) => !nearSincil(x, z, 2) && !nearTritton(x, z, 2) && !nearAirfield(x, z, 3.5) && !nearEmergency(x, z, 2) && !nearCastleStreets(x, z, 2) && !nearMinsterMore(x, z, 2) && !nearWestParade(x, z, 2) && !nearEastStreets(x, z, 2) && !nearMichael(x, z, 2) && !nearBrayfordWay(x, z, 2) && !nearWestEnd(x, z, 2) && !inPool(x, z) && !inTempleGardens(x, z, 1.5) && !nearLater(x, z, 3.5)), ...YARD_TREES];
 })();
 
 const circles = TREES.map(([cx, cz, s]) => ({ cx, cz, r: 0.7 * s + 0.5 }));
