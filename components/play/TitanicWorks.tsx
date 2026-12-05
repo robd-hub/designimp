@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import type { Place } from "./places";
-import { Part, geo, toon, WINDOW } from "./toon";
+import { Part, geo, toon, WINDOW, LAMP } from "./toon";
 import { placeEvents } from "./store";
 import { Instances, type Item } from "./SincilStreets";
 import { Many, Sign, useSign, type Inst } from "./MoreLandmarks";
@@ -17,7 +17,7 @@ type Props = { p: Place; font: string; reduce: boolean };
 // is the +z side (rot PI turns it to face north). Generic: no company names on it.
 const SLATE = 0x3f4553;
 const PIER = 0x8f3f2c;
-const STONE = 0xd8cdb4;
+const STONE = 0xd8cdb4; // local, lighter than toon's STONE so it stays out of the night glow
 const DOOR = 0x2b2633;
 const TALL_W = 15;
 const TALL_BAY = 3.3;
@@ -36,28 +36,38 @@ export function Works({ p, font }: Props) {
       pier: Item[] = [],
       arch: Item[] = [],
       lowPier: Item[] = [],
-      doors: Item[] = [];
-    const caps: Inst[] = [],
+      doors: Item[] = [],
+      lintel: Item[] = [],
+      planters: Item[] = [],
+      ramps: Item[] = [],
+      keys: Item[] = [];
+    const lampsOn: Inst[] = [],
+      sky: Inst[] = [],
+      lampPosts: Inst[] = [],
+      bays: Inst[] = [],
+      caps: Inst[] = [],
       vents: Inst[] = [],
       cars: Inst[][] = CAR.map(() => []);
     // the tall block: four bays, a big upper window over a lower pane of smaller panes, the entrance in the second
     const nT = Math.floor(TALL_W / TALL_BAY);
-    for (let i = 0; i < nT; i++) {
+    for (let i = 0; i < nT; i++) for (const s of [1, -1]) {
       const x =
         tx -
         TALL_W / 2 +
         TALL_BAY / 2 +
         i * TALL_BAY +
         (TALL_W - nT * TALL_BAY) / 2;
-      win.push({ at: [x, 5.2, front + 0.04], rot: 0 });
-      if (i !== 1) win.push({ at: [x, 1.9, front + 0.04], rot: 0 });
-      sill.push({ at: [x, 3.75, front + 0.1], rot: 0 });
-      pier.push({ at: [x + TALL_BAY / 2, p.h / 2, front + 0.12], rot: 0 });
-      if (i === 1) doors.push({ at: [x, 1.2, front + 0.06], rot: 0 });
+      win.push({ at: [x, 5.2, s * (front + 0.04)], rot: 0 });
+      if (i !== 1 || s < 0) win.push({ at: [x, 1.9, s * (front + 0.04)], rot: 0 });
+      sill.push({ at: [x, 3.75, s * (front + 0.1)], rot: 0 });
+      lintel.push({ at: [x, 7.0, s * (front + 0.1)], rot: 0 });
+      pier.push({ at: [x + TALL_BAY / 2, p.h / 2, s * (front + 0.12)], rot: 0 });
+      if (i === 1 && s > 0) doors.push({ at: [x, 1.2, front + 0.06], rot: 0 });
+      if (i === 1 && s > 0) planters.push({ at: [x - 1.7, 0.3, front + 0.9], rot: 0 }, { at: [x + 1.7, 0.3, front + 0.9], rot: 0 });
     }
     // the low wing: a long run of tall arched windows between piers
     const nL = Math.floor((lowW - 1) / LOW_BAY);
-    for (let i = 0; i < nL; i++) {
+    for (let i = 0; i < nL; i++) for (const s of [1, -1]) {
       const x =
         lx -
         lowW / 2 +
@@ -65,12 +75,26 @@ export function Works({ p, font }: Props) {
         LOW_BAY / 2 +
         i * LOW_BAY +
         (lowW - 1 - nL * LOW_BAY) / 2;
-      arch.push({ at: [x, 2.1, front + 0.04], rot: 0 });
-      caps.push({ at: [x, 3.55, front + 0.04], rot: [Math.PI / 2, 0, 0] });
-      lowPier.push({ at: [x + LOW_BAY / 2, lowH / 2, front + 0.1], rot: 0 });
-      if (i % 4 === 1)
-        vents.push({ at: [x, lowH + 1.15, 0], scale: [1, 1, 1] });
+      // on the back wall one bay near the east end is the loading bay's roller door instead of a window
+      const bay = s < 0 && i >= nL - 6 && i % 3 === 0;
+      if (bay) {
+        doors.push({ at: [x, 1.3, -(front + 0.06)], rot: 0 });
+        ramps.push({ at: [x, 0.25, -(front + 1.2)], rot: 0 });
+        lampsOn.push({ at: [x, 3.9, -(front + 0.3)] });
+      } else {
+        arch.push({ at: [x, 2.1, s * (front + 0.04)], rot: 0 });
+        caps.push({ at: [x, 3.55, s * (front + 0.04)], rot: [Math.PI / 2, 0, 0] });
+        keys.push({ at: [x, 4.1, s * (front + 0.1)], rot: 0 });
+      }
+      lowPier.push({ at: [x + LOW_BAY / 2, lowH / 2, s * (front + 0.1)], rot: 0 });
+      if (s > 0) {
+        if (i % 4 === 1) vents.push({ at: [x, lowH + 1.15, 0], scale: [1, 1, 1] });
+        if (i % 3 === 1) sky.push({ at: [x, lowH + 1.34, 0], scale: [1, 1, 1] });
+      }
     }
+    // lamps along the car park's north edge and a few bays marked out
+    for (let i = 0; i < 8; i++) lampPosts.push({ at: [TITANIC_PARK.x0 + 3 + i * 4.6, 1.3, TITANIC_PARK.z0 + 0.6] });
+    for (let i = 0; i < 15; i++) bays.push({ at: [TITANIC_PARK.x0 + 1 + i * 2.6, 0.08, TITANIC_PARK.z1 - 1.3] });
     // a few cars in the car park, in a row along the building and a second row out from it
     for (let i = 0; i < 28; i++) {
       if (i % 3 === 2 || i % 7 === 4) continue;
@@ -84,7 +108,7 @@ export function Works({ p, font }: Props) {
         rot: [0, Math.PI / 2, 0],
       });
     }
-    return { win, sill, pier, arch, lowPier, doors, caps, vents, cars };
+    return { lintel, planters, ramps, keys, lampsOn, sky, lampPosts, bays, win, sill, pier, arch, lowPier, doors, caps, vents, cars };
   }, [tx, lx, lowW, lowH, front, p.h]);
   const park = TITANIC_PARK;
   return (
@@ -132,8 +156,31 @@ export function Works({ p, font }: Props) {
           color={STONE}
           position={[tx, 3.5, 0]}
         />
-        <Many
-          geometry={geo.box(0.5, 0.9, 0.5)}
+        {/* roof: stone ridge caps, glazed skylights, chimneys and a little lantern on the tall block */}
+        <Part geometry={geo.box(lowW, 0.15, 0.4)} color={STONE} position={[lx, lowH + 1.38, 0]} />
+        <Part geometry={geo.box(TALL_W, 0.15, 0.4)} color={STONE} position={[tx, p.h + 1.58, 0]} />
+        <Many geometry={geo.box(1.4, 0.12, 1.5)} color={WINDOW} list={L.sky} />
+        {[-5.4, -1.2, 3.2].map((dx, i) => (
+          <group key={i} position={[tx + dx, p.h + 1.6, i === 1 ? 1.2 : -1.2]}>
+            <Part geometry={geo.box(0.9, 2.2, 0.9)} color={PIER} outline={0.04} position={[0, 0.7, 0]} />
+            <Part geometry={geo.box(1.1, 0.2, 1.1)} color={STONE} position={[0, 1.9, 0]} />
+          </group>
+        ))}
+        <Part geometry={geo.box(1.8, 1.1, 1.8)} color={SLATE} outline={0.04} position={[tx + 1.6, p.h + 2.1, 0]} />
+        <Part geometry={geo.box(1.5, 0.6, 0.1)} color={WINDOW} position={[tx + 1.6, p.h + 2.1, 0.92]} />
+        <Part geometry={geo.cone(1.4, 1, 4)} color={SLATE} position={[tx + 1.6, p.h + 3.2, 0]} rotation={[0, Math.PI / 4, 0]} />
+        {/* stone plinth and string course along both walls */}
+        {[1, -1].map((s) => (
+          <group key={s}>
+            <Part geometry={geo.box(p.w, 0.5, 0.2)} color={STONE} position={[0, 0.25, s * (front + 0.05)]} />
+            <Part geometry={geo.box(lowW, 0.16, 0.2)} color={STONE} position={[lx, 4.3, s * (front + 0.05)]} />
+          </group>
+        ))}
+        {/* the entrance: stone surround, a canopy and a lamp either side */}
+        <Part geometry={geo.box(2.8, 3.1, 0.12)} color={STONE} position={[tx - TALL_W / 2 + TALL_BAY * 1.5 + (TALL_W - 4 * TALL_BAY) / 2 - 0.0, 1.55, front + 0.02]} />
+        <Part geometry={geo.box(3.4, 0.2, 1.2)} color={SLATE} outline={0.03} position={[tx - TALL_W / 2 + TALL_BAY * 1.5 + (TALL_W - 4 * TALL_BAY) / 2, 3.2, front + 0.7]} />
+        <Many geometry={geo.sphere(0.22)} color={LAMP} glow list={L.lampsOn} />
+        <Many geometry={geo.box(0.5, 0.9, 0.5)}
           color={0x6b7078}
           list={L.vents}
         />
@@ -178,6 +225,10 @@ export function Works({ p, font }: Props) {
           color={WINDOW}
           list={L.caps}
         />
+        <Instances geometry={geo.box(2.6, 0.18, 0.2)} color={STONE} list={L.lintel} />
+        <Instances geometry={geo.box(0.3, 0.3, 0.12)} color={STONE} list={L.keys} />
+        <Instances geometry={geo.box(1.8, 0.5, 1.6)} color={0x8a8f98} list={L.ramps} />
+        <Instances geometry={geo.box(0.9, 0.6, 0.9)} color={0x3f7a4a} list={L.planters} />
         <Instances
           geometry={geo.box(2.0, 2.4, 0.08)}
           color={DOOR}
@@ -192,6 +243,9 @@ export function Works({ p, font }: Props) {
           position={[(park.x0 + park.x1) / 2, 0.04, (park.z0 + park.z1) / 2]}
           receiveShadow
         />
+        <Many geometry={geo.box(0.12, 2.6, 0.12)} color={0x2b2633} list={L.lampPosts} />
+        <Many geometry={geo.sphere(0.28)} color={LAMP} glow list={L.lampPosts.map((l) => ({ ...l, at: [l.at[0], l.at[1] + 1.4, l.at[2]] as [number, number, number] }))} />
+        <Many geometry={geo.box(0.08, 0.02, 1.9)} color={0xe8e4d8} list={L.bays} />
         {L.cars.map((l, i) => (
           <Many
             key={i}
