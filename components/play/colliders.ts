@@ -337,6 +337,7 @@ const MILL_DOOR = doorAt("ellis-mill"),
   WADDINGTON_GATE = doorAt("raf-waddington"),
   MARKET_DOOR = doorAt("christmas-market"),
   LAWN_DOOR = doorAt("the-lawn");
+const MUSEUM_DOOR = doorAt("lincs-life");
 const LAWN_PATH_Z = LAWN_DOOR.z + 0.7; // just south of The Lawn's gate, clear of the castle
 // The streets round the castle (CastleStreets.tsx): Westgate west off Bailgate along the castle's north side, Union
 // Road south off it down the castle's west side between the walls and The Lawn, to the path in to The Lawn's gate,
@@ -448,6 +449,16 @@ export const APPROACH: Record<string, [number, number][]> = {
     [UNION.x, LAWN_PATH_Z],
     [UNION.x, WESTGATE.z],
     [MILL_DOOR.x, WESTGATE.z],
+  ],
+  // the same way round to Westgate, then west along it and up Burton Road to the museum
+  "lincs-life": [
+    [PATH_X, 0],
+    [PATH_X, LAWN_PATH_Z],
+    [UNION.x, LAWN_PATH_Z],
+    [UNION.x, WESTGATE.z],
+    [BURTON.x, WESTGATE.z],
+    [BURTON.x, MUSEUM_DOOR.z],
+    [MUSEUM_DOOR.x, MUSEUM_DOOR.z],
   ],
   // the same way round to Westgate, then east along it to the water tower (from Bailgate, walks join it on Westgate)
   "water-tower": [
@@ -1703,6 +1714,7 @@ export const TERRACES: TerraceHouse[] = SIDE_STREETS.flatMap((st, i) => [
 // castle's north-east corner to Bailgate), and down Burton Road's west side.
 const UP_SET = 0.4 + TERRACE.d / 2;
 const millBox = footprint(PLACES.find((p) => p.id === "ellis-mill")!);
+const museumBox = footprint(PLACES.find((p) => p.id === "lincs-life")!); // the Museum of Lincolnshire Life, on Burton Road's west side, in place of its terraces
 const mintBox = footprint(PLACES.find((p) => p.id === "mint-wall")!);
 const towerBox = footprint(PLACES.find((p) => p.id === "water-tower")!); // the Westgate Water Tower, in the row on Westgate's north side // the Mint Wall takes the east end of Westgate's north row
 const WG_N = WESTGATE.z - WESTGATE.half - UP_SET,
@@ -1900,7 +1912,7 @@ export const CASTLE_TERRACES: TerraceHouse[] = [
   ...terraceRow(millBox.x1 + 2, mintBox.x0 - 0.6, (x) => [x, WG_N], 0, 300).filter((t) => t.x + TERRACE.w / 2 < towerBox.x0 || t.x - TERRACE.w / 2 > towerBox.x1), // the water tower takes two
   ...terraceRow(BURTON.x - BURTON.half, UNION.x - UNION.half - 0.4, (x) => [x, WG_S], Math.PI, 340),
   ...terraceRow(castle.x1 + 3, WESTGATE.x1 - 4.5, (x) => [x, WG_S], Math.PI, 360),
-  ...terraceRow(NORTH + 1, WESTGATE.z + WESTGATE.half, (z) => [BURTON.x - BURTON.half - UP_SET, z], Math.PI / 2, 380),
+  ...terraceRow(NORTH + 1, WESTGATE.z + WESTGATE.half, (z) => [BURTON.x - BURTON.half - UP_SET, z], Math.PI / 2, 380).filter((t) => t.z + TERRACE.w / 2 < museumBox.z0 - 0.3 || t.z - TERRACE.w / 2 > museumBox.z1 + 0.3), // the museum takes a run of them
 ];
 export const terraceBox = (h: TerraceHouse) => {
   const side = Math.abs(Math.sin(h.rot)) > 0.5;
@@ -2070,6 +2082,7 @@ const OLD_BOUND = 76;
 const EMERGENCY_IDS = ["fire-station", "ambulance-station"];
 // The Theatre Royal, the Mint Wall, the Drill Hall, the Central Library, the two Labs shops, Agent Parrot and MTDbadger, and Michaelgate's plot came later still.
 const LATER_IDS = ["theatre-royal", "mint-wall", "drill-hall", "central-library", "agent-report-card", "cheap-first", "agent-parrot", "mtdbadger", "tolet-michaelgate", "temple-gardens", "tolet-carline-road", "raf-waddington", "st-catherines", "brayford-way", "water-tower", "east-gate"];
+LATER_IDS.push("lincs-life"); // the Museum of Lincolnshire Life came later too
 // (a few of the first lot landed in Brayford Pool itself)
 const inPool = (x: number, z: number) => {
   const p = PLACES.find((q) => q.kind === "water")!;

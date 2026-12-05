@@ -5,7 +5,7 @@ export type PlaceItem = { title: string; detail: string; href?: string; image?: 
 export type Place = {
   id: string;
   // defaults to shop; tank is drawn on its roundabout; lots open the mockup form
-  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower" | "romangate";
+  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower" | "romangate" | "museum";
   name: string; // shown on the building sign
   kicker: string;
   nav?: string; // label in the "Go to" list, when the kicker is too long
@@ -1463,6 +1463,27 @@ export const PLACES: Place[] = [
       "Volunteers restored it as a working mill, and it opens to visitors on selected days.",
     ],
     link: { href: "https://www.lincolnshire.gov.uk/history-heritage/ellis-mill", label: "Find out about Ellis Mill", external: true },
+  },
+  {
+    id: "lincs-life",
+    kind: "museum",
+    name: "Museum of Lincolnshire Life",
+    kicker: "Burton Road",
+    nav: "Lincolnshire Life",
+    // on the west side of Burton Road, just up from Ellis Mill, in place of a run of the road's terraces
+    x: -79.4,
+    z: -157.5,
+    w: 11,
+    d: 7,
+    h: 6,
+    wall: 0xa9553d,
+    roof: 0x4a4a55,
+    roofType: "pitch",
+    rot: Math.PI / 2,
+    intro: [
+      "The Museum of Lincolnshire Life is on Burton Road, up the hill from the castle. It fills the old Victorian barracks of the Royal North Lincoln Militia, built in 1857.",
+      "It tells the story of everyday life in the county: shops, farms, kitchens and schoolrooms from the last couple of centuries. Lincoln also built the world's first tanks, in 1916, and there is one parked out front in that spirit.",
+    ],
   },
   {
     id: "arboretum",
