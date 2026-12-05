@@ -2,7 +2,7 @@ import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { Part, geo, toon, LAMP } from "./toon";
-import { BOUND, BUS_STATION, CROSSING, EAST, RAIL, ROUNDABOUT, SOUTH, TRITTON } from "./colliders";
+import { BOUND, BUS_STATION, CROSSING, EAST, RAIL, ROUNDABOUT, SOUTH, ST_CATHERINES, TRITTON } from "./colliders";
 import { groundY } from "./terrain";
 import { game } from "./store";
 import { npcPos } from "./npcs";
@@ -34,6 +34,12 @@ function arc(cx: number, cz: number, r: number, a0: number, a1: number): Pt[] {
 // Round the roundabout from where one lane meets it to where another leaves it.
 const tilt = Math.asin(LANE / AROUND);
 const { x: RX, z: RZ } = ROUNDABOUT;
+// and round St Catherine's at the bottom of the south road: southbound round its east side, northbound its west
+const SC = ST_CATHERINES,
+  SC_AROUND = SC.island + 1.2,
+  scTilt = Math.asin(LANE / SC_AROUND);
+const outSouth: Pt[] = [[LANE, SC.z - SC.edge], ...arc(SC.x, SC.z, SC_AROUND, scTilt, Math.PI - scTilt), [LANE, SC.z + SC.edge], [LANE, SOUTH + OFF]];
+const inSouth: Pt[] = [[-LANE, SOUTH + OFF], [-LANE, SC.z + SC.edge], ...arc(SC.x, SC.z, SC_AROUND, Math.PI + scTilt, 2 * Math.PI - scTilt), [-LANE, SC.z - SC.edge]];
 const westbound = arc(RX, RZ, AROUND, Math.PI / 2 + tilt, (3 * Math.PI) / 2 - tilt); // in from the east, round the south side
 const eastbound = arc(RX, RZ, AROUND, (3 * Math.PI) / 2 + tilt, (5 * Math.PI) / 2 - tilt); // in from the west, round the north side
 
@@ -85,9 +91,9 @@ type Route = { color: number; route: Pt[]; bus?: { decker: boolean }; stop?: Pt;
 // through town westbound and out past the roundabout
 const WEST: Pt[] = [[EAST + OFF, LANE], [RX + ROUNDABOUT.edge, LANE], ...westbound, [RX - ROUNDABOUT.edge, LANE], [-BOUND - OFF, LANE]];
 // in from the west, round the roundabout, then right at the T junction and over the level crossing down the south road
-const SOUTHBOUND: Pt[] = [[-BOUND - OFF, -LANE], [RX - ROUNDABOUT.edge, -LANE], ...eastbound, [RX + ROUNDABOUT.edge, -LANE], ...arc(-3, 3, 4.5, 0, Math.PI / 2), [LANE, SOUTH + OFF]];
+const SOUTHBOUND: Pt[] = [[-BOUND - OFF, -LANE], [RX - ROUNDABOUT.edge, -LANE], ...eastbound, [RX + ROUNDABOUT.edge, -LANE], ...arc(-3, 3, 4.5, 0, Math.PI / 2), ...outSouth];
 // up the south road, then right at the T junction towards the station
-const NORTHBOUND: Pt[] = [[-LANE, SOUTH + OFF], ...arc(3, 3, 4.5, (3 * Math.PI) / 2, 2 * Math.PI), [EAST + OFF, -LANE]];
+const NORTHBOUND: Pt[] = [...inSouth, ...arc(3, 3, 4.5, (3 * Math.PI) / 2, 2 * Math.PI), [EAST + OFF, -LANE]];
 const ROUTES: Route[] = [
   { color: 0xe03a3e, route: WEST },
   { color: 0x2b59c3, route: SOUTHBOUND },
@@ -102,7 +108,7 @@ const ROUTES: Route[] = [
   {
     color: 0xd1242f,
     bus: { decker: true },
-    route: [[-LANE, SOUTH + OFF], ...arc(3, 3, 4.5, (3 * Math.PI) / 2, 2 * Math.PI), ...viaBusStation(), ...arc(6, 6, 4.5, 0, -Math.PI / 2), [LANE, SOUTH + OFF]],
+    route: [...inSouth, ...arc(3, 3, 4.5, (3 * Math.PI) / 2, 2 * Math.PI), ...viaBusStation(), ...arc(6, 6, 4.5, 0, -Math.PI / 2), ...outSouth],
   },
   // two cars out to Tritton Retail Park and its drive-through, one behind the other
   { color: 0x1fb5a8, route: toTritton, stop: [WINDOW_X, DRIVE_Z] },

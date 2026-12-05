@@ -18,6 +18,7 @@ export const AUDIO = {
   ghost: { on: false, x: 0, z: 0 },
   jet: { on: false, x: 0, z: 0, loud: 0 }, // the loudest of the Red Arrows at the moment
   siren: { on: false, x: 0, z: 0 }, // a fire engine or ambulance out on a call
+  sleigh: { on: false, x: 0, z: 0 }, // Santa's sleigh passing over, on December nights
 };
 
 const KEY = "imp-sound";
@@ -41,7 +42,7 @@ let lx = 0,
   rx = 1,
   rz = 0;
 let since = 0;
-const next = { bird: 0, cricket: 0, owl: 0, clack: 0, roar: 0 };
+const next = { bird: 0, cricket: 0, owl: 0, clack: 0, roar: 0, jingle: 0, ho: 0 };
 let horned = -1;
 let rung = "";
 let pealed = false;
@@ -191,6 +192,38 @@ function owl() {
   p.pan.value = rand(-0.6, 0.6);
   p.connect(amb);
   [0, 0.9, 1.25, 1.6].forEach((dt, i) => tone(i ? 370 : 390, t + dt, i ? 0.3 : 0.5, 0.05, "sine", i ? 350 : 360, p));
+}
+// Sleigh bells: a shake of little bells, each a bright note with a clangy overtone, and a hiss of jingle.
+function jingle(x: number, z: number, loud: number) {
+  const t = now() + 0.02;
+  const p = ac!.createStereoPanner();
+  p.pan.value = panOf(x, z);
+  const g = gain(loud);
+  g.connect(p).connect(amb);
+  const n = Math.floor(rand(3, 6));
+  for (let i = 0; i < n; i++) {
+    const f = rand(2600, 4200);
+    tone(f, t + i * rand(0.02, 0.05), 0.22, 0.05, "triangle", undefined, g);
+    tone(f * 2.76, t + i * 0.03, 0.12, 0.015, "sine", undefined, g);
+  }
+  burst(t, 0.12, 0.06, 7000, 2, g);
+}
+// Ho ho ho: three low, round "ho"s, a buzzy voice through two vowel formants.
+function hoho(x: number, z: number, loud: number) {
+  const t = now() + 0.05;
+  const p = ac!.createStereoPanner();
+  p.pan.value = panOf(x, z);
+  const g = gain(loud);
+  g.connect(p).connect(amb);
+  const o1 = filter("bandpass", 450, 5),
+    o2 = filter("bandpass", 800, 6);
+  o1.connect(g);
+  o2.connect(g);
+  [0, 0.38, 0.76].forEach((dt, i) => {
+    const f = 125 - i * 6;
+    tone(f, t + dt, 0.3, 0.5, "sawtooth", f * 0.85, o1);
+    tone(f, t + dt, 0.3, 0.25, "sawtooth", f * 0.85, o2);
+  });
 }
 function horn(x: number) {
   const t = now() + 0.02;
@@ -493,6 +526,20 @@ export function soundFrame(camera: THREE.Camera, dt: number, dir: THREE.Vector3)
   }
   const g = AUDIO.ghost;
   place(ghost, g.x, g.z, night && g.on ? 0.25 : 0, 6, 50);
+  // Santa's sleigh bells as it passes over, and now and then a ho ho ho
+  const sl = AUDIO.sleigh;
+  if (sl.on && t > next.jingle) {
+    const loud = level(sl.x, sl.z, 18, 120);
+    if (loud > 0.004) jingle(sl.x, sl.z, Math.min(1, loud * 2));
+    next.jingle = t + rand(0.18, 0.26);
+  }
+  if (sl.on && t > next.ho) {
+    const loud = level(sl.x, sl.z, 18, 90);
+    if (loud > 0.05) {
+      hoho(sl.x, sl.z, Math.min(0.8, loud * 1.6));
+      next.ho = t + rand(9, 14);
+    }
+  }
 
   if (!night && t > next.bird) {
     chirp();

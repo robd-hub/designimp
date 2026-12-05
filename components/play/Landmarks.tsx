@@ -682,7 +682,7 @@ export function Brayford({ p, font, reduce }: { p: Place; font: string; reduce: 
       {/* narrowboats tied up along the north quay */}
       <Boat color={0x1f6b4a} position={[-6, 0.15, W.z0 + 0.9]} rotation-y={Math.PI / 2} len={5.5} />
       <Boat color={0x7a2b3e} cabin={0xf2e2c4} position={[0, 0.15, W.z0 + 0.9]} rotation-y={Math.PI / 2} len={5} />
-      <Boat color={0x2b59c3} position={[-42, 0.15, (C.z0 + C.z1) / 2]} rotation-y={Math.PI / 2} len={5.5} />
+      <Boat color={0x2b59c3} position={[-40, 0.15, (C.z0 + C.z1) / 2]} rotation-y={Math.PI / 2} len={5.5} />
       <TourBoat reduce={reduce} />
       {[0, 1.3, 2.6, 3.9, 5.2].map((ph, i) => (
         <Swan key={ph} phase={ph} reduce={reduce} r={i % 2 ? 0.55 : 0.85} i={i} at={[p.x, p.z]} />
