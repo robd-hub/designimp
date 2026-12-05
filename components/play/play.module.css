@@ -458,18 +458,28 @@
   position: fixed;
   right: calc(249px + env(safe-area-inset-right, 0px));
   bottom: calc(24px + env(safe-area-inset-bottom, 0px));
-  width: 112px;
-  height: 112px;
+  width: 128px;
+  height: 128px;
   border-radius: 50%;
   border: 3px solid var(--ink);
   background: rgba(255, 248, 231, 0.55);
   touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   display: grid;
   place-items: center;
 }
+/* an invisible margin round the ring, so a thumb that lands a little wide still grabs it */
+.joy::before {
+  content: "";
+  position: absolute;
+  inset: -22px;
+  border-radius: 50%;
+}
 .joy i {
-  width: 48px;
-  height: 48px;
+  width: 54px;
+  height: 54px;
   border-radius: 50%;
   border: 3px solid var(--ink);
   background: var(--gold);
@@ -477,6 +487,16 @@
   pointer-events: none;
 }
 
+.moveBtn {
+  position: fixed;
+  right: calc(22px + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--nav-h, 48px) + 30px + env(safe-area-inset-bottom, 0px));
+  padding: 8px 14px;
+  font: 800 14px var(--body);
+  color: var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+}
 .badge {
   position: fixed;
   left: 50%;
@@ -640,6 +660,33 @@
   }
   .open {
     transform: none;
+  }
+}
+/* fingers: taller top buttons and a 44px zoom pair */
+@media (pointer: coarse) {
+  .status button,
+  .status .home {
+    min-height: 40px;
+  }
+  .zoom button {
+    width: 44px;
+    height: 44px;
+  }
+}
+/* the narrowest phones: keep the title on its one line under the Home row */
+@media (max-width: 380px) {
+  .title {
+    padding: 8px 12px 10px;
+  }
+  .title p {
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+  .status {
+    gap: 4px;
+  }
+  .status > * {
+    padding: 4px 5px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

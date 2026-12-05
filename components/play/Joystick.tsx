@@ -1,16 +1,18 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { game } from "./store";
 import s from "./play.module.css";
 
-const R = 44;
+const R = 52;
 
 // On-screen thumbstick for phones and tablets.
 export default function Joystick() {
   const base = useRef<HTMLDivElement>(null);
   const [knob, setKnob] = useState({ x: 0, y: 0 });
   const id = useRef<number | null>(null);
+  // hiding the pad mid-drag must not leave the Imp walking
+  useEffect(() => () => void (game.joy = { x: 0, z: 0 }), []);
 
   const move = (e: React.PointerEvent) => {
     if (e.pointerId !== id.current) return;
@@ -45,6 +47,8 @@ export default function Joystick() {
       onPointerMove={move}
       onPointerUp={end}
       onPointerCancel={end}
+      onLostPointerCapture={end}
+      onContextMenu={(e) => e.preventDefault()}
     >
       <i style={{ transform: `translate(${knob.x}px, ${knob.y}px)` }} />
     </div>
