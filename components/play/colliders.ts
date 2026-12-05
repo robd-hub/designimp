@@ -1,6 +1,7 @@
 import { PLACES, footprint } from "./places";
 
-export const BOUND = 100; // the west edge of the map, well out past the university for the tank roundabout on the road to Tritton Road
+export const BOUND = 184; // the west edge of the map, out past the tank roundabout and Tritton Road to Hartsholme Country Park
+export const OLD_WEST = 100; // the town's old west edge: West Parade, Carline Road and their terraces still stop here
 export const EAST = 140; // the east edge, well out past the cathedral's long east end, with the Arboretum out along Monks Road
 export const MID_X = (EAST - BOUND) / 2; // the map's centre line, east to west
 export const SOUTH = 168; // the south road runs a long way down, past rows of shops and houses to Sincil Bank and RAF Scampton
@@ -689,7 +690,7 @@ function throughGate(route: [number, number][]) {
 // to the map's west edge, crossing the castle footpath on the way (CastleStreets.tsx). In real Lincoln it begins a
 // little further from the High Street, where Beaumont Fee comes up to meet it.
 const WP_SHOP = 11.6 / 3; // the length of each of the three shops it replaced one of
-export const WEST_PARADE = { z: -76 + WP_SHOP / 2, half: WP_SHOP / 2, x0: -BOUND, x1: -HIGH_ST };
+export const WEST_PARADE = { z: -76 + WP_SHOP / 2, half: WP_SHOP / 2, x0: -OLD_WEST, x1: -HIGH_ST };
 export const BAILGATE = { x0: -4.3, x1: 4.3, z0: NORTH + 3, z1: CLOSE.z0 + 0.5 };
 export const STALL = { w: 4, d: 2.4 };
 
@@ -864,7 +865,7 @@ const nearMichael = (x: number, z: number, pad: number) =>
 const DL_DEEP = 4,
   DL_ALLEY = 2.6;
 export const DRURY = { x: -50, half: 2.1, z0: LAWN_PATH_Z + 1, z1: WEST_PARADE.z - WEST_PARADE.half };
-export const CARLINE = { z: -93, half: 2.1, x0: -BOUND, x1: DRURY.x - DRURY.half };
+export const CARLINE = { z: -93, half: 2.1, x0: -OLD_WEST, x1: DRURY.x - DRURY.half };
 const CL_LOT = footprint(PLACES.find((p) => p.id === "tolet-carline-road")!);
 // each run of plots: [side, z0, z1, plots], from the top of the lane down; the west side is broken by Carline Road
 const DL_RUNS: [-1 | 1, number, number, number][] = [
@@ -1127,6 +1128,50 @@ APPROACH["tritton-park"] = [[-78, 42]];
 APPROACH["tritton-unit"] = [
   [-44, 43.5],
   [-49.8, 46],
+];
+// Hartsholme Country Park (HartsholmePark.tsx), out west past the retail park and south of the Witham's westward stretch, on
+// the strip of map added for it: the real park is south-west of the city beyond Boultham. A lane runs west off Tritton Road to its
+// east gate; inside, a lake (an ellipse, solid but for the white footbridge across it), a path round it, a café and woodland.
+// All in world coordinates; the place is the whole park, and its door is at the gate.
+const hartsholme = PLACES.find((p) => p.id === "hartsholme")!;
+export const HARTSHOLME = (() => {
+  const f = footprint(hartsholme);
+  const lake = { x: hartsholme.x - 10, z: hartsholme.z + 4, rx: 19, rz: 12 };
+  const bridge = { x0: lake.x + 4, x1: lake.x + 6.6 }; // the footbridge's deck, north to south across the lake
+  const cafe = { x0: hartsholme.x + 13, x1: hartsholme.x + 22, z0: hartsholme.z - 17, z1: hartsholme.z - 11 }; // its door faces the path along the south
+  const lane = { x0: f.x1, x1: TRITTON_X - TRITTON.road.pave, z: hartsholme.z, half: 2.4 };
+  const carPark = { x0: f.x1 + 4, x1: f.x1 + 20, z0: hartsholme.z - 12, z1: hartsholme.z - 3.4 };
+  return { ...f, lake, bridge, cafe, lane, carPark };
+})();
+// The lake's solid part: strips either side of the bridge, each no taller than the ellipse at its inner end.
+const HARTSHOLME_LAKE_BOXES = (() => {
+  const { lake, bridge } = HARTSHOLME;
+  const out: { x0: number; x1: number; z0: number; z1: number }[] = [];
+  const strips = (a: number, b: number) => {
+    const n = Math.ceil((b - a) / 1.2);
+    for (let i = 0; i < n; i++) {
+      const x0 = a + ((b - a) * i) / n,
+        x1 = a + ((b - a) * (i + 1)) / n;
+      const h = lake.rz * Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(Math.abs(x0 - lake.x), Math.abs(x1 - lake.x)) / lake.rx, 2))) - 0.3;
+      if (h > 0.3) out.push({ x0, x1, z0: lake.z - h, z1: lake.z + h });
+    }
+  };
+  strips(lake.x - lake.rx, bridge.x0);
+  strips(bridge.x1, lake.x + lake.rx);
+  return out;
+})();
+const HARTSHOLME_BOXES = [
+  ...HARTSHOLME_LAKE_BOXES,
+  { x0: HARTSHOLME.cafe.x0 - 0.3, x1: HARTSHOLME.cafe.x1 + 0.3, z0: HARTSHOLME.cafe.z0 - 0.3, z1: HARTSHOLME.cafe.z1 + 0.3 },
+  ...[0, 1, 2, 3].map((i) => ({ x0: HARTSHOLME.carPark.x0 + 1.3 + i * 3.6, x1: HARTSHOLME.carPark.x0 + 4.7 + i * 3.6, z0: HARTSHOLME.carPark.z0 + 1.8, z1: HARTSHOLME.carPark.z0 + 3.6 })),
+];
+// Over the bridge to the retail park's way in on Tritton Road, then down it and over the Witham, and west along the lane to the gate.
+APPROACH.hartsholme = [
+  [TRITTON_X, 42],
+  [TRITTON_X, 96],
+  [TRITTON_X, 106],
+  [TRITTON_X, HARTSHOLME.lane.z],
+  [HARTSHOLME.x1 + 4, HARTSHOLME.lane.z],
 ];
 const POCKET_BRIDGES: Record<"n" | "s" | "uni", [number, number][]> = {
   n: [
@@ -1777,17 +1822,17 @@ const WP_N = WEST_PARADE.z - WEST_PARADE.half - UP_SET,
   WP_S = WEST_PARADE.z + WEST_PARADE.half + UP_SET;
 const DRURY_FOOT = { x0: DRURY.x - DRURY.half - DL_DEEP - 0.3, x1: DRURY.x + DRURY.half + DL_DEEP + 0.3 }; // Drury Lane's foot
 export const WEST_PARADE_TERRACES: TerraceHouse[] = [
-  ...terraceRow(-BOUND + 4, PATH_X - 2.5, (x) => [x, WP_N], 0, 400).filter((t) => t.x + TERRACE.w / 2 < DRURY_FOOT.x0 || t.x - TERRACE.w / 2 > DRURY_FOOT.x1),
+  ...terraceRow(-OLD_WEST + 4, PATH_X - 2.5, (x) => [x, WP_N], 0, 400).filter((t) => t.x + TERRACE.w / 2 < DRURY_FOOT.x0 || t.x - TERRACE.w / 2 > DRURY_FOOT.x1),
   // (Michaelgate's foot stands where the next run was)
-  ...terraceRow(-BOUND + 4, PATH_X - 2.5, (x) => [x, WP_S], Math.PI, 460).filter((t) => t.x - TERRACE.w / 2 > BRAYFORD_WAY.x + BRAYFORD_WAY.pave + 0.3), // Brayford Way comes in at its west end
+  ...terraceRow(-OLD_WEST + 4, PATH_X - 2.5, (x) => [x, WP_S], Math.PI, 460).filter((t) => t.x - TERRACE.w / 2 > BRAYFORD_WAY.x + BRAYFORD_WAY.pave + 0.3), // Brayford Way comes in at its west end
   ...terraceRow(PATH_X + 2.5, -HIGH_ST - 5.5, (x) => [x, WP_S], Math.PI, 500),
 ];
 // Carline Road's terraces, both sides from the edge of the map to Drury Lane (on the south side, to the To Let plot).
 const CL_N = CARLINE.z - CARLINE.half - UP_SET,
   CL_S = CARLINE.z + CARLINE.half + UP_SET;
 export const WEST_END_TERRACES: TerraceHouse[] = [
-  ...terraceRow(-BOUND + 4, DRURY.x - DRURY.half - DL_DEEP - 0.6, (x) => [x, CL_N], 0, 800),
-  ...terraceRow(-BOUND + 4, CL_LOT.x0 - 0.4, (x) => [x, CL_S], Math.PI, 840),
+  ...terraceRow(-OLD_WEST + 4, DRURY.x - DRURY.half - DL_DEEP - 0.6, (x) => [x, CL_N], 0, 800),
+  ...terraceRow(-OLD_WEST + 4, CL_LOT.x0 - 0.4, (x) => [x, CL_S], Math.PI, 840),
 ];
 // Terraces along Clasketgate, either side of the path down from the Usher Gallery, and along Monks Road: its south
 // side all the way out, its north side either side of the Arboretum.
@@ -2064,7 +2109,7 @@ function aroundDyke(route: [number, number][]) {
 const NF_AREA = { x0: 11, x1: 76, z0: NORTH, z1: -143 }; // kept clear of trees
 
 // The seasonal market adds its own solid parts while it's in town (MoreLandmarks.tsx).
-const boxes = PLACES.filter((p) => !["tank", "gate", "arch", "market", "gatehouse", "lawn", "retailpark", "cricket"].includes(p.kind ?? "shop")).flatMap((p) => {
+const boxes = PLACES.filter((p) => !["tank", "gate", "arch", "market", "gatehouse", "lawn", "retailpark", "cricket", "countrypark"].includes(p.kind ?? "shop")).flatMap((p) => {
   const f = footprint(p);
   if (p.kind === "lot") {
     // only the signboard at the back of the plot is solid
@@ -2106,7 +2151,7 @@ const boxes = PLACES.filter((p) => !["tank", "gate", "arch", "market", "gatehous
     return [AIRFIELD.hangar, AIRFIELD.tower, AIRFIELD.heritage, AIRFIELD.guard, ...cars, ...AIRFIELD_FENCE].map((b) => toWorld(p, b));
   }
   return [{ x0: f.x0 - 0.4, x1: f.x1 + 0.4, z0: f.z0 - 0.4, z1: f.z1 + 0.4 }];
-}).concat(HOUSES.map((h) => ({ x0: h.x - HOUSE.d / 2, x1: h.x + HOUSE.d / 2, z0: h.z - HOUSE.w / 2, z1: h.z + HOUSE.w / 2 })), SHOPFRONTS.map((h) => ({ x0: h.x - h.deep / 2, x1: h.x + h.deep / 2, z0: h.z - h.len / 2, z1: h.z + h.len / 2 })), STALLS.map((s) => ({ x0: s.x - STALL.w / 2, x1: s.x + STALL.w / 2, z0: s.z - STALL.d / 2, z1: s.z + STALL.d / 2 })), WHARF_BARS.map(barBox), ST_MARKS.units.map(barBox), TERRACES.map(terraceBox), CASTLE_TERRACES.map(terraceBox), WEST_PARADE_TERRACES.map(terraceBox), WEST_END_TERRACES.map(terraceBox), DRURY_FRONTS.map(danesBox), EAST_TERRACES.map(terraceBox), SQUARE_FRONTS.map(frontBox), DANES_FRONTS.map(danesBox), MICHAEL_FRONTS.map(danesBox), TRITTON_BOXES, STONEBOW_PIERS, NEWPORT_PIERS, EXCHEQUER_BOXES, MINSTER.south.map(yardBox), [...MINSTER.closeWest, MINSTER.deanery, MINSTER.chancery, ...MINSTER.east].map(yardBox), RIVER_BOXES, WITHAM_BOXES, RAIL_FENCES, STATION_BOXES, DYKE_BOXES);
+}).concat(HOUSES.map((h) => ({ x0: h.x - HOUSE.d / 2, x1: h.x + HOUSE.d / 2, z0: h.z - HOUSE.w / 2, z1: h.z + HOUSE.w / 2 })), SHOPFRONTS.map((h) => ({ x0: h.x - h.deep / 2, x1: h.x + h.deep / 2, z0: h.z - h.len / 2, z1: h.z + h.len / 2 })), STALLS.map((s) => ({ x0: s.x - STALL.w / 2, x1: s.x + STALL.w / 2, z0: s.z - STALL.d / 2, z1: s.z + STALL.d / 2 })), WHARF_BARS.map(barBox), ST_MARKS.units.map(barBox), TERRACES.map(terraceBox), CASTLE_TERRACES.map(terraceBox), WEST_PARADE_TERRACES.map(terraceBox), WEST_END_TERRACES.map(terraceBox), DRURY_FRONTS.map(danesBox), EAST_TERRACES.map(terraceBox), SQUARE_FRONTS.map(frontBox), DANES_FRONTS.map(danesBox), MICHAEL_FRONTS.map(danesBox), TRITTON_BOXES, HARTSHOLME_BOXES, STONEBOW_PIERS, NEWPORT_PIERS, EXCHEQUER_BOXES, MINSTER.south.map(yardBox), [...MINSTER.closeWest, MINSTER.deanery, MINSTER.chancery, ...MINSTER.east].map(yardBox), RIVER_BOXES, WITHAM_BOXES, RAIL_FENCES, STATION_BOXES, DYKE_BOXES);
 
 const HIGH_STREET = { x0: -HIGH_ST, x1: HIGH_ST, z0: hill.z1, z1: -4.3 };
 const onRoad = (x: number, z: number) =>
@@ -2179,6 +2224,27 @@ const nearMinsterMore = (x: number, z: number, pad: number) =>
   [...MINSTER.closeWest, MINSTER.deanery, MINSTER.chancery, ...MINSTER.east].map(yardBox).concat(MINSTER.grounds).some((b) => x > b.x0 - pad && x < b.x1 + pad && z > b.z0 - pad && z < b.z1 + pad);
 const nearCastleStreets = (x: number, z: number, pad: number) =>
   [...CASTLE_ROADS, ...CASTLE_TERRACES.map(terraceBox), ...LANDMARK_PATHS, millBox].some((b) => x > b.x0 - pad && x < b.x1 + pad && z > b.z0 - pad && z < b.z1 + pad);
+// Hartsholme's woods: thick round its edges, thinner on the lawns, clear of the lake, its path, the café, the car park and the lane.
+function hartsholmeTrees() {
+  const { lake, cafe, lane, carPark, x0, x1, z0, z1 } = HARTSHOLME;
+  const rand = seeded(77);
+  const out: [number, number, number][] = [];
+  for (let tries = 0; out.length < 70 && tries < 4000; tries++) {
+    const x = x0 + 1.5 + rand() * (x1 - x0 - 3),
+      z = z0 + 1.5 + rand() * (z1 - z0 - 3);
+    const edge = Math.min(x - x0, z - z0, z1 - z, 18);
+    if (rand() > (edge < 9 ? 1 : 0.3)) continue;
+    const lakeD = Math.pow((x - lake.x) / (lake.rx + 7), 2) + Math.pow((z - lake.z) / (lake.rz + 7), 2);
+    if (lakeD < 1) continue; // the lake and the path round it
+    if (x > cafe.x0 - 5 && x < cafe.x1 + 5 && z > cafe.z0 - 5 && z < cafe.z1 + 6) continue;
+    if (Math.abs(z - lane.z) < 4.5 && x > lake.x) continue; // the path in from the gate
+    if (x > carPark.x0 - 3 && z > carPark.z0 - 3 && z < carPark.z1 + 3) continue;
+    if (out.some(([ox, oz]) => Math.hypot(ox - x, oz - z) < 4.2)) continue;
+    out.push([x, z, 0.9 + (out.length % 4) * 0.14]);
+  }
+  return out;
+}
+
 export const TREES: [number, number, number][] = (() => {
   const out: [number, number, number][] = [];
   const free = (x: number, z: number) =>
@@ -2191,7 +2257,7 @@ export const TREES: [number, number, number][] = (() => {
   }
   const west = seeded(12);
   for (let tries = 0, n = 0; n < 30 && tries < 3000; tries++) {
-    const x = -BOUND + 3 + west() * (BOUND - OLD_BOUND),
+    const x = -OLD_WEST + 3 + west() * (OLD_WEST - OLD_BOUND),
       z = NORTH + 3 + west() * (SOUTH - NORTH - 6);
     if (free(x, z)) {
       out.push([x, z, 0.85 + (n % 4) * 0.12]);
@@ -2199,7 +2265,7 @@ export const TREES: [number, number, number][] = (() => {
     }
   }
   // the streets down to Sincil Bank came later: the trees already there stay put, bar any in their way
-  return [...out.filter(([x, z]) => !nearSincil(x, z, 2) && !nearTritton(x, z, 2) && !nearAirfield(x, z, 3.5) && !nearEmergency(x, z, 2) && !nearCastleStreets(x, z, 2) && !nearMinsterMore(x, z, 2) && !nearWestParade(x, z, 2) && !nearEastStreets(x, z, 2) && !nearMichael(x, z, 2) && Math.hypot(x - ST_CATHERINES.x, z - ST_CATHERINES.z) > ST_CATHERINES.edge + 2 && !nearBrayfordWay(x, z, 2) && !nearWestEnd(x, z, 2) && !inPool(x, z) && !inTempleGardens(x, z, 1.5) && !nearLater(x, z, 3.5) && !nearIbcc(x, z, 3.5)), ...YARD_TREES];
+  return [...out.filter(([x, z]) => !nearSincil(x, z, 2) && !nearTritton(x, z, 2) && !nearAirfield(x, z, 3.5) && !nearEmergency(x, z, 2) && !nearCastleStreets(x, z, 2) && !nearMinsterMore(x, z, 2) && !nearWestParade(x, z, 2) && !nearEastStreets(x, z, 2) && !nearMichael(x, z, 2) && Math.hypot(x - ST_CATHERINES.x, z - ST_CATHERINES.z) > ST_CATHERINES.edge + 2 && !nearBrayfordWay(x, z, 2) && !nearWestEnd(x, z, 2) && !inPool(x, z) && !inTempleGardens(x, z, 1.5) && !nearLater(x, z, 3.5) && !nearIbcc(x, z, 3.5)), ...YARD_TREES, ...hartsholmeTrees()];
 })();
 
 const circles = TREES.map(([cx, cz, s]) => ({ cx, cz, r: 0.7 * s + 0.5 }));

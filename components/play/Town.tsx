@@ -18,6 +18,7 @@ import Hunt from "./Hunt";
 import Ghost from "./Ghost";
 import Fox from "./Fox";
 import { CricketGround } from "./CricketGround";
+import { HartsholmePark } from "./HartsholmePark";
 import Birds from "./Birds";
 import Flyover from "./Flyover";
 import Railway from "./Railway";
@@ -929,7 +930,7 @@ function Lamps() {
 
 // Small seeded random so the sky is the same on every visit.
 const rand = seeded(7);
-const CLOUDS = Array.from({ length: 16 }, (_, i) => ({
+const CLOUDS = Array.from({ length: Math.ceil((BOUND + EAST + 18) / 11) }, (_, i) => ({
   pos: [-BOUND - 9 + i * 11, 16 + rand() * 6, MAP_NORTH - 4 + rand() * (SOUTH - MAP_NORTH)] as const,
   puffs: Array.from({ length: 4 }, (_, j) => ({ r: Math.round((1.2 + rand() * 1.1) * 10) / 10, p: [j * 1.5 - 2.2, rand() * 0.8, rand() - 0.5] as const })),
 }));
@@ -1112,7 +1113,7 @@ export default function Town({ font }: { font: string }) {
       {signsReady &&
         PLACES.map((p) => {
           if (p.kind === "tank" || !inSeason(p, season)) return null;
-          const C = { cathedral: Cathedral, lot: Lot, stadium: Stadium, shop: Building, castle: Castle, street: SteepHill, water: Brayford, campus: Campus, airfield: Airfield, gate: Stonebow, station: Station, bridge: HighBridge, arch: NewportArch, oldhouse: OldHouse, gallery: Gallery, ruins: Ruins, busstation: BusStation, exchange: CornExchange, mall: Waterside, pub: Pub, mill: Mill, park: Park, market: XmasMarket, retail: StMarks, gatehouse: Gatehouse, yard: Yard, hill: LindumHill, flyover: PelhamBridge, venue: Venue, architecture: Architecture, lawn: Lawn, retailpark: TrittonPark, firestation: FireStation, ambulance: AmbulanceStation, theatre: TheatreRoyal, romanwall: MintWall, memorial: Memorial, temple: TempleGardens, waddington: Waddington, stcatherines: StCatherines, roadbridge: RoadBridge, watertower: WaterTower, romangate: EastGate, museum: MuseumLife, cricket: CricketGround }[p.kind ?? "shop"];
+          const C = { cathedral: Cathedral, lot: Lot, stadium: Stadium, shop: Building, castle: Castle, street: SteepHill, water: Brayford, campus: Campus, airfield: Airfield, gate: Stonebow, station: Station, bridge: HighBridge, arch: NewportArch, oldhouse: OldHouse, gallery: Gallery, ruins: Ruins, busstation: BusStation, exchange: CornExchange, mall: Waterside, pub: Pub, mill: Mill, park: Park, market: XmasMarket, retail: StMarks, gatehouse: Gatehouse, yard: Yard, hill: LindumHill, flyover: PelhamBridge, venue: Venue, architecture: Architecture, lawn: Lawn, retailpark: TrittonPark, firestation: FireStation, ambulance: AmbulanceStation, theatre: TheatreRoyal, romanwall: MintWall, memorial: Memorial, temple: TempleGardens, waddington: Waddington, stcatherines: StCatherines, roadbridge: RoadBridge, watertower: WaterTower, romangate: EastGate, museum: MuseumLife, cricket: CricketGround, countrypark: HartsholmePark }[p.kind ?? "shop"];
           return (
             <group key={p.id} position-y={groundY(p.z)}>
               <C p={p} font={font} reduce={reduce} />

@@ -5,7 +5,7 @@ export type PlaceItem = { title: string; detail: string; href?: string; image?: 
 export type Place = {
   id: string;
   // defaults to shop; tank is drawn on its roundabout; lots open the mockup form
-  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower" | "romangate" | "museum" | "cricket";
+  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower" | "romangate" | "museum" | "cricket" | "countrypark";
   name: string; // shown on the building sign
   kicker: string;
   nav?: string; // label in the "Go to" list, when the kicker is too long
@@ -1588,6 +1588,28 @@ export const PLACES: Place[] = [
     intro: [
       "Lindum Sports Club has its ground out on Newport, the road north of the Roman arch, where the town gives way to open country. Cricket is played on the square in the middle, with the pavilion to watch from.",
       "Here it is stylised: the pitch, the players and the pavilion are made up, not copies of the real ones.",
+    ],
+  },
+  {
+    id: "hartsholme",
+    kind: "countrypark",
+    name: "Hartsholme Country Park",
+    kicker: "Lakes and woods south-west of Lincoln",
+    nav: "Hartsholme Country Park",
+    // south of the Witham's westward stretch, down a lane west off Tritton Road, on the strip of map added for it; the gate is on its east side
+    x: -148,
+    z: 142,
+    w: 48,
+    d: 68,
+    h: 0,
+    wall: 0x3f9d4a,
+    roof: 0x2f7d3a,
+    roofType: "flat",
+    rot: Math.PI / 2,
+    intro: [
+      "Hartsholme Country Park is about three miles south-west of Lincoln city centre: over 200 acres of lakes, lawns and woodland, run by Lincoln City Council and reached from Skellingthorpe Road.",
+      "Its lakes and grounds were laid out in 1862 by Edward Milner, round a reservoir from 1848, along with Hartsholme Hall, which was demolished in 1951. The park's footbridge, the White Bridge, reopened in 2014 on its original 1902 supports.",
+      "Here the park is stylised and brought closer: the real one is further out, beyond Boultham. The lake, paths, café and woods are made up, not a plan of the real park.",
     ],
   },
   {
