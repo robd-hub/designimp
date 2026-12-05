@@ -5,7 +5,7 @@ export type PlaceItem = { title: string; detail: string; href?: string; image?: 
 export type Place = {
   id: string;
   // defaults to shop; tank is drawn on its roundabout; lots open the mockup form
-  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower" | "romangate" | "museum" | "cricket" | "countrypark";
+  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower" | "romangate" | "museum" | "cricket" | "works" | "countrypark";
   name: string; // shown on the building sign
   kicker: string;
   nav?: string; // label in the "Go to" list, when the kicker is too long
@@ -1108,6 +1108,29 @@ export const PLACES: Place[] = [
     intro: [
       "The East Gate was the eastern entrance to the Roman fortress and later the colonia of Lindum, where the road to the east left the city. Its two round towers flanked the road through.",
       "The footings of one tower and a stretch of the Roman wall still show on Eastgate, near the Lincoln Hotel, close to where Roman Lincoln's streets met at the top of the hill. In the game it stands lower and open, beside Minster Yard.",
+    ],
+  },
+  {
+    id: "titanic-works",
+    kind: "works",
+    name: "The Titanic Works",
+    kicker: "The long old works by the Witham",
+    nav: "The Titanic Works",
+    // the real one stands south of the Witham and the railway's loop, east of Broadgate and south-east of the Arboretum, with a
+    // big car park in front. Here it takes the strip between the river and the main road east of the Sincil Dyke, its
+    // front and car park facing north to the river
+    x: 121,
+    z: -13,
+    w: 38,
+    d: 8,
+    h: 7,
+    wall: 0xa4472f,
+    roof: 0x3f4553,
+    roofType: "pitch",
+    rot: Math.PI,
+    intro: [
+      "Locals call this building the Titanic because it is so long: a very long red-brick block south of the Witham, with a taller part at one end, a long lower wing of arched windows and a big car park in front. It was built in 1912 as a factory and office complex, and is about 1,000 feet from end to end.",
+      "It has been split up and let to different businesses since the works closed. In the game it is shortened to fit the town.",
     ],
   },
   {

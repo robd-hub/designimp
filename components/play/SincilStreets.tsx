@@ -150,7 +150,7 @@ function gardenParts(list: House[]) {
   });
   return { patio, turf, walls, ends, fences, outhouses, outRoofs, bins, trunks, crowns };
 }
-function BackGardens({ list }: { list: House[] }) {
+export function BackGardens({ list }: { list: House[] }) {
   const P = useMemo(() => gardenParts(list), [list]);
   return (
     <>
