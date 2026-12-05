@@ -13,6 +13,8 @@ const TOP = MAP_NORTH - 4,
   H = SOUTH + 4 - TOP;
 
 // A little map of the town. Tap a building to walk there.
+const FARM_MAP: Record<string, string> = { crop: "#5aa845", hay: "#8bbf55", plough: "#8a5a33", stubble: "#dcbc60", wheat: "#b9b83e", meadow: "#7cc058", paddock: "#6bb04a", plough2: "#6e4a30", crop2: "#3f8a3a", rough: "#b3b86a" };
+
 export default function Minimap() {
   const me = useRef<SVGGElement>(null);
   useEffect(() => {
@@ -152,9 +154,13 @@ export default function Minimap() {
       })}
       <rect x={CARHOLME.x0} y={CARHOLME.z - CARHOLME.half} width={CARHOLME.x1 - CARHOLME.x0} height={CARHOLME.half * 2} fill="#6b6573" pointerEvents="none" />
       <rect x={CARHOLME.stand.x - CARHOLME.stand.w / 2} y={CARHOLME.stand.z - CARHOLME.stand.d / 2} width={CARHOLME.stand.w} height={CARHOLME.stand.d} fill="#b5694f" stroke="#1a1320" strokeWidth={1} pointerEvents="none" />
-      {/* the farmer's field north of the Witham: ploughed and stubble halves, and the barn */}
-      <rect x={FARM.field.x0} y={FARM.field.z0} width={(FARM.field.x1 - FARM.field.x0) / 2} height={FARM.field.z1 - FARM.field.z0} fill="#8a5a33" pointerEvents="none" />
-      <rect x={(FARM.field.x0 + FARM.field.x1) / 2} y={FARM.field.z0} width={(FARM.field.x1 - FARM.field.x0) / 2} height={FARM.field.z1 - FARM.field.z0} fill="#dcbc60" pointerEvents="none" />
+      {/* the farm north of the Witham: its fields, hedges and the barn */}
+      {FARM.fields.map((f, i) => (
+        <rect key={i} x={f.x0} y={f.z0} width={f.x1 - f.x0} height={f.z1 - f.z0} fill={FARM_MAP[f.kind]} pointerEvents="none" />
+      ))}
+      {FARM.hedges.map((h, i) => (
+        <rect key={`h${i}`} x={h.x0} y={h.z0} width={h.x1 - h.x0} height={h.z1 - h.z0} fill="#3f8f3f" pointerEvents="none" />
+      ))}
       <rect x={FARM.barn.x - FARM.barn.w / 2} y={FARM.barn.z - FARM.barn.d / 2} width={FARM.barn.w} height={FARM.barn.d} fill="#9c3a2c" stroke="#1a1320" strokeWidth={1} pointerEvents="none" />
       {/* Hartsholme's lake and the lane in to it, on top of the park's green patch */}
       <rect x={HARTSHOLME.lane.x0} y={HARTSHOLME.lane.z - HARTSHOLME.lane.half} width={HARTSHOLME.lane.x1 - HARTSHOLME.lane.x0} height={HARTSHOLME.lane.half * 2} fill="#6b6573" pointerEvents="none" />

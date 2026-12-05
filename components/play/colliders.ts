@@ -1153,34 +1153,67 @@ export const HARTSHOLME = (() => {
   const glade = { x: hartsholme.x + 21, z: hartsholme.z + 14, r: 7.5 }; // a clearing in the woods, where the deer grazes
   return { ...f, lake, bridge, cafe, lane, carPark, glade };
 })();
-// A farmer's field in the big green space north of the Witham's westward stretch, across the river from Hartsholme and west of
-// Tritton Road (HartsholmeFarm.tsx, drawn from HartsholmePark): half ploughed, half stubble with round bales, a hedge along the north,
-// a fence round the other sides with a gateway on the east, a track from it to Tritton Road, and a farmyard at the east end with a
-// barn, a stack of square bales, a parked tractor and a trough. A second tractor and trailer drive round the ploughed half (not
-// solid). Made up, not a real farm.
+// A farm in the big green space north of the Witham's westward stretch, across the river from Hartsholme and west of Tritton Road
+// (HartsholmeFarm.tsx, drawn from HartsholmePark): a patchwork of fields of different sizes, like the real ones north-west of
+// Tritton Road (crop, grass left for hay, ploughed, stubble with round bales, wheat, meadow and rough ground), split by hedges
+// with gateways between them, a paddock at the north-east, a fence round the outside with a gateway on the east, a track from it
+// to Tritton Road, and a farmyard at the east end with a barn, a stack of square bales, a parked tractor and a trough. A big
+// tractor and trailer drive round the ploughed field (not solid). Made up, not a real farm.
 export const FARM = (() => {
-  const x0 = -168, x1 = -96, z0 = 50, z1 = 92;
-  const field = { x0: x0 + 2, x1: -112, z0: z0 + 3, z1: z1 - 3 }; // the cropped ground, in rows 2 deep
+  const x0 = -182, x1 = -96, z0 = 28, z1 = 93;
+  type Kind = "crop" | "crop2" | "hay" | "plough" | "plough2" | "stubble" | "wheat" | "meadow" | "rough" | "paddock";
+  // Rows of fields of different widths: each entry is [east edge, kind]; a row's last field ends at x -112 (then the yard), but
+  // the top row ends in the paddock.
+  const rows: { z0: number; z1: number; cols: [number, Kind][] }[] = [
+    { z0, z1: 46, cols: [[-155, "crop"], [-131, "plough2"], [-112, "hay"], [x1, "paddock"]] },
+    { z0: 46, z1: 66, cols: [[-168, "wheat"], [-137, "plough"], [-112, "stubble"]] },
+    { z0: 66, z1: 80, cols: [[-150, "meadow"], [-124, "crop2"], [-112, "rough"]] },
+    { z0: 80, z1, cols: [[-165, "stubble"], [-140, "wheat"], [-112, "meadow"]] },
+  ];
+  const fields: { x0: number; x1: number; z0: number; z1: number; kind: Kind }[] = [];
+  const hedges: { x0: number; x1: number; z0: number; z1: number }[] = [];
+  // a hedge along one axis with gateways left open (gaps in ascending order)
+  const hedge = (axis: "x" | "z", at: number, a: number, b: number, gaps: [number, number][]) => {
+    let from = a;
+    for (const [g0, g1] of [...gaps, [b, b] as [number, number]]) {
+      if (g0 > from) hedges.push(axis === "x" ? { x0: at - 0.45, x1: at + 0.45, z0: from, z1: g0 } : { x0: from, x1: g0, z0: at - 0.45, z1: at + 0.45 });
+      from = g1;
+    }
+  };
+  for (const r of rows) {
+    let left = x0;
+    const mid = (r.z0 + r.z1) / 2;
+    for (const [xe, kind] of r.cols) {
+      fields.push({ x0: left, x1: xe, z0: r.z0, z1: r.z1, kind });
+      if (xe < x1) hedge("x", xe, r.z0, r.z1, [[mid - 2.5, mid + 2.5]]);
+      left = xe;
+    }
+  }
+  hedge("z", 46, x0, x1, [[-176, -171], [-126, -121], [-108, -103]]);
+  hedge("z", 66, x0, -112, [[-176, -171], [-152, -147], [-130, -125]]);
+  hedge("z", 80, x0, -112, [[-160, -155], [-146, -141], [-122, -117]]);
+  const plough = fields.find((f) => f.kind === "plough")!;
   const barn = { x: -103.5, z: 59, w: 11, d: 7.4 }; // its doors face south onto the yard
   const gap = { z0: 68, z1: 73 }; // the gateway in the east fence
   const track = { x0: x1, x1: TRITTON_X - TRITTON.road.pave, z: 70.5, half: 1.6 };
-  const parked = { x: -105.5, z: 80.5 };
+  const parked = { x: -104.5, z: 81, scale: 1.6 };
   const stack = { x: -99, z: 83, w: 1.6, d: 4.4 };
   const trough = { x: -109.5, z: 70.5 };
-  const bales: [number, number][] = [[-134, 57], [-127, 61], [-119, 56.5], [-131, 67], [-122, 72], [-116, 64], [-135, 77], [-126, 81], [-118, 85], [-132, 86.5], [-115, 77]];
+  const bales: [number, number][] = [[-132, 50], [-125, 54], [-118, 50], [-130, 61], [-120, 62], [-116, 57], [-124, 34], [-118, 40], [-127, 42], [-132, 86], [-122, 89], [-174, 86]];
   const fences = [
     { x0: x0 - 0.15, x1: x0 + 0.15, z0, z1 }, // west
     { x0, x1, z0: z1 - 0.15, z1: z1 + 0.15 }, // south
     { x0: x1 - 0.15, x1: x1 + 0.15, z0, z1: gap.z0 }, // east, north of the gateway
     { x0: x1 - 0.15, x1: x1 + 0.15, z0: gap.z1, z1 }, // east, south of the gateway
     { x0, x1, z0: z0 - 0.55, z1: z0 + 0.55 }, // the hedge along the north
+    ...hedges,
   ];
-  return { x0, x1, z0, z1, field, barn, gap, track, parked, stack, trough, bales, fences };
+  return { x0, x1, z0, z1, fields, hedges, plough, barn, gap, track, parked, stack, trough, bales, fences };
 })();
 const FARM_BOXES = [
   ...FARM.fences,
   { x0: FARM.barn.x - FARM.barn.w / 2, x1: FARM.barn.x + FARM.barn.w / 2, z0: FARM.barn.z - FARM.barn.d / 2, z1: FARM.barn.z + FARM.barn.d / 2 },
-  { x0: FARM.parked.x - 1.7, x1: FARM.parked.x + 1.7, z0: FARM.parked.z - 1.1, z1: FARM.parked.z + 1.1 },
+  { x0: FARM.parked.x - 1.1 * FARM.parked.scale, x1: FARM.parked.x + 1.1 * FARM.parked.scale, z0: FARM.parked.z - 0.75 * FARM.parked.scale, z1: FARM.parked.z + 0.75 * FARM.parked.scale },
   { x0: FARM.stack.x - FARM.stack.w / 2, x1: FARM.stack.x + FARM.stack.w / 2, z0: FARM.stack.z - FARM.stack.d / 2, z1: FARM.stack.z + FARM.stack.d / 2 },
   { x0: FARM.trough.x - 1.4, x1: FARM.trough.x + 1.4, z0: FARM.trough.z - 0.5, z1: FARM.trough.z + 0.5 },
   ...FARM.bales.map(([x, z]) => ({ x0: x - 0.9, x1: x + 0.9, z0: z - 0.9, z1: z + 0.9 })),
