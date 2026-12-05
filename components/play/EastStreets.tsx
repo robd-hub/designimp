@@ -2,7 +2,7 @@
 
 import { geo, LAMP } from "./toon";
 import { CLASKET, EAST_TERRACES, MONKS } from "./colliders";
-import { Instances, NameSign, TerraceHouses, type Item } from "./SincilStreets";
+import { BackGardens, Instances, NameSign, TerraceHouses, type Item } from "./SincilStreets";
 import { Strip, groundY } from "./terrain";
 
 // Clasketgate and Monks Road (laid out in colliders.ts): one straight road east off the High Street just north of
@@ -34,6 +34,7 @@ export default function EastStreets({ font }: { font: string }) {
 
       <TerraceHouses list={CLASKET_HOUSES} walls={OLD_TOWN} chimney={0x9c8f7a} />
       <TerraceHouses list={MONKS_HOUSES} />
+      <BackGardens list={MONKS_HOUSES} />
 
       <Instances geometry={geo.cyl(0.1, 0.12, 3.2, 8)} color={POLE} list={POLES} outline={0.04} />
       <Instances geometry={geo.sphere(0.3)} color={LAMP} list={BULBS} outline={0.05} />
