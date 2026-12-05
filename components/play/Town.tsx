@@ -19,6 +19,7 @@ import Ghost from "./Ghost";
 import Fox from "./Fox";
 import NorthFields from "./NorthFields";
 import Birds from "./Birds";
+import Flyover from "./Flyover";
 import Railway from "./Railway";
 import Cars from "./Cars";
 import Soundscape from "./Soundscape";
@@ -28,6 +29,7 @@ import { CornExchange } from "./CornExchange";
 import { Waterside } from "./Waterside";
 import { TheatreRoyal } from "./TheatreRoyal";
 import { MintWall } from "./MintWall";
+import { EastGate } from "./EastGate";
 import { Waddington } from "./Waddington";
 import { StCatherines } from "./StCatherines";
 import { WaterTower } from "./WaterTower";
@@ -1107,7 +1109,7 @@ export default function Town({ font }: { font: string }) {
       {signsReady &&
         PLACES.map((p) => {
           if (p.kind === "tank" || !inSeason(p, season)) return null;
-          const C = { cathedral: Cathedral, lot: Lot, stadium: Stadium, shop: Building, castle: Castle, street: SteepHill, water: Brayford, campus: Campus, airfield: Airfield, gate: Stonebow, station: Station, bridge: HighBridge, arch: NewportArch, oldhouse: OldHouse, gallery: Gallery, ruins: Ruins, busstation: BusStation, exchange: CornExchange, mall: Waterside, pub: Pub, mill: Mill, park: Park, market: XmasMarket, retail: StMarks, gatehouse: Gatehouse, yard: Yard, hill: LindumHill, flyover: PelhamBridge, venue: Venue, architecture: Architecture, lawn: Lawn, retailpark: TrittonPark, firestation: FireStation, ambulance: AmbulanceStation, theatre: TheatreRoyal, romanwall: MintWall, memorial: Memorial, temple: TempleGardens, waddington: Waddington, stcatherines: StCatherines, roadbridge: RoadBridge, watertower: WaterTower }[p.kind ?? "shop"];
+          const C = { cathedral: Cathedral, lot: Lot, stadium: Stadium, shop: Building, castle: Castle, street: SteepHill, water: Brayford, campus: Campus, airfield: Airfield, gate: Stonebow, station: Station, bridge: HighBridge, arch: NewportArch, oldhouse: OldHouse, gallery: Gallery, ruins: Ruins, busstation: BusStation, exchange: CornExchange, mall: Waterside, pub: Pub, mill: Mill, park: Park, market: XmasMarket, retail: StMarks, gatehouse: Gatehouse, yard: Yard, hill: LindumHill, flyover: PelhamBridge, venue: Venue, architecture: Architecture, lawn: Lawn, retailpark: TrittonPark, firestation: FireStation, ambulance: AmbulanceStation, theatre: TheatreRoyal, romanwall: MintWall, memorial: Memorial, temple: TempleGardens, waddington: Waddington, stcatherines: StCatherines, roadbridge: RoadBridge, watertower: WaterTower, romangate: EastGate }[p.kind ?? "shop"];
           return (
             <group key={p.id} position-y={groundY(p.z)}>
               <C p={p} font={font} reduce={reduce} />
@@ -1137,6 +1139,7 @@ export default function Town({ font }: { font: string }) {
       {night && <Ghost reduce={reduce} />}
       <NorthFields reduce={reduce} />
       {night && <Fox reduce={reduce} />}
+      <Flyover reduce={reduce} />
       <Birds reduce={reduce} sky={wx.sky} night={night} />
       <Imp reduce={reduce} />
       <Soundscape />

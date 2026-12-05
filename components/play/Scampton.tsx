@@ -20,7 +20,7 @@ import { Instances, type Item } from "./SincilStreets";
 // comes back in to land and taxis back to its stand. The runway is closed to walkers while it's using it (it waits for
 // the Imp to get off first), and one jet keeps practising circuits overhead the rest of the time.
 
-const ARROW_RED = 0xd0202e;
+export const ARROW_RED = 0xd0202e;
 const RAF_BLUE = 0x2b59c3;
 const CONCRETE = 0xc9c2b4;
 const TARMAC = 0x55505e;
@@ -36,7 +36,7 @@ const mid = (r: Rect) => [(r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2] as const;
 
 // A Red Arrows Hawk, nose along +x: red with a white flash underneath, swept wings and a tall fin. lite leaves out the
 // ink outlines, for the formation, where there are nine of them.
-function Jet({ lite = false, ...props }: { lite?: boolean } & Omit<ThreeElements["group"], "children">) {
+export function Jet({ lite = false, ...props }: { lite?: boolean } & Omit<ThreeElements["group"], "children">) {
   const o = (n: number) => (lite ? 0 : n);
   return (
     <group {...props}>
@@ -134,7 +134,7 @@ const SORTIE = { phase: "park" as "park" | "out" | "away" | "in", t: 0 };
 
 // The display: nine in a diamond come in from the east along the runway, smoking, and break apart over it, the outside
 // jets turning away to either side and the middle ones pulling up. Each is [rows back, places to the side].
-const DIAMOND: [number, number][] = [
+export const DIAMOND: [number, number][] = [
   [0, 0],
   [1, -1],
   [1, 1],
@@ -149,8 +149,8 @@ const DIAMOND: [number, number][] = [
 const SHOW = { from: 4, len: 20, v: 9, gap: 3.3, start: 95, x: 7, y: 6.5, brk: 11, smokeFrom: 1.5, scale: 0.6 };
 const PUFFS = 28,
   PUFF_GAP = 0.11;
-const SMOKE = [0xe8404a, 0xffffff, 0x3b6fd8]; // left, middle, right
-const smokeOf = (s: number) => (s < 0 ? 0 : s > 0 ? 2 : 1);
+export const SMOKE = [0xe8404a, 0xffffff, 0x3b6fd8]; // left, middle, right
+export const smokeOf = (s: number) => (s < 0 ? 0 : s > 0 ? 2 : 1);
 function formation(i: number, tau: number, o: THREE.Vector3) {
   const [b, s] = DIAMOND[i];
   const lzb = SHOW.start - SHOW.v * SHOW.brk + b * SHOW.gap,

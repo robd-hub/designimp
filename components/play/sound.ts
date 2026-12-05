@@ -17,6 +17,8 @@ export const AUDIO = {
   crossing: false, // the barrier lamps are flashing
   ghost: { on: false, x: 0, z: 0 },
   jet: { on: false, x: 0, z: 0, loud: 0 }, // the loudest of the Red Arrows at the moment
+  lancaster: { on: false, x: 0, z: 0 }, // the Lancaster flying over, with its four Merlins
+  arrows: { on: false, x: 0, z: 0 }, // the Red Arrows on their flypast
   siren: { on: false, x: 0, z: 0 }, // a fire engine or ambulance out on a call
   sleigh: { on: false, x: 0, z: 0 }, // Santa's sleigh passing over, on December nights
 };
@@ -34,7 +36,7 @@ let white: AudioBufferSourceNode;
 let wind: GainNode, hum: GainNode;
 const cars: { v: Voice; o1: OscillatorNode; o2: OscillatorNode; lp: BiquadFilterNode; tyre: GainNode }[] = [];
 let train: { v: Voice; o1: OscillatorNode; o2: OscillatorNode; roar: GainNode; clack: GainNode };
-let jet: Voice, siren: Voice;
+let jet: Voice, siren: Voice, merlin: Voice, arrowsV: Voice;
 let alarm: Voice, river: Voice, crowd: Voice & { swell: GainNode }, ghost: Voice;
 // listener: where the Imp stands, and which way is right on screen
 let lx = 0,
@@ -50,7 +52,7 @@ let lastStep = 0;
 
 const CATHEDRAL = PLACES.find((p) => p.id === "cathedral")!;
 const STADIUM = PLACES.find((p) => p.id === "sincil-bank")!;
-const QUIET_KINDS = new Set(["lot", "tank", "gate", "bridge", "arch", "oldhouse", "ruins", "street", "water", "mill", "park", "hill", "flyover", "memorial"]);
+const QUIET_KINDS = new Set(["lot", "tank", "gate", "bridge", "arch", "oldhouse", "ruins", "street", "water", "mill", "park", "hill", "flyover", "memorial", "romangate"]);
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
@@ -327,6 +329,26 @@ function build() {
     o.connect(filter("lowpass", 3200)).connect(gain(0.04)).connect(jet.gain);
   }
 
+  // four Merlins: a low, rough drone of slightly different pitches beating against each other, with a throb and a rasp
+  merlin = voice();
+  {
+    const body = gain(0.5);
+    [84, 87.5, 91, 95].forEach((f) => osc("sawtooth", f).connect(body));
+    const low = filter("lowpass", 420, 0.8);
+    body.connect(low).connect(merlin.gain);
+    lfo(3.2, 0.2, body.gain);
+    white.connect(filter("bandpass", 260, 0.9)).connect(gain(0.5)).connect(merlin.gain);
+  }
+  // the Red Arrows on their flypast: the same roar as the practising jet, on its own voice
+  arrowsV = voice();
+  {
+    white.connect(filter("bandpass", 520, 0.6)).connect(gain(0.9)).connect(arrowsV.gain);
+    white.connect(filter("lowpass", 160, 0.5)).connect(gain(0.7)).connect(arrowsV.gain);
+    const o = osc("sawtooth", 2300);
+    lfo(0.3, 90, o.frequency);
+    o.connect(filter("lowpass", 3200)).connect(gain(0.04)).connect(arrowsV.gain);
+  }
+
   // a siren: two notes, high and low, a second each
   siren = voice();
   {
@@ -512,6 +534,8 @@ export function soundFrame(camera: THREE.Camera, dt: number, dir: THREE.Vector3)
     horn(tr.head);
   }
   place(jet, AUDIO.jet.x, AUDIO.jet.z, AUDIO.jet.on ? 0.5 * AUDIO.jet.loud : 0, 12, 160);
+  place(merlin, AUDIO.lancaster.x, AUDIO.lancaster.z, AUDIO.lancaster.on ? 0.6 : 0, 14, 170);
+  place(arrowsV, AUDIO.arrows.x, AUDIO.arrows.z, AUDIO.arrows.on ? 0.55 : 0, 12, 160);
   place(siren, AUDIO.siren.x, AUDIO.siren.z, AUDIO.siren.on ? 0.5 : 0, 10, 140);
   place(alarm, 0, RAIL.z, AUDIO.crossing ? 0.25 : 0, 6, 70);
   place(river, clamp(lx, RIVER.x0, RIVER.x1), RIVER.z, 0.25, 3, 28);
