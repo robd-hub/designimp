@@ -1,6 +1,6 @@
 import { PLACES, footprint } from "./places";
 
-export const BOUND = 184; // the west edge of the map, out past the tank roundabout and Tritton Road to Hartsholme Country Park
+export const BOUND = 300; // the west edge of the map, out past the tank roundabout, Tritton Road and Hartsholme Country Park to Carholme Golf Club
 export const OLD_WEST = 100; // the town's old west edge: West Parade, Carline Road and their terraces still stop here
 export const EAST = 140; // the east edge, well out past the cathedral's long east end, with the Arboretum out along Monks Road
 export const MID_X = (EAST - BOUND) / 2; // the map's centre line, east to west
@@ -1673,7 +1673,7 @@ export const CARHOLME = {
   z: -54,
   half: 3,
   pave: 4.3,
-  x0: -BOUND,
+  x0: -184, // the road ends here at Saxilby Road, which turns north (SAXILBY below)
   x1: BRAYFORD_WAY.x - BRAYFORD_WAY.pave + 0.2,
   // the grandstand, facing north across the road: its middle, width and depth (solid, see WestCommon.tsx)
   stand: { x: -139, z: -45, w: 27, d: 7.4 },
@@ -1685,6 +1685,55 @@ const nearCarholme = (x: number, z: number, pad: number) =>
   x < CARHOLME.x1 + pad && z > commonPlace.z - commonPlace.d / 2 - pad && z < CARHOLME.z + CARHOLME.pave + 8 + pad;
 // up Brayford Way over the Fossdyke, then west along the road's north pavement to the common
 APPROACH["west-common"] = [BW_FOOT, [BW_X, -10], [BW_X, CARHOLME.z], [commonPlace.x, CARHOLME.z - CARHOLME.half - 0.5]];
+
+// Carholme Golf Club (CarholmeGolf.tsx), west of West Common. Real Saxilby Road (the A57) runs on north-west from the end of
+// Carholme Road with the course between it and the Fossdyke; here the road turns north (SAXILBY) at the west end of the common
+// and the course lies west of it, with the Fossdyke along its south side and Catchwater Drain (CARHOLME_GOLF.drain) across its
+// north end. The clubhouse and car park are by the corner. Eight lanes run north and south, alternate ones playing north and
+// south, each with its tee, a striped fairway and a green, divided by belts of trees (the trees are in TREES, with gaps to walk through).
+export const SAXILBY = { x: -188, half: 3, pave: 4.3, z0: -82, z1: CARHOLME.z + CARHOLME.pave };
+export const CARHOLME_GOLF = (() => {
+  const course = { x0: -268, x1: -194, z0: -75, z1: -35 };
+  const lanes = Array.from({ length: 8 }, (_, i) => {
+    const up = i % 2 === 0; // plays north (tee at the south end)
+    const x = -200.5 - 8.6 * i;
+    const north = course.z0 + 3.2 + ((i * 7) % 4), // where the north end of the fairway stops
+      south = course.z1 - 3.2 - ((i * 5) % 4);
+    return { x, up, w: 4.6, north, south, tee: up ? south : north, green: up ? north : south, r: 2.5 };
+  });
+  const club = { x: -186, z: -40, w: 10, d: 6 };
+  const carPark = { x0: -192, x1: -180.5, z0: -48.6, z1: -44 };
+  const drain = { x0: -270, x1: SAXILBY.x - SAXILBY.pave - 0.5, z0: -78.4, z1: -76.2 };
+  const bunkers: [number, number, number, number][] = lanes.flatMap((l, i): [number, number, number, number][] => {
+    const dir = l.up ? 1 : -1; // towards the green is -z for an up lane
+    return [
+      [l.x + (i % 2 ? 2.4 : -2.4), l.green + (l.up ? 3.4 : -3.4), 1.5, 1.1],
+      [l.x + (i % 2 ? -2.5 : 2.5), l.green + (l.up ? 0.6 : -0.6), 1.1, 1.5],
+      [l.x + (i % 3 ? 1.7 : -1.7), (l.tee + l.green) / 2 + dir * 3, 1.5, 1.0],
+    ];
+  });
+  return { course, lanes, club, carPark, drain, bunkers };
+})();
+APPROACH["carholme-golf"] = [BW_FOOT, [BW_X, -10], [BW_X, CARHOLME.z], [-182, CARHOLME.z + 1], [CARHOLME_GOLF.carPark.x1 + 1.3, CARHOLME_GOLF.carPark.z1 + 1], [CARHOLME_GOLF.carPark.x1 + 1.3, CARHOLME_GOLF.course.z1 + 0.3]]; // off the end of the road, past the car park and the clubhouse door, then along the bank to the first tee
+const CARHOLME_GOLF_BOXES = [
+  { x0: CARHOLME_GOLF.club.x - CARHOLME_GOLF.club.w / 2, x1: CARHOLME_GOLF.club.x + CARHOLME_GOLF.club.w / 2, z0: CARHOLME_GOLF.club.z - CARHOLME_GOLF.club.d / 2, z1: CARHOLME_GOLF.club.z + CARHOLME_GOLF.club.d / 2 },
+  CARHOLME_GOLF.drain,
+];
+export { CARHOLME_GOLF_BOXES };
+// the belts of trees between the lanes and round the edge of the course, a few gaps left to walk through
+function carholmeGolfTrees() {
+  const { lanes, course } = CARHOLME_GOLF;
+  const out: [number, number, number][] = [];
+  const belts = [lanes[0].x + 4.3 + 0.2, ...lanes.map((l) => l.x - 4.3)];
+  belts.forEach((bx, i) => {
+    const n = Math.floor((course.z1 - course.z0 - 3) / 3.6);
+    for (let j = 0; j < n; j++) {
+      if ((j + i * 2) % 7 < 2 && i > 0 && i < belts.length - 1) continue; // a gap
+      out.push([bx + (j % 2 ? 0.6 : -0.6), course.z0 + 2 + j * 3.6, 0.9 + ((i + j) % 4) * 0.13]);
+    }
+  });
+  return out;
+}
 const onBrayfordWay = ([x, z]: [number, number]) => Math.abs(x - BW.x) < BW.pave + 1 && z > BW.bridge.z1 && z < BW.z1 + 0.5;
 // The walk through a chain of points: straight between them, routed as usual only into the first and out of the last.
 function chain(pts: [number, number][], routeFirst: boolean): [number, number][] {
@@ -2295,7 +2344,7 @@ function aroundDyke(route: [number, number][]) {
 const NF_AREA = { x0: 11, x1: 76, z0: NORTH, z1: -143 }; // kept clear of trees
 
 // The seasonal market adds its own solid parts while it's in town (MoreLandmarks.tsx).
-const boxes = PLACES.filter((p) => !["tank", "gate", "arch", "market", "gatehouse", "lawn", "retailpark", "cricket", "countrypark", "common", "golf"].includes(p.kind ?? "shop")).flatMap((p) => {
+const boxes = PLACES.filter((p) => !["tank", "gate", "arch", "market", "gatehouse", "lawn", "retailpark", "cricket", "countrypark", "common", "golf", "carholmegolf"].includes(p.kind ?? "shop")).flatMap((p) => {
   const f = footprint(p);
   if (p.kind === "lot") {
     // only the signboard at the back of the plot is solid
@@ -2370,7 +2419,7 @@ const nearBuilding = (x: number, z: number, pad: number) =>
 const OLD_BOUND = 76;
 const EMERGENCY_IDS = ["fire-station", "ambulance-station"];
 // The Theatre Royal, the Mint Wall, the Drill Hall, the Central Library, the two Labs shops, Agent Parrot and MTDbadger, and Michaelgate's plot came later still.
-const LATER_IDS = ["theatre-royal", "mint-wall", "drill-hall", "central-library", "agent-report-card", "cheap-first", "agent-parrot", "mtdbadger", "tolet-michaelgate", "temple-gardens", "tolet-carline-road", "raf-waddington", "st-catherines", "brayford-way", "water-tower", "east-gate", "tolet-north-road", "lindum-sports", "roman-wall", "hmp-lincoln", "titanic-works", "pyewipe-inn", "west-common", "canwick-golf"];
+const LATER_IDS = ["theatre-royal", "mint-wall", "drill-hall", "central-library", "agent-report-card", "cheap-first", "agent-parrot", "mtdbadger", "tolet-michaelgate", "temple-gardens", "tolet-carline-road", "raf-waddington", "st-catherines", "brayford-way", "water-tower", "east-gate", "tolet-north-road", "lindum-sports", "roman-wall", "hmp-lincoln", "titanic-works", "pyewipe-inn", "west-common", "canwick-golf", "carholme-golf"];
 LATER_IDS.push("lincs-life"); // the Museum of Lincolnshire Life came later too
 // (a few of the first lot landed in Brayford Pool itself)
 const inPool = (x: number, z: number) => {
@@ -2512,7 +2561,7 @@ export const TREES: [number, number, number][] = (() => {
     }
   }
   // the streets down to Sincil Bank came later: the trees already there stay put, bar any in their way
-  return [...out.filter(([x, z]) => !nearSincil(x, z, 2) && !nearTritton(x, z, 2) && !nearAirfield(x, z, 3.5) && !nearEmergency(x, z, 2) && !nearCastleStreets(x, z, 2) && !nearMinsterMore(x, z, 2) && !nearWestParade(x, z, 2) && !nearEastStreets(x, z, 2) && !nearNewport(x, z, 2) && !nearMichael(x, z, 2) && Math.hypot(x - ST_CATHERINES.x, z - ST_CATHERINES.z) > ST_CATHERINES.edge + 2 && !nearBrayfordWay(x, z, 2) && !nearCarholme(x, z, 2) && !nearWestEnd(x, z, 2) && !inPool(x, z) && !inTempleGardens(x, z, 1.5) && !nearLater(x, z, 3.5) && !nearIbcc(x, z, 3.5) && !nearGolf(x, z, 2) && !nearFarm(x, z, 2.5)), ...YARD_TREES, ...NEWPORT_TREES, ...westCommonTrees()];
+  return [...out.filter(([x, z]) => !nearSincil(x, z, 2) && !nearTritton(x, z, 2) && !nearAirfield(x, z, 3.5) && !nearEmergency(x, z, 2) && !nearCastleStreets(x, z, 2) && !nearMinsterMore(x, z, 2) && !nearWestParade(x, z, 2) && !nearEastStreets(x, z, 2) && !nearNewport(x, z, 2) && !nearMichael(x, z, 2) && Math.hypot(x - ST_CATHERINES.x, z - ST_CATHERINES.z) > ST_CATHERINES.edge + 2 && !nearBrayfordWay(x, z, 2) && !nearCarholme(x, z, 2) && !nearWestEnd(x, z, 2) && !inPool(x, z) && !inTempleGardens(x, z, 1.5) && !nearLater(x, z, 3.5) && !nearIbcc(x, z, 3.5) && !nearGolf(x, z, 2) && !nearFarm(x, z, 2.5)), ...YARD_TREES, ...NEWPORT_TREES, ...westCommonTrees(), ...carholmeGolfTrees()];
 })();
 
 const circles = [...TREES.map(([cx, cz, s]) => ({ cx, cz, r: 0.7 * s + 0.5 })), ...WOOD_CIRCLES];
