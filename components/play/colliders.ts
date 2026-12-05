@@ -1603,8 +1603,6 @@ export const CARHOLME = {
   // Lincoln it stands at the town end of the common, on the far side of the road from the course, between the Pyewipe's
   // car park and Brayford Way.
   stand: { x: -111.5, z: -45, w: 24, d: 7.4 },
-  // the golf course between the road and the Fossdyke, west of the Pyewipe (the real one lies south-west of the road)
-  golf: { x0: -183, x1: -167.5, z0: -48, z1: -34 },
   // the old course: an oval of worn turf with the winning post on its south side, in the common's own middle
   course: { x: commonPlace.x, z: commonPlace.z, rx: 30, rz: 6.2 },
 };

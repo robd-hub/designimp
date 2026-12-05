@@ -322,29 +322,6 @@ function Grandstand({ x, z }: { x: number; z: number }) {
   );
 }
 
-// Carholme golf course in miniature (world coordinates via the offset): mown fairways, two greens with their flags, a tee
-// and a bunker. Not solid; the real course is bigger and lies south-west of the road towards the Fossdyke.
-function GolfCourse({ x, z }: { x: number; z: number }) {
-  const G = C.golf;
-  const flag = (gx: number, gz: number) => (
-    <group position={[gx, 0, gz]}>
-      <Part geometry={geo.cyl(2.2, 2.2, 0.06, 20)} color={0x4aa84a} outline={0} shadow={false} position-y={0.05} />
-      <Part geometry={geo.cyl(0.04, 0.04, 2.2, 6)} color={WHITE} outline={0.02} position-y={1.1} />
-      <Part geometry={geo.box(0.7, 0.4, 0.03)} color={0xc0392b} outline={0.02} position={[0.38, 2, 0]} />
-    </group>
-  );
-  return (
-    <group position={[x, 0, z]} raycast={() => null}>
-      <Part geometry={geo.box(5, 0.04, G.z1 - G.z0 - 3)} color={0x6cc35f} outline={0} shadow={false} position={[G.x0 + 3.5, 0.03, (G.z0 + G.z1) / 2]} />
-      <Part geometry={geo.box(G.x1 - G.x0 - 6, 0.04, 4.4)} color={0x6cc35f} outline={0} shadow={false} position={[(G.x0 + G.x1) / 2 + 1, 0.035, G.z1 - 3]} />
-      {flag(G.x0 + 3.5, G.z0 + 2.4)}
-      {flag(G.x1 - 2.6, G.z1 - 3)}
-      <Part geometry={geo.box(2, 0.12, 1.4)} color={0x3f9a43} outline={0.02} shadow={false} position={[G.x0 + 3.5, 0.06, G.z1 - 2]} />
-      <Part geometry={geo.cyl(1, 1, 0.05, 14)} color={0xead9a6} outline={0} shadow={false} position={[G.x1 - 5.5, 0.045, G.z1 - 5]} scale={[1.4, 1, 0.8]} />
-    </group>
-  );
-}
-
 export function WestCommon({ p, font, reduce }: { p: Place; font: string; reduce?: boolean }) {
   const sign = useSign(p.name, "#1f3d2a", font);
   const hw = p.w / 2,
@@ -358,6 +335,7 @@ export function WestCommon({ p, font, reduce }: { p: Place; font: string; reduce
     CARHOLME_BOXES.forEach((b, i) => EXTRA_BOXES.set(`${p.id}-stand${i}`, b));
     return () => void CARHOLME_BOXES.forEach((_, i) => EXTRA_BOXES.delete(`${p.id}-stand${i}`));
   }, [p.id]);
+  const gx = hw - 5; // the golf green, at the east end
   return (
     <group position={[p.x, 0, p.z]} {...placeEvents(p)}>
       {/* the old course: a ring of worn turf, an inner rail of white posts, and the winning post on the near side */}
@@ -371,8 +349,12 @@ export function WestCommon({ p, font, reduce }: { p: Place; font: string; reduce
       </group>
       {/* a footpath across the common from the road to the course */}
       <Part geometry={geo.box(1.8, 0.05, hd - K.rz + 0.6)} color={PATH} outline={0} shadow={false} position={[-hw + 22, 0.03, -hd + (hd - K.rz + 0.6) / 2]} />
-      {/* the golf course, over the road between it and the Fossdyke, west of the Pyewipe */}
-      <GolfCourse x={-p.x} z={-p.z} />
+      {/* a golf green at the east end, with its flag */}
+      <Part geometry={geo.cyl(2.6, 2.6, 0.06, 20)} color={0x4aa84a} outline={0} shadow={false} position={[gx, 0.04, -2]} />
+      <group position={[gx, 0, -2]}>
+        <Part geometry={geo.cyl(0.04, 0.04, 2.2, 6)} color={WHITE} outline={0.02} position-y={1.1} />
+        <Part geometry={geo.box(0.7, 0.4, 0.03)} color={0xc0392b} outline={0.02} position={[0.38, 2, 0]} />
+      </group>
       {/* the common's sign, on two posts by the road */}
       <group position={[-hw + 9, 0, hd - 0.6]}>
         {[-1.3, 1.3].map((s) => (
