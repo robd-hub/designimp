@@ -1280,8 +1280,8 @@ function groundCrossings(from: [number, number], to: [number, number]): [number,
   const wa = inWaddington(from),
     wb = inWaddington(to);
   if (wa && wb) return insideWaddington([from, to]).slice(1, -1);
-  if (wa) return [...insideWaddington([from, WAD_IN]).slice(1), WAD_OUT, ...groundCrossings(WAD_OUT, to)];
-  if (wb) return [...groundCrossings(from, WAD_OUT), WAD_OUT, ...insideWaddington([WAD_IN, to]).slice(0, -1)];
+  if (wa) return [...insideWaddington([from, WAD_IN]).slice(1), ...[...CHECKPOINT].reverse(), WAD_OUT, ...groundCrossings(WAD_OUT, to)];
+  if (wb) return [...groundCrossings(from, WAD_OUT), WAD_OUT, ...CHECKPOINT, ...insideWaddington([WAD_IN, to]).slice(0, -1)];
   // into or out of the Arboretum: by way of its gates, and the rest of the walk from or to just outside them
   if (inPark(to) && !inPark(from)) return [...groundCrossings(from, PARK_OUT), PARK_OUT, ...throughPark([PARK_OUT, to]).slice(1, -1)];
   if (inPark(from) && !inPark(to)) return [...throughPark([from, PARK_OUT]).slice(1), ...groundCrossings(PARK_OUT, to)];
@@ -1395,9 +1395,15 @@ export const WADDINGTON = {
     { x: -20.5, z: -31 },
     { x: -18.6, z: -26.5 },
     { x: -18.6, z: -9 },
-    { x: -21.9, z: -2.4 },
+    { x: -21.9, z: -7.4 },
   ],
-  cars: Array.from({ length: 6 }, (_, i) => ({ x: -20 + (i % 3) * 2.6, z: -6.4 + Math.floor(i / 3) * 3 })),
+  cars: Array.from({ length: 6 }, (_, i) => ({ x: -20 + (i % 3) * 2.6, z: -12.4 + Math.floor(i / 3) * 3 })), // north of the entrance lane
+  // The checkpoint just inside the gate: three concrete chicane blocks that make the way in an S-bend (south of the
+  // first, north of the second, south of the third), a second barrier at the end of the bend and its guard hut.
+  chicane: [lbox(-20.6, -3.85, 1.2, 3.6), lbox(-17.2, -1.05, 1.2, 3.6), lbox(-13.8, -3.85, 1.2, 3.6)],
+  lane: { x0: -22.3, x1: -10.5, z0: -5.8, z1: 0.9 }, // low walls along both sides of the checkpoint lane (hangar 1 starts at z 1.5, so it sits north of the gate's middle)
+  barrier2: { x: -11.5, z0: -5.65, z1: 0.75 },
+  hut: { x: -11.5, z: -7.3, w: 2.6, d: 2.4 },
 };
 const WD = WADDINGTON;
 // the solid parts, in the place's own coordinates: the fence (open at the gate), the buildings, the cars and the aircraft
@@ -1412,11 +1418,17 @@ const WAD_FENCE: LBox[] = [
 const WAD_SOLID: LBox[] = [
   ...WD.hangars.map((h) => lbox(h.x, h.z, h.w, h.d)),
   lbox(WD.tower.x, WD.tower.z, WD.tower.w, WD.tower.d),
+  lbox(WD.hut.x, WD.hut.z, WD.hut.w, WD.hut.d),
   ...WD.cars.map((c) => lbox(c.x, c.z, 1.4, 2.6)),
   lbox(WD.awacs.x, WD.awacs.z - 0.5, 2.2, 19),
   ...[-5.6, -2.8, 2.8, 5.6].map((dx) => lbox(WD.awacs.x + dx, WD.awacs.z + 0.4 - Math.abs(dx) * 0.35, 1, 2)),
   lbox(WD.protector.x, WD.protector.z, 5, 0.9),
   ...WD.kit.map((k) => lbox(k.x, k.z, k.w, k.d)),
+];
+// the chicane blocks and the low walls along the checkpoint lane: solid, but walks go through the lane by CHECKPOINT
+const WAD_LANE: LBox[] = [
+  ...WD.chicane,
+  ...[WD.lane.z0, WD.lane.z1].map((z) => lbox((WD.lane.x0 + WD.lane.x1) / 2, z, WD.lane.x1 - WD.lane.x0, 0.3)),
 ];
 // the Typhoons on their pads: solid while they're parked, and planned round always
 const WAD_JETS: LBox[] = WD.typhoons.map((t) => lbox(t.x, t.z, 6.6, 4.6));
@@ -1432,12 +1444,14 @@ export const wadAirside = (x: number, z: number, pad = 0) =>
 const wadJetAt = (x: number, z: number) =>
   WAD_JETS.some((b) => x > wadPlace.x + b.x0 && x < wadPlace.x + b.x1 && z > wadPlace.z + b.z0 && z < wadPlace.z + b.z1);
 const wadWorld = (b: LBox): LBox => ({ x0: wadPlace.x + b.x0, x1: wadPlace.x + b.x1, z0: wadPlace.z + b.z0, z1: wadPlace.z + b.z1 });
-export const WAD_BOXES = [...WAD_FENCE, lbox(WD.guard.x, WD.guard.z, WD.guard.w, WD.guard.d), ...WAD_SOLID].map(wadWorld);
+export const WAD_BOXES = [...WAD_FENCE, lbox(WD.guard.x, WD.guard.z, WD.guard.w, WD.guard.d), ...WAD_LANE, ...WAD_SOLID].map(wadWorld);
 const WAD_INSIDE = [...WAD_SOLID, ...WAD_JETS].map(wadWorld);
 const inWaddington = ([x, z]: [number, number]) => Math.abs(x - wadPlace.x) < WD.hw && Math.abs(z - wadPlace.z) < WD.hd;
 // just outside the gate on Canwick Road's pavement, and just inside it
 const WAD_OUT: [number, number] = [wadPlace.x - WD.hw - 2.2, wadPlace.z],
-  WAD_IN: [number, number] = [wadPlace.x - WD.hw + 1.5, wadPlace.z];
+  WAD_IN: [number, number] = [wadPlace.x - WD.hw + 13, wadPlace.z - 0.65];
+// the way in through the checkpoint: the S-bend round the chicane blocks, then out past the second barrier
+const CHECKPOINT: [number, number][] = [[-21.7, -0.65], [-20.6, -0.65], [-19, -2.5], [-17.2, -4.25], [-15.5, -2.5], [-13.8, -0.65], [-12.2, -0.65]].map(([x, z]) => [wadPlace.x + x, wadPlace.z + z]);
 // (a few times over, as the way round one thing can cut across another)
 const wadPass = (route: [number, number][]) => WAD_INSIDE.reduce((acc, b) => aroundBox(acc, b, 0.9), route);
 const insideWaddington = (route: [number, number][]) => untangle(wadPass(wadPass(wadPass(route))));
