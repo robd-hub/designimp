@@ -4,7 +4,8 @@ export const BOUND = 100; // the west edge of the map, well out past the univers
 export const EAST = 140; // the east edge, well out past the cathedral's long east end, with the Arboretum out along Monks Road
 export const MID_X = (EAST - BOUND) / 2; // the map's centre line, east to west
 export const SOUTH = 168; // the south road runs a long way down, past rows of shops and houses to Sincil Bank and RAF Scampton
-export const NORTH = -164; // the map runs further north, up the hill to the cathedral and castle
+export const NORTH = -164; // the town's old north edge: its streets, terraces and trees are laid out from here
+export const MAP_NORTH = -192; // the map now runs further north, out into open country past Newport Arch (Lindum Sports Club's ground)
 
 // Small seeded random so the town is laid out the same on every visit.
 export function seeded(seed: number) {
@@ -438,6 +439,8 @@ export const APPROACH: Record<string, [number, number][]> = {
   "mint-wall": [[0, WESTGATE.z]],
   // up Bailgate to the top of Castle Square, then east to the open ground by the Exchequer Gate's north stub
   "east-gate": [[0, -145], [25, -145]],
+  // the same way along, then east to the gate on the south side of Lindum Sports Club's ground, well north of the arch
+  "lindum-sports": [[0, -156], [42, -156]],
   // over the east footbridge and up the path to the library's steps, rather than straight at it past Waterside
   "central-library": [[EAST_PATH_X, -34.5]],
   // up the castle footpath, west along the path to The Lawn, up Union Road and along Westgate to the mill
@@ -2007,30 +2010,11 @@ function aroundDyke(route: [number, number][]) {
   return out;
 }
 
-// The open country north of Newport Arch (NorthFields.tsx): three allotment plots with a shed each, and a fenced field of
-// sheep beyond. The sheds and the fence are solid; the sheep wander inside the fence, out of reach.
-export const NORTH_FIELDS = {
-  plot: { w: 4.5, d: 4.5 },
-  plots: [-161, -156, -151].map((z) => ({ x: 16, z })),
-  sheep: { x0: 24, x1: 46, z0: -163, z1: -148 },
-  flock: 7,
-};
-const NF_BOXES = [
-  ...NORTH_FIELDS.plots.map((p) => ({ x0: p.x + NORTH_FIELDS.plot.w / 2 - 1.6, x1: p.x + NORTH_FIELDS.plot.w / 2 - 0.2, z0: p.z + NORTH_FIELDS.plot.d / 2 - 1.35, z1: p.z + NORTH_FIELDS.plot.d / 2 + 0.05 })),
-  ...(() => {
-    const f = NORTH_FIELDS.sheep;
-    return [
-      { x0: f.x0 - 0.1, x1: f.x1 + 0.1, z0: f.z0 - 0.1, z1: f.z0 + 0.1 },
-      { x0: f.x0 - 0.1, x1: f.x1 + 0.1, z0: f.z1 - 0.1, z1: f.z1 + 0.1 },
-      { x0: f.x0 - 0.1, x1: f.x0 + 0.1, z0: f.z0, z1: f.z1 },
-      { x0: f.x1 - 0.1, x1: f.x1 + 0.1, z0: f.z0, z1: f.z1 },
-    ];
-  })(),
-];
-const NF_AREA = { x0: 13, x1: 48, z0: NORTH, z1: -144 }; // kept clear of trees
+// Lindum Sports Club's ground north of Newport Arch (CricketGround.tsx) keeps its own solid parts in EXTRA_BOXES.
+const NF_AREA = { x0: 11, x1: 76, z0: NORTH, z1: -143 }; // kept clear of trees
 
 // The seasonal market adds its own solid parts while it's in town (MoreLandmarks.tsx).
-const boxes = PLACES.filter((p) => !["tank", "gate", "arch", "market", "gatehouse", "lawn", "retailpark"].includes(p.kind ?? "shop")).flatMap((p) => {
+const boxes = PLACES.filter((p) => !["tank", "gate", "arch", "market", "gatehouse", "lawn", "retailpark", "cricket"].includes(p.kind ?? "shop")).flatMap((p) => {
   const f = footprint(p);
   if (p.kind === "lot") {
     // only the signboard at the back of the plot is solid
@@ -2072,7 +2056,7 @@ const boxes = PLACES.filter((p) => !["tank", "gate", "arch", "market", "gatehous
     return [AIRFIELD.hangar, AIRFIELD.tower, AIRFIELD.heritage, AIRFIELD.guard, ...cars, ...AIRFIELD_FENCE].map((b) => toWorld(p, b));
   }
   return [{ x0: f.x0 - 0.4, x1: f.x1 + 0.4, z0: f.z0 - 0.4, z1: f.z1 + 0.4 }];
-}).concat(HOUSES.map((h) => ({ x0: h.x - HOUSE.d / 2, x1: h.x + HOUSE.d / 2, z0: h.z - HOUSE.w / 2, z1: h.z + HOUSE.w / 2 })), SHOPFRONTS.map((h) => ({ x0: h.x - h.deep / 2, x1: h.x + h.deep / 2, z0: h.z - h.len / 2, z1: h.z + h.len / 2 })), STALLS.map((s) => ({ x0: s.x - STALL.w / 2, x1: s.x + STALL.w / 2, z0: s.z - STALL.d / 2, z1: s.z + STALL.d / 2 })), WHARF_BARS.map(barBox), ST_MARKS.units.map(barBox), TERRACES.map(terraceBox), CASTLE_TERRACES.map(terraceBox), WEST_PARADE_TERRACES.map(terraceBox), WEST_END_TERRACES.map(terraceBox), DRURY_FRONTS.map(danesBox), EAST_TERRACES.map(terraceBox), SQUARE_FRONTS.map(frontBox), DANES_FRONTS.map(danesBox), MICHAEL_FRONTS.map(danesBox), TRITTON_BOXES, STONEBOW_PIERS, NEWPORT_PIERS, EXCHEQUER_BOXES, MINSTER.south.map(yardBox), [...MINSTER.closeWest, MINSTER.deanery, MINSTER.chancery, ...MINSTER.east].map(yardBox), RIVER_BOXES, WITHAM_BOXES, RAIL_FENCES, STATION_BOXES, DYKE_BOXES, NF_BOXES);
+}).concat(HOUSES.map((h) => ({ x0: h.x - HOUSE.d / 2, x1: h.x + HOUSE.d / 2, z0: h.z - HOUSE.w / 2, z1: h.z + HOUSE.w / 2 })), SHOPFRONTS.map((h) => ({ x0: h.x - h.deep / 2, x1: h.x + h.deep / 2, z0: h.z - h.len / 2, z1: h.z + h.len / 2 })), STALLS.map((s) => ({ x0: s.x - STALL.w / 2, x1: s.x + STALL.w / 2, z0: s.z - STALL.d / 2, z1: s.z + STALL.d / 2 })), WHARF_BARS.map(barBox), ST_MARKS.units.map(barBox), TERRACES.map(terraceBox), CASTLE_TERRACES.map(terraceBox), WEST_PARADE_TERRACES.map(terraceBox), WEST_END_TERRACES.map(terraceBox), DRURY_FRONTS.map(danesBox), EAST_TERRACES.map(terraceBox), SQUARE_FRONTS.map(frontBox), DANES_FRONTS.map(danesBox), MICHAEL_FRONTS.map(danesBox), TRITTON_BOXES, STONEBOW_PIERS, NEWPORT_PIERS, EXCHEQUER_BOXES, MINSTER.south.map(yardBox), [...MINSTER.closeWest, MINSTER.deanery, MINSTER.chancery, ...MINSTER.east].map(yardBox), RIVER_BOXES, WITHAM_BOXES, RAIL_FENCES, STATION_BOXES, DYKE_BOXES);
 
 const HIGH_STREET = { x0: -HIGH_ST, x1: HIGH_ST, z0: hill.z1, z1: -4.3 };
 const onRoad = (x: number, z: number) =>
@@ -2104,7 +2088,7 @@ const nearBuilding = (x: number, z: number, pad: number) =>
 const OLD_BOUND = 76;
 const EMERGENCY_IDS = ["fire-station", "ambulance-station"];
 // The Theatre Royal, the Mint Wall, the Drill Hall, the Central Library, the two Labs shops, Agent Parrot and MTDbadger, and Michaelgate's plot came later still.
-const LATER_IDS = ["theatre-royal", "mint-wall", "drill-hall", "central-library", "agent-report-card", "cheap-first", "agent-parrot", "mtdbadger", "tolet-michaelgate", "temple-gardens", "tolet-carline-road", "raf-waddington", "st-catherines", "brayford-way", "water-tower", "east-gate", "tolet-north-road"];
+const LATER_IDS = ["theatre-royal", "mint-wall", "drill-hall", "central-library", "agent-report-card", "cheap-first", "agent-parrot", "mtdbadger", "tolet-michaelgate", "temple-gardens", "tolet-carline-road", "raf-waddington", "st-catherines", "brayford-way", "water-tower", "east-gate", "tolet-north-road", "lindum-sports"];
 LATER_IDS.push("lincs-life"); // the Museum of Lincolnshire Life came later too
 // (a few of the first lot landed in Brayford Pool itself)
 const inPool = (x: number, z: number) => {
@@ -2181,7 +2165,7 @@ export function blocked(x: number, z: number, barrier = true, level = WALL_WALK.
 function groundBlocked(x: number, z: number, barrier: boolean) {
   if (barrier && atBarrier(x, z)) return true;
   if (AIRFIELD_STATE.parked && x > STAND_BOX.x0 && x < STAND_BOX.x1 && z > STAND_BOX.z0 && z < STAND_BOX.z1) return true;
-  if (x < -BOUND || x > EAST || z > SOUTH || z < NORTH) return true;
+  if (x < -BOUND || x > EAST || z > SOUTH || z < MAP_NORTH) return true;
   if (Math.hypot(x - ROUNDABOUT.x, z - ROUNDABOUT.z) < ROUNDABOUT.island) return true;
   if (Math.hypot(x - ST_CATHERINES.x, z - ST_CATHERINES.z) < ST_CATHERINES.island) return true;
   for (const c of circles) if (Math.hypot(x - c.cx, z - c.cz) < c.r) return true;

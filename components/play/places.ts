@@ -5,7 +5,7 @@ export type PlaceItem = { title: string; detail: string; href?: string; image?: 
 export type Place = {
   id: string;
   // defaults to shop; tank is drawn on its roundabout; lots open the mockup form
-  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower" | "romangate" | "museum";
+  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower" | "romangate" | "museum" | "cricket";
   name: string; // shown on the building sign
   kicker: string;
   nav?: string; // label in the "Go to" list, when the kicker is too long
@@ -520,7 +520,7 @@ export const PLACES: Place[] = [
     name: "To Let",
     kicker: "Shop to let beyond Newport Arch",
     nav: "To let (north road)",
-    // just north of Newport Arch on the east side of the road, its front onto the road, with the allotments and sheep behind
+    // just north of Newport Arch on the east side of the road, its front onto the road, with the cricket ground behind
     x: 8.5,
     z: -158,
     w: 5.2,
@@ -531,7 +531,7 @@ export const PLACES: Place[] = [
     roofType: "flat",
     rot: -Math.PI / 2,
     intro: [
-      "A shop on the north road, just beyond Newport Arch, with allotments and a field of sheep behind it. Tell me a little about your business and I'll design a free mockup of your new website before you spend a penny.",
+      "A shop on the north road, just beyond Newport Arch, with Lindum Sports Club's cricket ground behind it. Tell me a little about your business and I'll design a free mockup of your new website before you spend a penny.",
     ],
     link: { href: "/get-started", label: "Open the full form" },
   },
@@ -1504,6 +1504,27 @@ export const PLACES: Place[] = [
     intro: [
       "The Museum of Lincolnshire Life is on Burton Road, up the hill from the castle. It fills the old Victorian barracks of the Royal North Lincoln Militia, built in 1857.",
       "It tells the story of everyday life in the county: shops, farms, kitchens and schoolrooms from the last couple of centuries. Lincoln also built the world's first tanks, in 1916, and there is one parked out front in that spirit.",
+    ],
+  },
+  {
+    id: "lindum-sports",
+    kind: "cricket",
+    name: "Lindum Sports Club Ground",
+    kicker: "Newport",
+    nav: "Lindum Sports Club",
+    // east of the north road, well north of Newport Arch, on the strip of map added for it: the whole fenced ground, pavilion at its west end and the oval beyond
+    x: 42,
+    z: -175,
+    w: 60,
+    d: 30,
+    h: 0,
+    wall: 0x68b256,
+    roof: 0x7a3b2e,
+    roofType: "flat",
+    rot: 0,
+    intro: [
+      "Lindum Sports Club has its ground out on Newport, the road north of the Roman arch, where the town gives way to open country. Cricket is played on the square in the middle, with the pavilion to watch from.",
+      "Here it is stylised: the pitch, the players and the pavilion are made up, not copies of the real ones.",
     ],
   },
   {
