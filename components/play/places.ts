@@ -452,6 +452,7 @@ export const PLACES: Place[] = [
       "Waterside is Lincoln's riverside shopping centre, on the north bank of the Witham a minute's walk east of High Bridge and the Stonebow.",
       "Shops under one roof, right on the water, looking across the river towards Cornhill.",
     ],
+    link: { href: "https://www.visitlincoln.com/listing/waterside-shopping-centre/95729101/", label: "Waterside Shopping Centre on Visit Lincoln", external: true },
   },
   {
     id: "tolet-west",
@@ -1088,6 +1089,7 @@ export const PLACES: Place[] = [
       "Newport Arch was the north gate of Roman Lincoln, built in the third century AD at the top of what is now Bailgate.",
       "It's the oldest arch in Britain that traffic still passes under, and the little side arch for people on foot has survived alongside it.",
     ],
+    link: { href: "https://www.visitlincoln.com/listing/newport-arch/96713101/", label: "Newport Arch on Visit Lincoln", external: true },
   },
   {
     id: "east-gate",
@@ -1688,6 +1690,7 @@ export const PLACES: Place[] = [
       "RAF Waddington, a few miles south of Lincoln, is one of the RAF's main stations: home to its spy planes, the intelligence, surveillance and reconnaissance aircraft, and since 2022 to the Red Arrows.",
       "Walk in through the gate. The big jet with the radar dish on its back is an AWACS, the kind of airborne early warning plane Waddington flew for decades. Two visiting Eurofighter Typhoons wait outside the hangars, and every so often take off as a pair for a loop round the city. Down at the end is a Protector, the RAF's long-range drone, which flies from here.",
     ],
+    link: { href: "https://www.visitlincoln.com/listing/raf-waddington/96703101/", label: "RAF Waddington on Visit Lincoln", external: true },
   },
   {
     id: "ibcc",
