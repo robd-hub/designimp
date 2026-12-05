@@ -207,11 +207,17 @@ function HorseAt({ h, reduce }: { h: Horse; reduce: boolean }) {
 // The grandstand, after the real one: a long, low, open-fronted stand with a pale grey-white pitched roof and a small gabled
 // pediment (with a round window) over the middle, carried on a row of slender dark blue-green iron columns, raked seating in
 // shadow behind. A little two-storey stone block with an arched window sits at the east end, with a lower brick outbuilding
-// behind. Out in front: a white railing, a tall white ticket board and a lamp post; the Pyewipe's car park is next door to the west.
+// behind. Out in front: a white railing, a tall white ticket board and a lamp post, and a little car park beside it to the west.
 const IRON = 0x2f5a52;
 const ROOF = 0xdcdfdc;
 const STONE = 0xd9c58a;
 const COLS = 10;
+// the cars in the car park: offset west of the stand's west end, and colour
+const CARS: [number, number][] = [
+  [-6, 0xb8322b],
+  [-3.8, 0x2f4a8c],
+  [-1.6, 0xe9e6df],
+];
 function Grandstand({ x, z }: { x: number; z: number }) {
   const S = C.stand;
   const front = -S.d / 2;
@@ -318,6 +324,14 @@ function Grandstand({ x, z }: { x: number; z: number }) {
       {/* a lamp post by the railing */}
       <Part geometry={geo.cyl(0.07, 0.09, 4.5, 6)} color={POLE} outline={0.03} position={[-S.w / 2 - 5.5, 2.25, front - 0.4]} />
       <Part geometry={geo.sphere(0.28)} color={LAMP} outline={0.04} position={[-S.w / 2 - 5.5, 4.6, front - 0.4]} />
+      {/* the stand's own little car park, beside it to the west, with a few cars parked nose in */}
+      <Part geometry={geo.box(7.2, 0.04, 6.4)} color={0x8d8a92} outline={0} shadow={false} position={[-S.w / 2 - 3.8, 0.03, 0.2]} />
+      {CARS.map(([dx, col]) => (
+        <group key={dx} position={[-S.w / 2 + dx, 0, 1.2]}>
+          <Part geometry={geo.box(1.1, 0.7, 2.2)} color={col} outline={0.03} position-y={0.55} />
+          <Part geometry={geo.box(1, 0.5, 1.1)} color={0x2b3640} outline={0.03} position={[0, 1.1, 0.1]} />
+        </group>
+      ))}
     </group>
   );
 }
@@ -368,8 +382,6 @@ export function WestCommon({ p, font, reduce }: { p: Place; font: string; reduce
       ))}
       {/* the racecourse grandstand, over the road to the south */}
       <Grandstand x={C.stand.x - p.x} z={C.stand.z - p.z} />
-      {/* a bench on the stand's forecourt */}
-      <Part geometry={geo.box(1.6, 0.1, 0.5)} color={0x8a5a33} outline={0.02} position={[C.stand.x - p.x - C.stand.w / 2 - 1.5, 0.45, C.stand.z - p.z + 1]} />
     </group>
   );
 }

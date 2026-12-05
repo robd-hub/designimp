@@ -1607,6 +1607,8 @@ export const CARHOLME = {
   course: { x: commonPlace.x, z: commonPlace.z, rx: 30, rz: 6.2 },
 };
 export const CARHOLME_BOXES = [{ x0: CARHOLME.stand.x - CARHOLME.stand.w / 2, x1: CARHOLME.stand.x + CARHOLME.stand.w / 2, z0: CARHOLME.stand.z - CARHOLME.stand.d / 2, z1: CARHOLME.stand.z + CARHOLME.stand.d / 2 },
+  // the cars in the little car park beside it to the west (WestCommon.tsx)
+  { x0: CARHOLME.stand.x - CARHOLME.stand.w / 2 - 6.6, x1: CARHOLME.stand.x - CARHOLME.stand.w / 2 - 1, z0: CARHOLME.stand.z + 0.1, z1: CARHOLME.stand.z + 2.3 },
   // the brick outbuilding behind the stone block at the east end
   { x0: CARHOLME.stand.x + CARHOLME.stand.w / 2 - 3.9, x1: CARHOLME.stand.x + CARHOLME.stand.w / 2 - 0.5, z0: CARHOLME.stand.z + CARHOLME.stand.d / 2, z1: CARHOLME.stand.z + CARHOLME.stand.d / 2 + 2.6 },
 ];
