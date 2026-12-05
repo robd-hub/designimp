@@ -336,6 +336,7 @@ const MILL_DOOR = doorAt("ellis-mill"),
   TOWER_DOOR = doorAt("water-tower"),
   ARBORETUM_DOOR = doorAt("arboretum"),
   IBCC_DOOR = doorAt("ibcc"),
+  GOLF_DOOR = doorAt("canwick-golf"),
   WADDINGTON_GATE = doorAt("raf-waddington"),
   MARKET_DOOR = doorAt("christmas-market"),
   LAWN_DOOR = doorAt("the-lawn");
@@ -359,7 +360,7 @@ const CANWICK_EAST = footprint(PLACES.find((p) => p.kind === "flyover")!).x1;
 export const LANDMARK_PATHS = [
   { x0: MILL_DOOR.x - 1, x1: MILL_DOOR.x + 1, z0: MILL_DOOR.z - 0.6, z1: WESTGATE.z - WESTGATE.half }, // the mill's yard, off Westgate
   { x0: LAWN_DOOR.x - 1, x1: PATH_X - 1, z0: LAWN_PATH_Z - 1, z1: LAWN_PATH_Z + 1 }, // west off the castle footpath to The Lawn's gate
-  { x0: CANWICK_EAST, x1: IBCC_DOOR.x + 1, z0: IBCC_DOOR.z - 1, z1: IBCC_DOOR.z + 1 }, // east off Canwick Road to the Bomber Command Centre
+  { x0: CANWICK_EAST, x1: GOLF_DOOR.x + 1, z0: IBCC_DOOR.z - 1, z1: IBCC_DOOR.z + 1 }, // east off Canwick Road to the Bomber Command Centre, and on to the golf course's gate (the golf door is level with it)
 ];
 // Lindum Hill: the steep road up the east side of the hill. Broadgate brings it up from the main road, over the Witham on
 // a road bridge and past the Arboretum's gates where Monks Road comes in; from there it climbs north past the Usher Gallery's east end,
@@ -436,6 +437,8 @@ const BW_FOOT: [number, number] = [BW_TANK.x - 8.2 * Math.SQRT1_2, BW_TANK.z - 8
 export const APPROACH: Record<string, [number, number][]> = {
   // down Canwick Road to level with its path, then east along it
   ibcc: [[CANWICK_EAST - 1.5, IBCC_DOOR.z], [CANWICK_EAST + 1, IBCC_DOOR.z]],
+  // the same path takes the golf course's gate, a little further on
+  "canwick-golf": [[CANWICK_EAST - 1.5, GOLF_DOOR.z], [CANWICK_EAST + 1, GOLF_DOOR.z]],
   // and the same to RAF Waddington's gate
   "raf-waddington": [[CANWICK_EAST - 1.5, WADDINGTON_GATE.z], [CANWICK_EAST + 0.6, WADDINGTON_GATE.z]],
   // up Bailgate to the corner of Westgate, then west along it to the wall
@@ -2181,7 +2184,7 @@ function aroundDyke(route: [number, number][]) {
 const NF_AREA = { x0: 11, x1: 76, z0: NORTH, z1: -143 }; // kept clear of trees
 
 // The seasonal market adds its own solid parts while it's in town (MoreLandmarks.tsx).
-const boxes = PLACES.filter((p) => !["tank", "gate", "arch", "market", "gatehouse", "lawn", "retailpark", "cricket", "countrypark", "common"].includes(p.kind ?? "shop")).flatMap((p) => {
+const boxes = PLACES.filter((p) => !["tank", "gate", "arch", "market", "gatehouse", "lawn", "retailpark", "cricket", "countrypark", "common", "golf"].includes(p.kind ?? "shop")).flatMap((p) => {
   const f = footprint(p);
   if (p.kind === "lot") {
     // only the signboard at the back of the plot is solid
@@ -2256,7 +2259,7 @@ const nearBuilding = (x: number, z: number, pad: number) =>
 const OLD_BOUND = 76;
 const EMERGENCY_IDS = ["fire-station", "ambulance-station"];
 // The Theatre Royal, the Mint Wall, the Drill Hall, the Central Library, the two Labs shops, Agent Parrot and MTDbadger, and Michaelgate's plot came later still.
-const LATER_IDS = ["theatre-royal", "mint-wall", "drill-hall", "central-library", "agent-report-card", "cheap-first", "agent-parrot", "mtdbadger", "tolet-michaelgate", "temple-gardens", "tolet-carline-road", "raf-waddington", "st-catherines", "brayford-way", "water-tower", "east-gate", "tolet-north-road", "lindum-sports", "roman-wall", "hmp-lincoln", "titanic-works", "pyewipe-inn", "west-common"];
+const LATER_IDS = ["theatre-royal", "mint-wall", "drill-hall", "central-library", "agent-report-card", "cheap-first", "agent-parrot", "mtdbadger", "tolet-michaelgate", "temple-gardens", "tolet-carline-road", "raf-waddington", "st-catherines", "brayford-way", "water-tower", "east-gate", "tolet-north-road", "lindum-sports", "roman-wall", "hmp-lincoln", "titanic-works", "pyewipe-inn", "west-common", "canwick-golf"];
 LATER_IDS.push("lincs-life"); // the Museum of Lincolnshire Life came later too
 // (a few of the first lot landed in Brayford Pool itself)
 const inPool = (x: number, z: number) => {
@@ -2271,6 +2274,9 @@ const nearIbcc = (x: number, z: number, pad: number) => {
   const b = footprint(PLACES.find((p) => p.id === "ibcc")!);
   return x > b.x0 - pad && x < b.x1 + pad && z > b.z0 - pad && z < b.z1 + pad;
 };
+// Canwick Park Golf Course's third hole runs south along the east side of the Bomber Command Centre (CanwickGolf.tsx); no trees there.
+export const GOLF_EXTRA = { x0: 123.5, x1: 139.6, z0: 56, z1: 96.5 };
+const nearGolf = (x: number, z: number, pad: number) => x > GOLF_EXTRA.x0 - pad && x < GOLF_EXTRA.x1 + pad && z > GOLF_EXTRA.z0 - pad && z < GOLF_EXTRA.z1 + pad;
 const OLD_IBCC_PATH = { x0: CANWICK_EAST, x1: 113, z0: 114.2, z1: 116.2 };
 // Ellis Mill stood a little further south, and Bailgate's west shops ran on north past where Westgate now comes in.
 const OLD_MILL = { x0: -65, x1: -59, z0: -155, z1: -149 };
@@ -2351,7 +2357,7 @@ export const TREES: [number, number, number][] = (() => {
     }
   }
   // the streets down to Sincil Bank came later: the trees already there stay put, bar any in their way
-  return [...out.filter(([x, z]) => !nearSincil(x, z, 2) && !nearTritton(x, z, 2) && !nearAirfield(x, z, 3.5) && !nearEmergency(x, z, 2) && !nearCastleStreets(x, z, 2) && !nearMinsterMore(x, z, 2) && !nearWestParade(x, z, 2) && !nearEastStreets(x, z, 2) && !nearNewport(x, z, 2) && !nearMichael(x, z, 2) && Math.hypot(x - ST_CATHERINES.x, z - ST_CATHERINES.z) > ST_CATHERINES.edge + 2 && !nearBrayfordWay(x, z, 2) && !nearCarholme(x, z, 2) && !nearWestEnd(x, z, 2) && !inPool(x, z) && !inTempleGardens(x, z, 1.5) && !nearLater(x, z, 3.5) && !nearIbcc(x, z, 3.5)), ...YARD_TREES, ...NEWPORT_TREES, ...hartsholmeTrees(), ...westCommonTrees()];
+  return [...out.filter(([x, z]) => !nearSincil(x, z, 2) && !nearTritton(x, z, 2) && !nearAirfield(x, z, 3.5) && !nearEmergency(x, z, 2) && !nearCastleStreets(x, z, 2) && !nearMinsterMore(x, z, 2) && !nearWestParade(x, z, 2) && !nearEastStreets(x, z, 2) && !nearNewport(x, z, 2) && !nearMichael(x, z, 2) && Math.hypot(x - ST_CATHERINES.x, z - ST_CATHERINES.z) > ST_CATHERINES.edge + 2 && !nearBrayfordWay(x, z, 2) && !nearCarholme(x, z, 2) && !nearWestEnd(x, z, 2) && !inPool(x, z) && !inTempleGardens(x, z, 1.5) && !nearLater(x, z, 3.5) && !nearIbcc(x, z, 3.5) && !nearGolf(x, z, 2)), ...YARD_TREES, ...NEWPORT_TREES, ...hartsholmeTrees(), ...westCommonTrees()];
 })();
 
 const circles = TREES.map(([cx, cz, s]) => ({ cx, cz, r: 0.7 * s + 0.5 }));
