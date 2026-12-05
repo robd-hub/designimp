@@ -5,7 +5,7 @@ export type PlaceItem = { title: string; detail: string; href?: string; image?: 
 export type Place = {
   id: string;
   // defaults to shop; tank is drawn on its roundabout; lots open the mockup form
-  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower";
+  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower" | "romangate" | "museum";
   name: string; // shown on the building sign
   kicker: string;
   nav?: string; // label in the "Go to" list, when the kicker is too long
@@ -511,6 +511,27 @@ export const PLACES: Place[] = [
     rot: -Math.PI / 2,
     intro: [
       "A shop on Bailgate, the old street between the castle and the cathedral. Tell me a little about your business and I'll design a free mockup of your new website before you spend a penny.",
+    ],
+    link: { href: "/get-started", label: "Open the full form" },
+  },
+  {
+    id: "tolet-north-road",
+    kind: "lot",
+    name: "To Let",
+    kicker: "Shop to let beyond Newport Arch",
+    nav: "To let (north road)",
+    // just north of Newport Arch on the east side of the road, its front onto the road, with the allotments and sheep behind
+    x: 8.5,
+    z: -158,
+    w: 5.2,
+    d: 4,
+    h: 0,
+    wall: 0x3b82c4,
+    roof: 0xffd23f,
+    roofType: "flat",
+    rot: -Math.PI / 2,
+    intro: [
+      "A shop on the north road, just beyond Newport Arch, with allotments and a field of sheep behind it. Tell me a little about your business and I'll design a free mockup of your new website before you spend a penny.",
     ],
     link: { href: "/get-started", label: "Open the full form" },
   },
@@ -1069,6 +1090,27 @@ export const PLACES: Place[] = [
     ],
   },
   {
+    id: "east-gate",
+    kind: "romangate",
+    name: "Roman East Gate",
+    kicker: "Roman remains on Eastgate",
+    nav: "Roman East Gate",
+    // on Eastgate north of the cathedral and east of the top of Bailgate, in the open space beside the Exchequer Gate's north stub
+    x: 30,
+    z: -147,
+    w: 11,
+    d: 6,
+    h: 1.8,
+    wall: 0xd2c7ab,
+    roof: 0xd2c7ab,
+    roofType: "flat",
+    rot: 0,
+    intro: [
+      "The East Gate was the eastern entrance to the Roman fortress and later the colonia of Lindum, where the road to the east left the city. Its two round towers flanked the road through.",
+      "The footings of one tower and a stretch of the Roman wall still show on Eastgate, near the Lincoln Hotel, close to where Roman Lincoln's streets met at the top of the hill. In the game it stands lower and open, beside Minster Yard.",
+    ],
+  },
+  {
     id: "magna-carta",
     kind: "pub",
     name: "The Magna Carta",
@@ -1442,6 +1484,27 @@ export const PLACES: Place[] = [
       "Volunteers restored it as a working mill, and it opens to visitors on selected days.",
     ],
     link: { href: "https://www.lincolnshire.gov.uk/history-heritage/ellis-mill", label: "Find out about Ellis Mill", external: true },
+  },
+  {
+    id: "lincs-life",
+    kind: "museum",
+    name: "Museum of Lincolnshire Life",
+    kicker: "Burton Road",
+    nav: "Lincolnshire Life",
+    // on the west side of Burton Road, just up from Ellis Mill, in place of a run of the road's terraces
+    x: -79.4,
+    z: -157.5,
+    w: 11,
+    d: 7,
+    h: 6,
+    wall: 0xa9553d,
+    roof: 0x4a4a55,
+    roofType: "pitch",
+    rot: Math.PI / 2,
+    intro: [
+      "The Museum of Lincolnshire Life is on Burton Road, up the hill from the castle. It fills the old Victorian barracks of the Royal North Lincoln Militia, built in 1857.",
+      "It tells the story of everyday life in the county: shops, farms, kitchens and schoolrooms from the last couple of centuries. Lincoln also built the world's first tanks, in 1916, and there is one parked out front in that spirit.",
+    ],
   },
   {
     id: "arboretum",
