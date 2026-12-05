@@ -47,85 +47,158 @@ export function CarholmeRoad({ font }: { font: string }) {
   );
 }
 
-// A horse, facing +x: body, four legs, a neck that raises and lowers the head, a tail.
-const COATS: [number, number, number][] = [
-  [0x8a5a33, 0x2b1d14, 0x2b1d14], // bay
-  [0xb8672f, 0xd9a35e, 0xd9a35e], // chestnut
-  [0xe9e6df, 0xcfcac0, 0xcfcac0], // grey
-  [0xf4f0e6, 0x5b3a22, 0x5b3a22], // piebald-ish: white with brown mane
-  [0x3a2c24, 0x1a1412, 0x1a1412], // dark bay
+// A horse, facing +x: a barrel body with chest and rump, four jointed legs, an arched neck that lifts and lowers the head, ears,
+// a mane, forelock and a tail that swishes. Coats vary: bay, chestnut, grey, piebald and a dark bay in a rug; one mare has a foal.
+type Coat = { body: number; mane: number; legs: number; sock?: number; blaze?: boolean; patch?: number; rug?: number; dapple?: number };
+const COATS: Coat[] = [
+  { body: 0x8a5a33, mane: 0x2b1d14, legs: 0x2b1d14, blaze: true }, // bay, black points, white blaze
+  { body: 0xb8672f, mane: 0xe0b06a, legs: 0xb8672f, sock: 0xf6f3ea }, // chestnut, flaxen mane, white socks
+  { body: 0xd9d6cf, mane: 0xa9a59d, legs: 0xc8c4bc, dapple: 0xb7b3ab }, // dapple grey
+  { body: 0xf4f0e6, mane: 0x2b2430, legs: 0xf4f0e6, patch: 0x3a2c28 }, // piebald
+  { body: 0x3a2c24, mane: 0x1a1412, legs: 0x1a1412, rug: 0x3b6ea5 }, // dark bay in a blue rug
+  { body: 0xc9965a, mane: 0x6b4a2a, legs: 0xc9965a, sock: 0xf6f3ea, blaze: true }, // the foal: pale chestnut
+  { body: 0xa8793f, mane: 0x4a331f, legs: 0x4a331f, rug: 0xb8453a }, // golden bay in a red rug
 ];
-type Horse = { x: number; z: number; coat: number; dir: number; reach: number; period: number; phase: number };
+type Horse = { x: number; z: number; coat: number; dir: number; reach: number; period: number; phase: number; size?: number };
 const HORSES: Horse[] = [
   { x: -22, z: 0.5, coat: 0, dir: 0.15, reach: 4.5, period: 70, phase: 0.1 },
   { x: -17.5, z: 3.5, coat: 1, dir: -0.2, reach: 3, period: 56, phase: 2.3 },
+  { x: -17.2, z: 5.2, coat: 5, dir: -0.2, reach: 3, period: 56, phase: 2.45, size: 0.6 }, // her foal, close at her side
   { x: -3, z: 5.5, coat: 2, dir: 0, reach: 4, period: 64, phase: 1.1 },
   { x: 14, z: -5, coat: 3, dir: 0.1, reach: 3.5, period: 60, phase: 4.2 },
   { x: 24, z: 4.5, coat: 4, dir: -0.1, reach: 4, period: 76, phase: 3.3 },
-  { x: 32, z: 1.5, coat: 1, dir: 0.2, reach: 3, period: 58, phase: 5.1 },
+  { x: 32, z: 1.5, coat: 6, dir: 0.2, reach: 3, period: 58, phase: 5.1 },
+];
+const LEGS: [number, number][] = [
+  [0.7, 0.26], // near fore, off fore, near hind, off hind: diagonal pairs move together
+  [0.7, -0.26],
+  [-0.7, 0.26],
+  [-0.7, -0.26],
 ];
 
 function HorseAt({ h, reduce }: { h: Horse; reduce: boolean }) {
   const root = useRef<THREE.Group>(null);
+  const bob = useRef<THREE.Group>(null);
+  const neck = useRef<THREE.Group>(null);
   const head = useRef<THREE.Group>(null);
   const tail = useRef<THREE.Group>(null);
+  const ears = useRef<(THREE.Group | null)[]>([]);
   const legs = useRef<(THREE.Group | null)[]>([]);
-  const [body, mane] = COATS[h.coat];
+  const knees = useRef<(THREE.Group | null)[]>([]);
+  const gait = useRef({ g: 0, last: 0 });
+  const c = COATS[h.coat];
   const place = (t: number) => {
-    if (!root.current || !head.current || !tail.current) return;
+    if (!root.current || !bob.current || !neck.current || !head.current || !tail.current) return;
     const k = (t / h.period) * Math.PI * 2 + h.phase;
     // it ambles to and fro along a line: quickest mid-way, standing still (head down, grazing) at each end
     const speed = Math.cos(k);
     const dist = Math.sin(k) * h.reach;
+    gait.current.g += Math.abs(dist - gait.current.last);
+    gait.current.last = dist;
     root.current.position.set(h.x + Math.cos(h.dir) * dist, 0, h.z + Math.sin(h.dir) * dist);
     root.current.rotation.y = -h.dir + (speed >= 0 ? 0 : Math.PI);
-    const up = THREE.MathUtils.smoothstep(Math.abs(speed), 0.25, 0.8);
-    head.current.rotation.z = -1.05 + up * 0.85 + Math.sin(t * 1.3 + h.phase) * 0.04 * (1 - up); // head down to the grass when it stops
-    tail.current.rotation.x = Math.sin(t * 2.2 + h.phase) * 0.25;
-    const swing = Math.sin(t * 5) * 0.5 * up;
-    legs.current.forEach((l, i) => l && (l.rotation.z = (i % 2 ? swing : -swing) * (i < 2 ? 1 : -1)));
+    const up = THREE.MathUtils.smoothstep(Math.abs(speed), 0.2, 0.7); // 0 grazing .. 1 walking
+    const ph = gait.current.g * 5.2 + h.phase; // the stride follows the ground covered, so the feet don't slide
+    // grazing: neck stretched down, head to the grass, with a little chewing; walking: neck arched up, head nodding
+    neck.current.rotation.z = THREE.MathUtils.lerp(-2.05, -0.55, up);
+    head.current.rotation.z = THREE.MathUtils.lerp(-1.45, -0.7, up) + Math.sin(t * 5 + h.phase) * 0.04 * (1 - up) + Math.sin(ph * 2) * 0.05 * up;
+    bob.current.position.y = Math.abs(Math.sin(ph)) * 0.035 * up;
+    bob.current.rotation.z = Math.sin(ph * 2) * 0.012 * up;
+    // the tail swishes from side to side, with the odd flick at the flies
+    tail.current.rotation.y = Math.sin(t * 1.9 + h.phase) * 0.35 + Math.sin(t * 6.5 + h.phase) * 0.12 * Math.max(0, Math.sin(t * 0.4 + h.phase * 2));
+    tail.current.rotation.z = 0.18 + Math.sin(t * 1.4 + h.phase) * 0.05 + up * 0.12;
+    ears.current.forEach((e, i) => e && (e.rotation.x = (i ? 1 : -1) * (0.15 + Math.max(0, Math.sin(t * 0.9 + h.phase * 3 + i)) * 0.25)));
+    legs.current.forEach((l, i) => {
+      const lead = i === 1 || i === 2 ? Math.PI : 0;
+      const a = ph + lead;
+      const kn = knees.current[i];
+      // walking: the upper leg swings, and the knee folds as the foot comes forward; grazing: standing, one fore foot a step ahead
+      if (l) l.rotation.z = Math.sin(a) * 0.5 * up + (1 - up) * (i === 0 ? 0.22 : i === 1 ? -0.05 : 0);
+      if (kn) kn.rotation.z = -Math.max(0, Math.cos(a)) * 0.7 * up;
+    });
   };
   useFrame(({ clock }) => {
     if (!reduce) place(clock.elapsedTime);
   });
+  const coat = c.body;
   return (
     <group
       ref={(el) => {
         root.current = el;
         place(0);
       }}
+      scale={h.size ?? 1}
     >
-      <Part geometry={geo.box(1.9, 0.8, 0.7)} color={body} outline={0.04} position-y={1.35} />
-      <Part geometry={geo.sphere(0.45, 10, 8)} color={body} outline={0.03} position={[-0.85, 1.4, 0]} scale={[1, 1.1, 1.05]} />
-      {[
-        [0.7, 0.28],
-        [0.7, -0.28],
-        [-0.7, 0.28],
-        [-0.7, -0.28],
-      ].map(([x, z], i) => (
-        <group
-          key={i}
-          ref={(el) => {
-            legs.current[i] = el;
-          }}
-          position={[x, 1, z]}
-        >
-          <Part geometry={geo.box(0.16, 1, 0.16)} color={body} outline={0.03} position-y={-0.5} />
-          <Part geometry={geo.box(0.18, 0.12, 0.18)} color={0x2b2633} outline={0.02} position-y={-1} />
+      <group ref={bob}>
+        {/* barrel, chest and rump */}
+        <Part geometry={geo.sphere(0.5, 14, 10)} color={coat} outline={0.035} position-y={1.5} scale={[1.55, 0.9, 0.78]} />
+        <Part geometry={geo.sphere(0.42, 12, 9)} color={coat} outline={0.03} position={[0.62, 1.55, 0]} scale={[1, 1.1, 0.95]} />
+        <Part geometry={geo.sphere(0.44, 12, 9)} color={coat} outline={0.03} position={[-0.58, 1.55, 0]} scale={[1, 1.05, 0.95]} />
+        {/* markings: dapples, patches of a second colour, a rug with a strap */}
+        {c.dapple &&
+          [[0.35, 1.78, 0.3], [-0.15, 1.8, -0.3], [-0.5, 1.75, 0.34], [0.55, 1.5, -0.36], [0, 1.45, 0.38], [-0.62, 1.6, -0.38]].map(([x, y, z], i) => (
+            <Part key={i} geometry={geo.sphere(0.2, 8, 6)} color={c.dapple!} outline={0} shadow={false} position={[x, y, z]} scale={[1.2, 0.8, 0.5]} />
+          ))}
+        {c.patch &&
+          [[0.2, 1.7, 0.3, 0.3], [-0.45, 1.62, -0.3, 0.34], [0.7, 1.45, -0.28, 0.22], [-0.7, 1.7, 0.3, 0.24]].map(([x, y, z, r], i) => (
+            <Part key={i} geometry={geo.sphere(r, 10, 8)} color={c.patch!} outline={0} shadow={false} position={[x, y, z]} scale={[1.3, 1, 0.5]} />
+          ))}
+        {c.rug && (
+          <group>
+            <Part geometry={geo.box(1.0, 0.5, 0.86)} color={c.rug} outline={0.03} position={[-0.02, 1.62, 0]} />
+            <Part geometry={geo.box(0.12, 0.62, 0.9)} color={0xf4f0e6} outline={0.02} position={[0.3, 1.5, 0]} />
+          </group>
+        )}
+        {/* four legs: upper leg, a knee that folds, cannon bone, sock and hoof */}
+        {LEGS.map(([x, z], i) => (
+          <group
+            key={i}
+            ref={(el) => {
+              legs.current[i] = el;
+            }}
+            position={[x, 1.14, z]}
+          >
+            <Part geometry={geo.cyl(0.12, 0.08, 0.56, 8)} color={coat} outline={0.025} position-y={-0.27} />
+            <group
+              ref={(el) => {
+                knees.current[i] = el;
+              }}
+              position-y={-0.55}
+            >
+              <Part geometry={geo.cyl(0.07, 0.055, 0.5, 8)} color={c.legs} outline={0.02} position-y={-0.25} />
+              {c.sock && <Part geometry={geo.cyl(0.078, 0.065, 0.2, 8)} color={c.sock} outline={0} shadow={false} position-y={-0.38} />}
+              <Part geometry={geo.box(0.14, 0.1, 0.14)} color={0x2b2633} outline={0.02} position-y={-0.54} />
+            </group>
+          </group>
+        ))}
+        {/* neck, hinged at the withers, and the head at its end */}
+        <group ref={neck} position={[0.72, 1.72, 0]} rotation-z={-0.55}>
+          <Part geometry={geo.cyl(0.14, 0.24, 1.1, 8)} color={coat} outline={0.03} position-y={0.52} scale={[1, 1, 0.85]} />
+          <Part geometry={geo.box(0.07, 1.05, 0.12)} color={c.mane} outline={0.01} shadow={false} position={[-0.17, 0.52, 0]} />
+          <group ref={head} position-y={1.08} rotation-z={-0.7}>
+            <Part geometry={geo.box(0.5, 0.28, 0.26)} color={coat} outline={0.025} position={[0.22, 0, 0]} rotation-z={0.1} />
+            <Part geometry={geo.box(0.26, 0.2, 0.2)} color={c.body === 0xf4f0e6 ? 0xf0b8b0 : 0x3a2c28} outline={0.02} position={[0.56, -0.04, 0]} />
+            {c.blaze && <Part geometry={geo.box(0.46, 0.03, 0.07)} color={0xf6f3ea} outline={0} shadow={false} position={[0.28, 0.15, 0]} />}
+            <Part geometry={geo.box(0.06, 0.05, 0.03)} color={0x1a1320} outline={0} shadow={false} position={[0.3, 0.06, 0.135]} />
+            <Part geometry={geo.box(0.06, 0.05, 0.03)} color={0x1a1320} outline={0} shadow={false} position={[0.3, 0.06, -0.135]} />
+            {[0.11, -0.11].map((z, i) => (
+              <group
+                key={z}
+                ref={(el) => {
+                  ears.current[i] = el;
+                }}
+                position={[-0.02, 0.15, z]}
+              >
+                <Part geometry={geo.cone(0.05, 0.2, 5)} color={coat} outline={0.01} position-y={0.08} />
+              </group>
+            ))}
+            <Part geometry={geo.box(0.1, 0.16, 0.1)} color={c.mane} outline={0.01} shadow={false} position={[0.04, 0.17, 0]} />
+          </group>
         </group>
-      ))}
-      {/* neck and head, hinged at the withers */}
-      <group position={[0.95, 1.6, 0]}>
-        <group ref={head} rotation-z={-0.6}>
-          <Part geometry={geo.box(0.38, 0.9, 0.3)} color={body} outline={0.03} position={[0.12, 0.38, 0]} rotation-z={-0.3} />
-          <Part geometry={geo.box(0.7, 0.3, 0.28)} color={body} outline={0.03} position={[0.45, 0.88, 0]} rotation-z={-0.35} />
-          <Part geometry={geo.box(0.12, 0.2, 0.06)} color={mane} outline={0.01} position={[0.18, 1.1, 0.1]} />
-          <Part geometry={geo.box(0.12, 0.2, 0.06)} color={mane} outline={0.01} position={[0.18, 1.1, -0.1]} />
-          <Part geometry={geo.box(0.1, 0.9, 0.12)} color={mane} outline={0.01} position={[-0.08, 0.42, 0]} rotation-z={-0.3} />
+        {/* the tail: a dock and a long swishing switch */}
+        <group ref={tail} position={[-1.0, 1.78, 0]}>
+          <Part geometry={geo.cyl(0.07, 0.12, 0.8, 7)} color={c.mane} outline={0.015} position={[-0.04, -0.38, 0]} />
         </group>
-      </group>
-      <group ref={tail} position={[-1, 1.55, 0]}>
-        <Part geometry={geo.box(0.14, 0.7, 0.14)} color={mane} outline={0.02} position={[-0.1, -0.3, 0]} rotation-z={0.25} />
       </group>
     </group>
   );
