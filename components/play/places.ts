@@ -1594,7 +1594,7 @@ export const PLACES: Place[] = [
     rot: -Math.PI / 2,
     intro: [
       "RAF Waddington, a few miles south of Lincoln, is one of the RAF's main stations: home to its spy planes, the intelligence, surveillance and reconnaissance aircraft, and since 2022 to the Red Arrows.",
-      "Walk in through the gate. The big jet with the radar dish on its back is an AWACS, the kind of airborne early warning plane Waddington flew for decades. Two visiting Eurofighter Typhoons wait outside the hangars, and down at the end is a Protector, the RAF's long-range drone, which flies from here.",
+      "Walk in through the gate. The big jet with the radar dish on its back is an AWACS, the kind of airborne early warning plane Waddington flew for decades. Two visiting Eurofighter Typhoons wait outside the hangars, and every so often take off as a pair for a loop round the city. Down at the end is a Protector, the RAF's long-range drone, which flies from here.",
     ],
   },
   {
