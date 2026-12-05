@@ -1006,22 +1006,23 @@ function dragLook(el: HTMLElement) {
 function pinchZoom(el: HTMLElement) {
   let last = 0;
   const gap = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  // targetTouches, not touches: a thumb held on the joystick must not count as the first finger of a pinch
   el.addEventListener("touchstart", (e) => {
-    if (e.touches.length === 2) last = gap(e.touches);
+    if (e.targetTouches.length === 2) last = gap(e.targetTouches);
   });
   el.addEventListener(
     "touchmove",
     (e) => {
-      if (e.touches.length !== 2 || !last) return;
+      if (e.targetTouches.length !== 2 || !last) return;
       e.preventDefault();
-      const g = gap(e.touches);
+      const g = gap(e.targetTouches);
       zoomBy((last - g) * 0.006);
       last = g;
     },
     { passive: false },
   );
   el.addEventListener("touchend", (e) => {
-    if (e.touches.length < 2) last = 0;
+    if (e.targetTouches.length < 2) last = 0;
   });
 }
 

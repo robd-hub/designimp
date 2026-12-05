@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { game } from "./store";
 import s from "./play.module.css";
 
-const R = 44;
+const R = 52;
 
 // On-screen thumbstick for phones and tablets.
 export default function Joystick() {
@@ -45,6 +45,8 @@ export default function Joystick() {
       onPointerMove={move}
       onPointerUp={end}
       onPointerCancel={end}
+      onLostPointerCapture={end}
+      onContextMenu={(e) => e.preventDefault()}
     >
       <i style={{ transform: `translate(${knob.x}px, ${knob.y}px)` }} />
     </div>
