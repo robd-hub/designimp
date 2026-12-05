@@ -1150,8 +1150,42 @@ export const HARTSHOLME = (() => {
   const cafe = { x0: hartsholme.x + 13, x1: hartsholme.x + 22, z0: hartsholme.z - 17, z1: hartsholme.z - 11 }; // its door faces the path along the south
   const lane = { x0: f.x1, x1: TRITTON_X - TRITTON.road.pave, z: hartsholme.z, half: 2.4 };
   const carPark = { x0: f.x1 + 4, x1: f.x1 + 20, z0: hartsholme.z - 12, z1: hartsholme.z - 3.4 };
-  return { ...f, lake, bridge, cafe, lane, carPark };
+  const glade = { x: hartsholme.x + 21, z: hartsholme.z + 14, r: 7.5 }; // a clearing in the woods, where the deer grazes
+  return { ...f, lake, bridge, cafe, lane, carPark, glade };
 })();
+// A farmer's field in the big green space north of the Witham's westward stretch, across the river from Hartsholme and west of
+// Tritton Road (HartsholmeFarm.tsx, drawn from HartsholmePark): half ploughed, half stubble with round bales, a hedge along the north,
+// a fence round the other sides with a gateway on the east, a track from it to Tritton Road, and a farmyard at the east end with a
+// barn, a stack of square bales, a parked tractor and a trough. A second tractor and trailer drive round the ploughed half (not
+// solid). Made up, not a real farm.
+export const FARM = (() => {
+  const x0 = -168, x1 = -96, z0 = 50, z1 = 92;
+  const field = { x0: x0 + 2, x1: -112, z0: z0 + 3, z1: z1 - 3 }; // the cropped ground, in rows 2 deep
+  const barn = { x: -103.5, z: 59, w: 11, d: 7.4 }; // its doors face south onto the yard
+  const gap = { z0: 68, z1: 73 }; // the gateway in the east fence
+  const track = { x0: x1, x1: TRITTON_X - TRITTON.road.pave, z: 70.5, half: 1.6 };
+  const parked = { x: -105.5, z: 80.5 };
+  const stack = { x: -99, z: 83, w: 1.6, d: 4.4 };
+  const trough = { x: -109.5, z: 70.5 };
+  const bales: [number, number][] = [[-134, 57], [-127, 61], [-119, 56.5], [-131, 67], [-122, 72], [-116, 64], [-135, 77], [-126, 81], [-118, 85], [-132, 86.5], [-115, 77]];
+  const fences = [
+    { x0: x0 - 0.15, x1: x0 + 0.15, z0, z1 }, // west
+    { x0, x1, z0: z1 - 0.15, z1: z1 + 0.15 }, // south
+    { x0: x1 - 0.15, x1: x1 + 0.15, z0, z1: gap.z0 }, // east, north of the gateway
+    { x0: x1 - 0.15, x1: x1 + 0.15, z0: gap.z1, z1 }, // east, south of the gateway
+    { x0, x1, z0: z0 - 0.55, z1: z0 + 0.55 }, // the hedge along the north
+  ];
+  return { x0, x1, z0, z1, field, barn, gap, track, parked, stack, trough, bales, fences };
+})();
+const FARM_BOXES = [
+  ...FARM.fences,
+  { x0: FARM.barn.x - FARM.barn.w / 2, x1: FARM.barn.x + FARM.barn.w / 2, z0: FARM.barn.z - FARM.barn.d / 2, z1: FARM.barn.z + FARM.barn.d / 2 },
+  { x0: FARM.parked.x - 1.7, x1: FARM.parked.x + 1.7, z0: FARM.parked.z - 1.1, z1: FARM.parked.z + 1.1 },
+  { x0: FARM.stack.x - FARM.stack.w / 2, x1: FARM.stack.x + FARM.stack.w / 2, z0: FARM.stack.z - FARM.stack.d / 2, z1: FARM.stack.z + FARM.stack.d / 2 },
+  { x0: FARM.trough.x - 1.4, x1: FARM.trough.x + 1.4, z0: FARM.trough.z - 0.5, z1: FARM.trough.z + 0.5 },
+  ...FARM.bales.map(([x, z]) => ({ x0: x - 0.9, x1: x + 0.9, z0: z - 0.9, z1: z + 0.9 })),
+];
+const nearFarm = (x: number, z: number, pad: number) => x > FARM.x0 - pad && x < FARM.x1 + pad && z > FARM.z0 - pad && z < FARM.z1 + pad;
 // Pyewipe (Pyewipe.tsx), on the Fossdyke's north bank out at the west end of the map: the inn, its lodge to the east, a terrace
 // and towpath between them and the canal, and a car park behind. The inn's front and the terrace face south onto the water.
 const pyewipeInn = PLACES.find((p) => p.id === "pyewipe-inn")!;
@@ -1183,6 +1217,7 @@ const HARTSHOLME_LAKE_BOXES = (() => {
 })();
 const HARTSHOLME_BOXES = [
   ...HARTSHOLME_LAKE_BOXES,
+  ...FARM_BOXES,
   { x0: HARTSHOLME.cafe.x0 - 0.3, x1: HARTSHOLME.cafe.x1 + 0.3, z0: HARTSHOLME.cafe.z0 - 0.3, z1: HARTSHOLME.cafe.z1 + 0.3 },
   ...[0, 1, 2, 3].map((i) => ({ x0: HARTSHOLME.carPark.x0 + 1.3 + i * 3.6, x1: HARTSHOLME.carPark.x0 + 4.7 + i * 3.6, z0: HARTSHOLME.carPark.z0 + 1.8, z1: HARTSHOLME.carPark.z0 + 3.6 })),
 ];
@@ -2318,7 +2353,7 @@ function westCommonTrees() {
 }
 // Hartsholme's woods: thick round its edges, thinner on the lawns, clear of the lake, its path, the café, the car park and the lane.
 function hartsholmeTrees() {
-  const { lake, cafe, lane, carPark, x0, x1, z0, z1 } = HARTSHOLME;
+  const { lake, cafe, lane, carPark, glade, x0, x1, z0, z1 } = HARTSHOLME;
   const rand = seeded(77);
   const out: [number, number, number][] = [];
   for (let tries = 0; out.length < 70 && tries < 4000; tries++) {
@@ -2331,6 +2366,7 @@ function hartsholmeTrees() {
     if (x > cafe.x0 - 5 && x < cafe.x1 + 5 && z > cafe.z0 - 5 && z < cafe.z1 + 6) continue;
     if (Math.abs(z - lane.z) < 4.5 && x > lake.x) continue; // the path in from the gate
     if (x > carPark.x0 - 3 && z > carPark.z0 - 3 && z < carPark.z1 + 3) continue;
+    if (Math.hypot(x - glade.x, z - glade.z) < glade.r) continue;
     if (out.some(([ox, oz]) => Math.hypot(ox - x, oz - z) < 4.2)) continue;
     out.push([x, z, 0.9 + (out.length % 4) * 0.14]);
   }
@@ -2357,7 +2393,7 @@ export const TREES: [number, number, number][] = (() => {
     }
   }
   // the streets down to Sincil Bank came later: the trees already there stay put, bar any in their way
-  return [...out.filter(([x, z]) => !nearSincil(x, z, 2) && !nearTritton(x, z, 2) && !nearAirfield(x, z, 3.5) && !nearEmergency(x, z, 2) && !nearCastleStreets(x, z, 2) && !nearMinsterMore(x, z, 2) && !nearWestParade(x, z, 2) && !nearEastStreets(x, z, 2) && !nearNewport(x, z, 2) && !nearMichael(x, z, 2) && Math.hypot(x - ST_CATHERINES.x, z - ST_CATHERINES.z) > ST_CATHERINES.edge + 2 && !nearBrayfordWay(x, z, 2) && !nearCarholme(x, z, 2) && !nearWestEnd(x, z, 2) && !inPool(x, z) && !inTempleGardens(x, z, 1.5) && !nearLater(x, z, 3.5) && !nearIbcc(x, z, 3.5) && !nearGolf(x, z, 2)), ...YARD_TREES, ...NEWPORT_TREES, ...hartsholmeTrees(), ...westCommonTrees()];
+  return [...out.filter(([x, z]) => !nearSincil(x, z, 2) && !nearTritton(x, z, 2) && !nearAirfield(x, z, 3.5) && !nearEmergency(x, z, 2) && !nearCastleStreets(x, z, 2) && !nearMinsterMore(x, z, 2) && !nearWestParade(x, z, 2) && !nearEastStreets(x, z, 2) && !nearNewport(x, z, 2) && !nearMichael(x, z, 2) && Math.hypot(x - ST_CATHERINES.x, z - ST_CATHERINES.z) > ST_CATHERINES.edge + 2 && !nearBrayfordWay(x, z, 2) && !nearCarholme(x, z, 2) && !nearWestEnd(x, z, 2) && !inPool(x, z) && !inTempleGardens(x, z, 1.5) && !nearLater(x, z, 3.5) && !nearIbcc(x, z, 3.5) && !nearGolf(x, z, 2) && !nearFarm(x, z, 2.5)), ...YARD_TREES, ...NEWPORT_TREES, ...hartsholmeTrees(), ...westCommonTrees()];
 })();
 
 const circles = TREES.map(([cx, cz, s]) => ({ cx, cz, r: 0.7 * s + 0.5 }));

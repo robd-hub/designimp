@@ -8,6 +8,7 @@ import { HARTSHOLME } from "./colliders";
 import { Part, geo } from "./toon";
 import { placeEvents } from "./store";
 import { Sign, useRoof, useSign } from "./MoreLandmarks";
+import { Wildlife } from "./HartsholmeWildlife";
 
 // Hartsholme Country Park, out south-west on the strip of map added for it (the woods are in TREES, in colliders.ts): a lane
 // west off Tritton Road to a gate, a little car park, a path in to a lake with a white footbridge across it, a path right round
@@ -181,6 +182,8 @@ export function HartsholmePark({ p, font, reduce }: { p: Place; font: string; re
           ))}
         </group>
       ))}
+      {/* ducks, geese, coots and a heron on the lake, and a deer in the woods */}
+      <Wildlife lx={lx} lz={lz} reduce={!!reduce} />
       {/* flower beds either side of the gate path */}
       {[-1, 1].map((s) => (
         <group key={s} position={[hw - 5, 0, s * 3]}>
