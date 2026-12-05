@@ -333,6 +333,7 @@ const YARD_SPUR_X = yardPlace.x;
 const MILL_DOOR = doorAt("ellis-mill"),
   ARBORETUM_DOOR = doorAt("arboretum"),
   IBCC_DOOR = doorAt("ibcc"),
+  WADDINGTON_GATE = doorAt("raf-waddington"),
   MARKET_DOOR = doorAt("christmas-market"),
   LAWN_DOOR = doorAt("the-lawn");
 const LAWN_PATH_Z = LAWN_DOOR.z + 0.7; // just south of The Lawn's gate, clear of the castle
@@ -425,6 +426,8 @@ export const lindumBox = (h: (typeof LINDUM.houses)[number]) => ({
 export const APPROACH: Record<string, [number, number][]> = {
   // down Canwick Road to level with its path, then east along it
   ibcc: [[CANWICK_EAST - 1.5, IBCC_DOOR.z], [CANWICK_EAST + 1, IBCC_DOOR.z]],
+  // and the same to RAF Waddington's gate
+  "raf-waddington": [[CANWICK_EAST - 1.5, WADDINGTON_GATE.z], [CANWICK_EAST + 0.6, WADDINGTON_GATE.z]],
   // up Bailgate to the corner of Westgate, then west along it to the wall
   "mint-wall": [[0, WESTGATE.z]],
   // over the east footbridge and up the path to the library's steps, rather than straight at it past Waterside
@@ -1912,7 +1915,7 @@ const nearBuilding = (x: number, z: number, pad: number) =>
 const OLD_BOUND = 76;
 const EMERGENCY_IDS = ["fire-station", "ambulance-station"];
 // The Theatre Royal, the Mint Wall, the Drill Hall, the Central Library, the two Labs shops, Agent Parrot and MTDbadger, and Michaelgate's plot came later still.
-const LATER_IDS = ["theatre-royal", "mint-wall", "drill-hall", "central-library", "agent-report-card", "cheap-first", "agent-parrot", "mtdbadger", "tolet-michaelgate", "temple-gardens", "tolet-carline-road"];
+const LATER_IDS = ["theatre-royal", "mint-wall", "drill-hall", "central-library", "agent-report-card", "cheap-first", "agent-parrot", "mtdbadger", "tolet-michaelgate", "temple-gardens", "tolet-carline-road", "raf-waddington"];
 // (a few of the first lot landed in Brayford Pool itself)
 const inPool = (x: number, z: number) => {
   const p = PLACES.find((q) => q.kind === "water")!;

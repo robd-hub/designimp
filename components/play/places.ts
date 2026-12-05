@@ -5,7 +5,7 @@ export type PlaceItem = { title: string; detail: string; href?: string; image?: 
 export type Place = {
   id: string;
   // defaults to shop; tank is drawn on its roundabout; lots open the mockup form
-  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple";
+  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington";
   name: string; // shown on the building sign
   kicker: string;
   nav?: string; // label in the "Go to" list, when the kicker is too long
@@ -1468,6 +1468,28 @@ export const PLACES: Place[] = [
     intro: [
       "Pelham Bridge carries the road high over the railway on the south-east side of the city centre, carrying on from Broadgate.",
       "It opened in 1958, so traffic no longer had to queue at the level crossings while the trains went through.",
+    ],
+  },
+  {
+    id: "raf-waddington",
+    kind: "waddington",
+    name: "RAF Waddington",
+    kicker: "The RAF station south of the city",
+    nav: "RAF Waddington",
+    // fenced, east of Canwick Road between Pelham Bridge and the Bomber Command Centre, its gate onto Canwick Road
+    // (w runs north to south, d west to east)
+    x: 115.5,
+    z: 76,
+    w: 68,
+    d: 45,
+    h: 1,
+    wall: 0x7d8a6a,
+    roof: 0x7d8a6a,
+    roofType: "flat",
+    rot: -Math.PI / 2,
+    intro: [
+      "RAF Waddington, a few miles south of Lincoln, is one of the RAF's main stations: home to its spy planes, the intelligence, surveillance and reconnaissance aircraft, and since 2022 to the Red Arrows.",
+      "The real station lies south of the Bomber Command Centre; here it sits just north of it.",
     ],
   },
   {
