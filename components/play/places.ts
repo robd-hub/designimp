@@ -5,7 +5,7 @@ export type PlaceItem = { title: string; detail: string; href?: string; image?: 
 export type Place = {
   id: string;
   // defaults to shop; tank is drawn on its roundabout; lots open the mockup form
-  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower";
+  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower" | "romangate";
   name: string; // shown on the building sign
   kicker: string;
   nav?: string; // label in the "Go to" list, when the kicker is too long
@@ -1066,6 +1066,27 @@ export const PLACES: Place[] = [
     intro: [
       "Newport Arch was the north gate of Roman Lincoln, built in the third century AD at the top of what is now Bailgate.",
       "It's the oldest arch in Britain that traffic still passes under, and the little side arch for people on foot has survived alongside it.",
+    ],
+  },
+  {
+    id: "east-gate",
+    kind: "romangate",
+    name: "Roman East Gate",
+    kicker: "Roman remains on Eastgate",
+    nav: "Roman East Gate",
+    // on Eastgate north of the cathedral and east of the top of Bailgate, in the open space beside the Exchequer Gate's north stub
+    x: 30,
+    z: -147,
+    w: 11,
+    d: 6,
+    h: 1.8,
+    wall: 0xd2c7ab,
+    roof: 0xd2c7ab,
+    roofType: "flat",
+    rot: 0,
+    intro: [
+      "The East Gate was the eastern entrance to the Roman fortress and later the colonia of Lindum, where the road to the east left the city. Its two round towers flanked the road through.",
+      "The footings of one tower and a stretch of the Roman wall still show on Eastgate, near the Lincoln Hotel, close to where Roman Lincoln's streets met at the top of the hill. In the game it stands lower and open, beside Minster Yard.",
     ],
   },
   {
