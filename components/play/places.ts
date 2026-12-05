@@ -5,7 +5,7 @@ export type PlaceItem = { title: string; detail: string; href?: string; image?: 
 export type Place = {
   id: string;
   // defaults to shop; tank is drawn on its roundabout; lots open the mockup form
-  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower" | "romangate" | "museum" | "cricket" | "works" | "countrypark" | "prison" | "golf";
+  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower" | "romangate" | "museum" | "cricket" | "works" | "countrypark" | "prison" | "golf" | "inn" | "common";
   name: string; // shown on the building sign
   kicker: string;
   nav?: string; // label in the "Go to" list, when the kicker is too long
@@ -1137,6 +1137,29 @@ export const PLACES: Place[] = [
     ],
   },
   {
+    id: "pyewipe-inn",
+    kind: "inn",
+    name: "The Pyewipe Inn",
+    kicker: "Canalside pub on the Fossdyke",
+    nav: "Pyewipe Inn",
+    // Pyewipe is on the Fossdyke's north bank, a couple of miles west of Brayford Pool and the city centre on Saxilby Road. Here it
+    // stands on the north bank at the new west end of the map, its front and terrace facing the canal
+    x: -150,
+    z: -43,
+    w: 16,
+    d: 7,
+    h: 5.2,
+    wall: 0xb5603f,
+    roof: 0x4f5a66,
+    roofType: "pitch",
+    rot: 0,
+    intro: [
+      "Pyewipe is the canalside edge of Lincoln out along the Fossdyke, a walk of about half an hour from the city centre by the water. The Pyewipe Inn stands on Saxilby Road, beside the canal, with a terrace by the towpath and room to tie up a narrowboat.",
+      "It is a pub, restaurant and inn with rooms, popular with walkers and boaters, and its Lodge was added in 2001. Directories list a pub here by the 1840s.",
+      "Here Pyewipe is stylised and brought in close: the real one is further out along the canal than the map reaches. The inn, the lodge and the car park are made up, not a copy of the real buildings.",
+    ],
+  },
+  {
     id: "roman-wall",
     kind: "romanwall",
     name: "Roman City Wall",
@@ -1621,6 +1644,28 @@ export const PLACES: Place[] = [
     intro: [
       "Lindum Sports Club has its ground out on Newport, the road north of the Roman arch, where the town gives way to open country. Cricket is played on the square in the middle, with the pavilion to watch from.",
       "Here it is stylised: the pitch, the players and the pavilion are made up, not copies of the real ones.",
+    ],
+  },
+  {
+    id: "west-common",
+    kind: "common",
+    name: "West Common",
+    kicker: "Carholme Road, the old racecourse",
+    nav: "West Common",
+    // the common north of Carholme Road, west of Brayford Way on the flat ground by the Fossdyke; the road is laid out in colliders.ts and the grandstand stands opposite, on its south side
+    x: -143,
+    z: -67,
+    w: 78,
+    d: 18,
+    h: 0,
+    wall: 0x79c257,
+    roof: 0x5fa845,
+    roofType: "flat",
+    rot: 0,
+    intro: [
+      "West Common is open common land at the west end of Carholme Road, about 100 hectares north and south of the road. Every resident householder in Lincoln can graze a horse on the city's commons, as long as it is registered with the council, so there are horses out on it.",
+      "It was Lincoln's racecourse. Racing moved here in 1773 and the last Lincolnshire Handicap was run in 1964; in the First World War the course was an airfield for a while. The Grade II listed grandstand, built in 1896 to 1897 to replace one from 1825 to 1826, still stands by the road, and Carholme Golf Club leases the golf course on the common.",
+      "Here it is stylised and smaller: the course outline, the horses, the golf green and the grandstand are made up from those facts, not a plan of the real common, and the road runs beside the Fossdyke off Brayford Way.",
     ],
   },
   {

@@ -18,6 +18,7 @@ import Hunt from "./Hunt";
 import Ghost from "./Ghost";
 import Fox from "./Fox";
 import { CricketGround } from "./CricketGround";
+import { WestCommon, CarholmeRoad } from "./WestCommon";
 import { CanwickGolf } from "./CanwickGolf";
 import { HartsholmePark } from "./HartsholmePark";
 import Birds from "./Birds";
@@ -47,6 +48,7 @@ import { Christmas } from "./Christmas";
 import Santa from "./Santa";
 import { Venue } from "./EngineShed";
 import { Works } from "./TitanicWorks";
+import { Pyewipe } from "./Pyewipe";
 import { Architecture } from "./Architecture";
 import { GloryBoat } from "./GloryHole";
 import SincilStreets from "./SincilStreets";
@@ -1011,22 +1013,23 @@ function dragLook(el: HTMLElement) {
 function pinchZoom(el: HTMLElement) {
   let last = 0;
   const gap = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  // targetTouches, not touches: a thumb held on the joystick must not count as the first finger of a pinch
   el.addEventListener("touchstart", (e) => {
-    if (e.touches.length === 2) last = gap(e.touches);
+    if (e.targetTouches.length === 2) last = gap(e.targetTouches);
   });
   el.addEventListener(
     "touchmove",
     (e) => {
-      if (e.touches.length !== 2 || !last) return;
+      if (e.targetTouches.length !== 2 || !last) return;
       e.preventDefault();
-      const g = gap(e.touches);
+      const g = gap(e.targetTouches);
       zoomBy((last - g) * 0.006);
       last = g;
     },
     { passive: false },
   );
   el.addEventListener("touchend", (e) => {
-    if (e.touches.length < 2) last = 0;
+    if (e.targetTouches.length < 2) last = 0;
   });
 }
 
@@ -1116,10 +1119,11 @@ export default function Town({ font }: { font: string }) {
       {signsReady && <Michaelgate font={font} />}
       {signsReady && <WestEnd font={font} />}
       {signsReady && <BrayfordWay font={font} />}
+      {signsReady && <CarholmeRoad font={font} />}
       {signsReady &&
         PLACES.map((p) => {
           if (p.kind === "tank" || !inSeason(p, season)) return null;
-          const C = { cathedral: Cathedral, lot: Lot, stadium: Stadium, shop: Building, castle: Castle, street: SteepHill, water: Brayford, campus: Campus, airfield: Airfield, gate: Stonebow, station: Station, bridge: HighBridge, arch: NewportArch, oldhouse: OldHouse, gallery: Gallery, ruins: Ruins, busstation: BusStation, exchange: CornExchange, mall: Waterside, pub: Pub, mill: Mill, park: Park, market: XmasMarket, retail: StMarks, gatehouse: Gatehouse, yard: Yard, hill: LindumHill, flyover: PelhamBridge, venue: Venue, architecture: Architecture, lawn: Lawn, retailpark: TrittonPark, firestation: FireStation, ambulance: AmbulanceStation, theatre: TheatreRoyal, romanwall: MintWall, memorial: Memorial, temple: TempleGardens, waddington: Waddington, stcatherines: StCatherines, roadbridge: RoadBridge, watertower: WaterTower, romangate: EastGate, museum: MuseumLife, cricket: CricketGround, countrypark: HartsholmePark, works: Works, prison: Prison, golf: CanwickGolf }[p.kind ?? "shop"];
+          const C = { cathedral: Cathedral, lot: Lot, stadium: Stadium, shop: Building, castle: Castle, street: SteepHill, water: Brayford, campus: Campus, airfield: Airfield, gate: Stonebow, station: Station, bridge: HighBridge, arch: NewportArch, oldhouse: OldHouse, gallery: Gallery, ruins: Ruins, busstation: BusStation, exchange: CornExchange, mall: Waterside, pub: Pub, mill: Mill, park: Park, market: XmasMarket, retail: StMarks, gatehouse: Gatehouse, yard: Yard, hill: LindumHill, flyover: PelhamBridge, venue: Venue, architecture: Architecture, lawn: Lawn, retailpark: TrittonPark, firestation: FireStation, ambulance: AmbulanceStation, theatre: TheatreRoyal, romanwall: MintWall, memorial: Memorial, temple: TempleGardens, waddington: Waddington, stcatherines: StCatherines, roadbridge: RoadBridge, watertower: WaterTower, romangate: EastGate, museum: MuseumLife, cricket: CricketGround, countrypark: HartsholmePark, common: WestCommon, works: Works, prison: Prison, inn: Pyewipe, golf: CanwickGolf }[p.kind ?? "shop"];
           return (
             <group key={p.id} position-y={groundY(p.z)}>
               <C p={p} font={font} reduce={reduce} />
