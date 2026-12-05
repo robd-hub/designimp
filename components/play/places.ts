@@ -5,7 +5,7 @@ export type PlaceItem = { title: string; detail: string; href?: string; image?: 
 export type Place = {
   id: string;
   // defaults to shop; tank is drawn on its roundabout; lots open the mockup form
-  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower" | "romangate" | "museum" | "cricket" | "works" | "countrypark" | "common";
+  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower" | "romangate" | "museum" | "cricket" | "works" | "countrypark" | "common" | "prison" | "common";
   name: string; // shown on the building sign
   kicker: string;
   nav?: string; // label in the "Go to" list, when the kicker is too long
@@ -1643,6 +1643,27 @@ export const PLACES: Place[] = [
       "West Common is open common land at the west end of Carholme Road, about 100 hectares north and south of the road. Every resident householder in Lincoln can graze a horse on the city's commons, as long as it is registered with the council, so there are horses out on it.",
       "It was Lincoln's racecourse. Racing moved here in 1773 and the last Lincolnshire Handicap was run in 1964; in the First World War the course was an airfield for a while. The Grade II listed grandstand, built in 1896 to 1897 to replace one from 1825 to 1826, still stands by the road, and Carholme Golf Club leases the golf course on the common.",
       "Here it is stylised and smaller: the course outline, the horses, the golf green and the grandstand are made up from those facts, not a plan of the real common, and the road runs beside the Fossdyke off Brayford Way.",
+    ],
+  },
+  {
+    id: "hmp-lincoln",
+    kind: "prison",
+    name: "HMP Lincoln",
+    kicker: "Greetwell Road",
+    nav: "HMP Lincoln",
+    // east of the cathedral on the east side of Greetwell Road (the road on north from Lindum Hill), its gate onto the road; the real prison is on Greetwell Road east of the centre
+    x: 123,
+    z: -158,
+    w: 30,
+    d: 26,
+    h: 4,
+    wall: 0xa9553d,
+    roof: 0x4a4a55,
+    roofType: "flat",
+    rot: -Math.PI / 2,
+    intro: [
+      "HMP Lincoln is the city's prison. It stands on Greetwell Road, east of the centre, behind a high wall with its gate onto the road.",
+      "It is a working prison, so this is just a view from the road: the wall, the gatehouse and a watch tower. Here it is stylised, not a copy of the real one.",
     ],
   },
   {

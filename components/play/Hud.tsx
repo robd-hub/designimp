@@ -43,8 +43,10 @@ export default function Hud() {
   const openShop = usePlay((st) => (open && st.shop?.lot === open.id ? st.shop.name : ""));
   const total = HIDDEN.length;
   const spotter = found.length >= total;
+  const tower = usePlay((st) => st.tower);
   const touch = useMedia("(pointer: coarse)");
   const narrow = useMedia("(max-width: 600px)");
+  const [moveOn, setMoveOn] = useState(false); // the joystick is for street view; this brings it back on the map
   const [navPick, setNavOpen] = useState<boolean | null>(null);
   const navOpen = navPick ?? !narrow; // the list starts folded away on phones
   const navRef = useRef<HTMLElement>(null);
@@ -195,16 +197,21 @@ export default function Hud() {
       </nav>
       <TourBar />
       <TowerBar />
-      <Minimap />
-      <div className={s.zoom}>
+      {!(open && narrow) && <Minimap />}
+      {!(open && narrow) && <div className={s.zoom}>
         <button className={s.card} onClick={() => zoomBy(-0.3)} aria-label="Zoom in">
           +
         </button>
         <button className={s.card} onClick={() => zoomBy(0.3)} aria-label="Zoom out">
           −
         </button>
-      </div>
-      {touch && <Joystick />}
+      </div>}
+      {touch && (street || tower || moveOn) && <Joystick />}
+      {touch && !street && !tower && !(open && narrow) && (
+        <button className={`${s.card} ${s.moveBtn}`} aria-pressed={moveOn} onClick={() => setMoveOn(!moveOn)}>
+          {moveOn ? "Hide pad" : "Move pad"}
+        </button>
+      )}
       {badge && (
         <div className={`${s.card} ${s.badge}`} role="dialog" aria-label="Imp Spotter badge">
           <div className={s.medal}>★</div>

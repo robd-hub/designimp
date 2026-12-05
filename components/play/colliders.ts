@@ -382,6 +382,8 @@ const LINDUM_HALF = (LH.x1 - LH.x0) / 2;
 const LEG_X = 104; // the road's centre line along the cathedral's east end
 const CURVE_Z = -88; // where the straight road ends and the curve begins
 const LEG_END = -141;
+// Greetwell Road carries on north from the end of the Lindum Hill road to the map's edge, past HMP Lincoln (Greetwell.tsx)
+export const GREETWELL = { x0: LEG_X - LINDUM_HALF, x1: LEG_X + LINDUM_HALF, z0: MAP_NORTH, z1: LEG_END };
 // The centre line of the road on from the top of the hill, a cubic curve from the end of the straight road (heading north)
 // round to the north along the east end, then straight on. It starts well down the hill so the bend is gentle.
 const bend = (t: number): [number, number] => {
@@ -443,6 +445,8 @@ export const APPROACH: Record<string, [number, number][]> = {
   "roman-wall": [[0, -143], [16, -143], [16, -151]],
   "white-hart": [[0, -134.15]],
   "lion-and-snake": [[0, -141.55]],
+  // off the main road, up Broadgate and Lindum Hill, round the bend at the top and on north along Greetwell Road (the Lindum Hill road's way on)
+  "hmp-lincoln": [[lindum.x, 0], [lindum.x, CLASKET.z], ...[10, 20, 30, 40].map((i) => LINDUM_PATH[i]), [LEG_X, LEG_END], [LEG_X, -158]],
   // the same way along, then east to the gate on the south side of Lindum Sports Club's ground, well north of the arch
   "lindum-sports": [[0, -156], [42, -156]],
   // along the main road east past the Sincil Dyke, then up the open ground west of the works to its car park, on the river side
@@ -644,7 +648,7 @@ export const MINSTER = {
   // with a short row of houses north of it; and the Bishop's Old Palace's grounds on the slope below its vineyard
   // terrace, walled, with more vines and a gate onto the Greestone path. (w is always the x extent, d the z extent.)
   closeWest: [39, 44, 49].map((x) => ({ x, z: yardPlace.z, w: 5, d: yardPlace.d })),
-  deanery: { x: 96, z: -156, w: 12, d: 7 },
+  deanery: { x: 93.65, z: -156, w: 10.5, d: 7 },
   chancery: { x: 111.6, z: -120, w: 5.2, d: 11 },
   east: [-139.4, -135.2, -131].map((z) => ({ x: 110.8, z, w: 3.6, d: 4.2 })),
   grounds: { x0: P.x0 + 1.5, x1: gallery.x0 - 3.5, z0: -95.5, z1: -83 },
@@ -2211,7 +2215,7 @@ const onRoad = (x: number, z: number) =>
   (Math.abs(z - STADIUM_ROAD.z) < 7 && x < STADIUM_ROAD.x1) ||
   (Math.abs(z - AIRFIELD_ROAD.z) < 7 && x > AIRFIELD_ROAD.x0) ||
   Math.abs(z - RAIL.z) < RAIL.fence + 2 ||
-  [CLOSE, BAILGATE, HIGH_STREET, ...CORNHILL, ...STONEBOW_STREETS, WHARF, WHARF_EAST, BUS_STATION.kerb, ...BUS_STATION.tarmac, ...STONEBOW_PIERS, ...NEWPORT_PIERS, ...EXCHEQUER_BOXES, MINSTER.forecourt, MINSTER.lawn, ...LINDUM_ROADBOXES, LINDUM.broadgate, LINDUM.link, flyover, ...RIVER_BOXES, ...WITHAM_RUNS, WHARF_EAST_SOUTH, ST_MARKS.street, WEST_BANK, ...ST_MARKS.units.map(barBox), ...FOOTPATHS.filter((f) => f !== LANDMARK_PATHS[0] && f !== LANDMARK_PATHS[2]), ...OLD_MILL_PATHS, OLD_IBCC_PATH, OLD_MONKS_PATH, TITANIC_PARK, ...STATION.platforms.map((pl) => ({ ...pl, x0: STATION.x0, x1: STATION.x1 }))].some((f) => x > f.x0 - 2 && x < f.x1 + 2 && z > f.z0 - 2 && z < f.z1 + 2);
+  [CLOSE, BAILGATE, HIGH_STREET, ...CORNHILL, ...STONEBOW_STREETS, WHARF, WHARF_EAST, BUS_STATION.kerb, ...BUS_STATION.tarmac, ...STONEBOW_PIERS, ...NEWPORT_PIERS, ...EXCHEQUER_BOXES, MINSTER.forecourt, MINSTER.lawn, ...LINDUM_ROADBOXES, GREETWELL, LINDUM.broadgate, LINDUM.link, flyover, ...RIVER_BOXES, ...WITHAM_RUNS, WHARF_EAST_SOUTH, ST_MARKS.street, WEST_BANK, ...ST_MARKS.units.map(barBox), ...FOOTPATHS.filter((f) => f !== LANDMARK_PATHS[0] && f !== LANDMARK_PATHS[2]), ...OLD_MILL_PATHS, OLD_IBCC_PATH, OLD_MONKS_PATH, TITANIC_PARK, ...STATION.platforms.map((pl) => ({ ...pl, x0: STATION.x0, x1: STATION.x1 }))].some((f) => x > f.x0 - 2 && x < f.x1 + 2 && z > f.z0 - 2 && z < f.z1 + 2);
 const nearBuilding = (x: number, z: number, pad: number) =>
   (x > NF_AREA.x0 - pad && x < NF_AREA.x1 + pad && z > NF_AREA.z0 - pad && z < NF_AREA.z1 + pad) ||
   HOUSES.some((h) => Math.abs(x - h.x) < HOUSE.d / 2 + pad && Math.abs(z - h.z) < HOUSE.w / 2 + pad) ||
@@ -2234,7 +2238,7 @@ const nearBuilding = (x: number, z: number, pad: number) =>
 const OLD_BOUND = 76;
 const EMERGENCY_IDS = ["fire-station", "ambulance-station"];
 // The Theatre Royal, the Mint Wall, the Drill Hall, the Central Library, the two Labs shops, Agent Parrot and MTDbadger, and Michaelgate's plot came later still.
-const LATER_IDS = ["theatre-royal", "mint-wall", "drill-hall", "central-library", "agent-report-card", "cheap-first", "agent-parrot", "mtdbadger", "tolet-michaelgate", "temple-gardens", "tolet-carline-road", "raf-waddington", "st-catherines", "brayford-way", "water-tower", "east-gate", "tolet-north-road", "lindum-sports", "roman-wall", "titanic-works", "west-common"];
+const LATER_IDS = ["theatre-royal", "mint-wall", "drill-hall", "central-library", "agent-report-card", "cheap-first", "agent-parrot", "mtdbadger", "tolet-michaelgate", "temple-gardens", "tolet-carline-road", "raf-waddington", "st-catherines", "brayford-way", "water-tower", "east-gate", "tolet-north-road", "lindum-sports", "roman-wall", "hmp-lincoln", "titanic-works", "west-common"];
 LATER_IDS.push("lincs-life"); // the Museum of Lincolnshire Life came later too
 // (a few of the first lot landed in Brayford Pool itself)
 const inPool = (x: number, z: number) => {
