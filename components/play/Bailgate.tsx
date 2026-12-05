@@ -410,10 +410,11 @@ export default function Bailgate({ font }: { font: string }) {
 // storeys under a slate roof, bay windows on the first floor, and a black-and-white painted pub frontage with white
 // pilasters on the ground floor. Its front door opens onto Castle Square; its back looks down the hill, so the
 // camera coming up Steep Hill sees a painted frontage and the name there too.
+const HANG: Record<string, string> = { "magna-carta": "The Magna\nCarta", "white-hart": "White Hart\nHotel", "lion-and-snake": "Lion and\nSnake" };
 export function Pub({ p, font }: { p: Place; font: string }) {
   const night = usePlay((s) => s.night);
   const fascia = useSign(p.name.replace(/^The /, "").toUpperCase(), "#1a1320", font);
-  const hanging = useSign("The Magna\nCarta", "#1a1320", font);
+  const hanging = useSign(HANG[p.id] ?? p.name, "#1a1320", font);
   const front = 0x1a1320;
   // the ground climbs to the north (the front), so the floor sits at the square's level on a plinth
   const y = (dz: number) => groundY(p.z + dz * Math.cos(p.rot)) - groundY(p.z);
@@ -495,7 +496,7 @@ export function Pub({ p, font }: { p: Place; font: string }) {
           <HangingSign sign={hanging} color={0x1a1320} x={-2.4} y={3.75} z={0} />
         </group>
         {/* benches out on the square either side of the door */}
-        {[-1, 1].map((s) => (
+        {(p.id === "magna-carta" ? [-1, 1] : []).map((s) => (
           <group key={s} position={[s * 2.7, 0, f + 1.3]}>
             <Part geometry={geo.box(1.8, 0.1, 0.7)} color={0x8a5a33} outline={0.03} position-y={0.72} />
             {[-1, 1].map((sz) => (
