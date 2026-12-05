@@ -2008,6 +2008,16 @@ export const EAST_TERRACES: TerraceHouse[] = [
   ...terraceRow(LH.x1 + 3.7, arbBox.x0 - 0.5, (x) => [x, CG_N], 0, 720),
   ...terraceRow(arbBox.x1 + 0.5, EAST - 1, (x) => [x, CG_N], 0, 740),
 ];
+// Newport, the north road beyond the arch: terraced houses either side, set back behind a verge with street trees, out to the
+// cricket ground on the east side (so the east gardens are short). Generic, with no cards.
+export const NEWPORT_ROAD = { x0: -4.3, x1: 4.3, z0: MAP_NORTH, z1: -163 };
+const NP_W = NEWPORT_ROAD.x1 + 2.2 + TERRACE.d / 2, // from the road's centre line to the middle of a west-side house
+  NP_E = NEWPORT_ROAD.x1 + 1.3 + TERRACE.d / 2; // the east side sits closer: the cricket ground's fence is behind
+export const NEWPORT_TERRACES: TerraceHouse[] = [
+  ...terraceRow(MAP_NORTH + 1, -163.5, (z) => [-NP_W, z], Math.PI / 2, 900), // west side, facing east onto the road
+  ...terraceRow(MAP_NORTH + 1, -163.5, (z) => [NP_E, z], -Math.PI / 2, 920), // east side, facing west
+];
+export const NEWPORT_TREES: [number, number, number][] = [-190, -181, -172].flatMap((z, i): [number, number, number][] => [[-4.9, z + 2.2, 0.85 + 0.1 * i], [4.7, z - 2.4, 0.9 + 0.1 * i]]);
 export const CASTLE_TERRACES: TerraceHouse[] = [
   ...terraceRow(millBox.x1 + 2, mintBox.x0 - 0.6, (x) => [x, WG_N], 0, 300).filter((t) => t.x + TERRACE.w / 2 < towerBox.x0 || t.x - TERRACE.w / 2 > towerBox.x1), // the water tower takes two
   ...terraceRow(BURTON.x - BURTON.half, UNION.x - UNION.half - 0.4, (x) => [x, WG_S], Math.PI, 340),
@@ -2153,7 +2163,7 @@ const boxes = PLACES.filter((p) => !["tank", "gate", "arch", "market", "gatehous
     return [AIRFIELD.hangar, AIRFIELD.tower, AIRFIELD.heritage, AIRFIELD.guard, ...cars, ...AIRFIELD_FENCE].map((b) => toWorld(p, b));
   }
   return [{ x0: f.x0 - 0.4, x1: f.x1 + 0.4, z0: f.z0 - 0.4, z1: f.z1 + 0.4 }];
-}).concat(HOUSES.map((h) => ({ x0: h.x - HOUSE.d / 2, x1: h.x + HOUSE.d / 2, z0: h.z - HOUSE.w / 2, z1: h.z + HOUSE.w / 2 })), SHOPFRONTS.map((h) => ({ x0: h.x - h.deep / 2, x1: h.x + h.deep / 2, z0: h.z - h.len / 2, z1: h.z + h.len / 2 })), STALLS.map((s) => ({ x0: s.x - STALL.w / 2, x1: s.x + STALL.w / 2, z0: s.z - STALL.d / 2, z1: s.z + STALL.d / 2 })), WHARF_BARS.map(barBox), ST_MARKS.units.map(barBox), TERRACES.map(terraceBox), CASTLE_TERRACES.map(terraceBox), WEST_PARADE_TERRACES.map(terraceBox), WEST_END_TERRACES.map(terraceBox), DRURY_FRONTS.map(danesBox), EAST_TERRACES.map(terraceBox), SQUARE_FRONTS.map(frontBox), DANES_FRONTS.map(danesBox), MICHAEL_FRONTS.map(danesBox), TRITTON_BOXES, HARTSHOLME_BOXES, STONEBOW_PIERS, NEWPORT_PIERS, EXCHEQUER_BOXES, MINSTER.south.map(yardBox), [...MINSTER.closeWest, MINSTER.deanery, MINSTER.chancery, ...MINSTER.east].map(yardBox), RIVER_BOXES, WITHAM_BOXES, RAIL_FENCES, STATION_BOXES, DYKE_BOXES);
+}).concat(HOUSES.map((h) => ({ x0: h.x - HOUSE.d / 2, x1: h.x + HOUSE.d / 2, z0: h.z - HOUSE.w / 2, z1: h.z + HOUSE.w / 2 })), SHOPFRONTS.map((h) => ({ x0: h.x - h.deep / 2, x1: h.x + h.deep / 2, z0: h.z - h.len / 2, z1: h.z + h.len / 2 })), STALLS.map((s) => ({ x0: s.x - STALL.w / 2, x1: s.x + STALL.w / 2, z0: s.z - STALL.d / 2, z1: s.z + STALL.d / 2 })), WHARF_BARS.map(barBox), ST_MARKS.units.map(barBox), TERRACES.map(terraceBox), NEWPORT_TERRACES.map(terraceBox), CASTLE_TERRACES.map(terraceBox), WEST_PARADE_TERRACES.map(terraceBox), WEST_END_TERRACES.map(terraceBox), DRURY_FRONTS.map(danesBox), EAST_TERRACES.map(terraceBox), SQUARE_FRONTS.map(frontBox), DANES_FRONTS.map(danesBox), MICHAEL_FRONTS.map(danesBox), TRITTON_BOXES, HARTSHOLME_BOXES, STONEBOW_PIERS, NEWPORT_PIERS, EXCHEQUER_BOXES, MINSTER.south.map(yardBox), [...MINSTER.closeWest, MINSTER.deanery, MINSTER.chancery, ...MINSTER.east].map(yardBox), RIVER_BOXES, WITHAM_BOXES, RAIL_FENCES, STATION_BOXES, DYKE_BOXES);
 
 const HIGH_STREET = { x0: -HIGH_ST, x1: HIGH_ST, z0: hill.z1, z1: -4.3 };
 const onRoad = (x: number, z: number) =>
@@ -2219,6 +2229,8 @@ export const EAST_ROADS = [
   { x0: CLASKET.x0, x1: CLASKET.x1, z0: CLASKET.z - CLASKET.half, z1: CLASKET.z + CLASKET.half },
   { x0: MONKS.x0, x1: MONKS.x1, z0: MONKS.z - MONKS.half, z1: MONKS.z + MONKS.half },
 ];
+const nearNewport = (x: number, z: number, pad: number) =>
+  [NEWPORT_ROAD, ...NEWPORT_TERRACES.map(terraceBox)].some((b) => x > b.x0 - pad && x < b.x1 + pad && z > b.z0 - pad && z < b.z1 + pad);
 const nearEastStreets = (x: number, z: number, pad: number) =>
   [...EAST_ROADS, ...EAST_TERRACES.map(terraceBox), footprint(PLACES.find((p) => p.id === "arboretum")!)].some((b) => x > b.x0 - pad && x < b.x1 + pad && z > b.z0 - pad && z < b.z1 + pad);
 const OLD_HIGH_ST_TOP = { x0: -HIGH_ST - 5, x1: -HIGH_ST, z0: -76, z1: -76 + WP_SHOP }; // the shop West Parade replaced
@@ -2270,7 +2282,7 @@ export const TREES: [number, number, number][] = (() => {
     }
   }
   // the streets down to Sincil Bank came later: the trees already there stay put, bar any in their way
-  return [...out.filter(([x, z]) => !nearSincil(x, z, 2) && !nearTritton(x, z, 2) && !nearAirfield(x, z, 3.5) && !nearEmergency(x, z, 2) && !nearCastleStreets(x, z, 2) && !nearMinsterMore(x, z, 2) && !nearWestParade(x, z, 2) && !nearEastStreets(x, z, 2) && !nearMichael(x, z, 2) && Math.hypot(x - ST_CATHERINES.x, z - ST_CATHERINES.z) > ST_CATHERINES.edge + 2 && !nearBrayfordWay(x, z, 2) && !nearWestEnd(x, z, 2) && !inPool(x, z) && !inTempleGardens(x, z, 1.5) && !nearLater(x, z, 3.5) && !nearIbcc(x, z, 3.5)), ...YARD_TREES, ...hartsholmeTrees()];
+  return [...out.filter(([x, z]) => !nearSincil(x, z, 2) && !nearTritton(x, z, 2) && !nearAirfield(x, z, 3.5) && !nearEmergency(x, z, 2) && !nearCastleStreets(x, z, 2) && !nearMinsterMore(x, z, 2) && !nearWestParade(x, z, 2) && !nearEastStreets(x, z, 2) && !nearNewport(x, z, 2) && !nearMichael(x, z, 2) && Math.hypot(x - ST_CATHERINES.x, z - ST_CATHERINES.z) > ST_CATHERINES.edge + 2 && !nearBrayfordWay(x, z, 2) && !nearWestEnd(x, z, 2) && !inPool(x, z) && !inTempleGardens(x, z, 1.5) && !nearLater(x, z, 3.5) && !nearIbcc(x, z, 3.5)), ...YARD_TREES, ...NEWPORT_TREES, ...hartsholmeTrees()];
 })();
 
 const circles = TREES.map(([cx, cz, s]) => ({ cx, cz, r: 0.7 * s + 0.5 }));
