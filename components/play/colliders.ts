@@ -1528,6 +1528,28 @@ function overFossdyke(from: [number, number], to: [number, number]): [number, nu
 function bwDown(other: [number, number]): [number, number][] {
   return [[BW.x, BW.z1], BW.link.from, ...(other[0] > ROUNDABOUT.x ? [[ROUNDABOUT.x, ROUNDABOUT.z - ROUNDABOUT.ring] as [number, number]] : [])];
 }
+
+// Carholme Road (WestCommon.tsx): west off Brayford Way beside the Fossdyke, out to the map's edge, with West Common
+// (the place west-common, the old racecourse) on its north side and the racecourse grandstand opposite, on its south
+// side. Real Carholme Road runs on from West Parade; here West Parade stops at the foot of the hill and this road
+// branches off Brayford Way on the flat ground below it, so the common is level.
+const commonPlace = PLACES.find((p) => p.id === "west-common")!;
+export const CARHOLME = {
+  z: -54,
+  half: 3,
+  pave: 4.3,
+  x0: -BOUND,
+  x1: BRAYFORD_WAY.x - BRAYFORD_WAY.pave + 0.2,
+  // the grandstand, facing north across the road: its middle, width and depth (solid, see WestCommon.tsx)
+  stand: { x: -139, z: -45, w: 27, d: 7.4 },
+  // the old course: an oval of worn turf with the winning post on its south side, in the common's own middle
+  course: { x: commonPlace.x, z: commonPlace.z, rx: 30, rz: 6.2 },
+};
+export const CARHOLME_BOXES = [{ x0: CARHOLME.stand.x - CARHOLME.stand.w / 2, x1: CARHOLME.stand.x + CARHOLME.stand.w / 2, z0: CARHOLME.stand.z - CARHOLME.stand.d / 2, z1: CARHOLME.stand.z + CARHOLME.stand.d / 2 }];
+const nearCarholme = (x: number, z: number, pad: number) =>
+  x < CARHOLME.x1 + pad && z > commonPlace.z - commonPlace.d / 2 - pad && z < CARHOLME.z + CARHOLME.pave + 8 + pad;
+// up Brayford Way over the Fossdyke, then west along the road's north pavement to the common
+APPROACH["west-common"] = [BW_FOOT, [BW_X, -10], [BW_X, CARHOLME.z], [commonPlace.x, CARHOLME.z - CARHOLME.half - 0.5]];
 const onBrayfordWay = ([x, z]: [number, number]) => Math.abs(x - BW.x) < BW.pave + 1 && z > BW.bridge.z1 && z < BW.z1 + 0.5;
 // The walk through a chain of points: straight between them, routed as usual only into the first and out of the last.
 function chain(pts: [number, number][], routeFirst: boolean): [number, number][] {
@@ -2138,7 +2160,7 @@ function aroundDyke(route: [number, number][]) {
 const NF_AREA = { x0: 11, x1: 76, z0: NORTH, z1: -143 }; // kept clear of trees
 
 // The seasonal market adds its own solid parts while it's in town (MoreLandmarks.tsx).
-const boxes = PLACES.filter((p) => !["tank", "gate", "arch", "market", "gatehouse", "lawn", "retailpark", "cricket", "countrypark"].includes(p.kind ?? "shop")).flatMap((p) => {
+const boxes = PLACES.filter((p) => !["tank", "gate", "arch", "market", "gatehouse", "lawn", "retailpark", "cricket", "countrypark", "common"].includes(p.kind ?? "shop")).flatMap((p) => {
   const f = footprint(p);
   if (p.kind === "lot") {
     // only the signboard at the back of the plot is solid
@@ -2212,7 +2234,7 @@ const nearBuilding = (x: number, z: number, pad: number) =>
 const OLD_BOUND = 76;
 const EMERGENCY_IDS = ["fire-station", "ambulance-station"];
 // The Theatre Royal, the Mint Wall, the Drill Hall, the Central Library, the two Labs shops, Agent Parrot and MTDbadger, and Michaelgate's plot came later still.
-const LATER_IDS = ["theatre-royal", "mint-wall", "drill-hall", "central-library", "agent-report-card", "cheap-first", "agent-parrot", "mtdbadger", "tolet-michaelgate", "temple-gardens", "tolet-carline-road", "raf-waddington", "st-catherines", "brayford-way", "water-tower", "east-gate", "tolet-north-road", "lindum-sports", "roman-wall", "titanic-works"];
+const LATER_IDS = ["theatre-royal", "mint-wall", "drill-hall", "central-library", "agent-report-card", "cheap-first", "agent-parrot", "mtdbadger", "tolet-michaelgate", "temple-gardens", "tolet-carline-road", "raf-waddington", "st-catherines", "brayford-way", "water-tower", "east-gate", "tolet-north-road", "lindum-sports", "roman-wall", "titanic-works", "west-common"];
 LATER_IDS.push("lincs-life"); // the Museum of Lincolnshire Life came later too
 // (a few of the first lot landed in Brayford Pool itself)
 const inPool = (x: number, z: number) => {
@@ -2258,6 +2280,14 @@ const nearMinsterMore = (x: number, z: number, pad: number) =>
   [...MINSTER.closeWest, MINSTER.deanery, MINSTER.chancery, ...MINSTER.east].map(yardBox).concat(MINSTER.grounds).some((b) => x > b.x0 - pad && x < b.x1 + pad && z > b.z0 - pad && z < b.z1 + pad);
 const nearCastleStreets = (x: number, z: number, pad: number) =>
   [...CASTLE_ROADS, ...CASTLE_TERRACES.map(terraceBox), ...LANDMARK_PATHS, millBox].some((b) => x > b.x0 - pad && x < b.x1 + pad && z > b.z0 - pad && z < b.z1 + pad);
+// West Common's few trees: a ragged line along its north edge and a clump or two by the Fossdyke, clear of the road, the course and the grandstand.
+function westCommonTrees() {
+  const rand = seeded(91);
+  const out: [number, number, number][] = [];
+  for (let x = CARHOLME.x0 + 5; x < CARHOLME.x1 - 8; x += 9 + rand() * 7) out.push([x, commonPlace.z - commonPlace.d / 2 + 0.6 + rand() * 1.6, 0.9 + (out.length % 4) * 0.14]);
+  [[-176, -40], [-165, -38.5], [-118, -39.5], [-108, -41], [-181, -62], [-104.5, -64]].forEach(([x, z]) => out.push([x, z, 1 + (out.length % 3) * 0.12]));
+  return out.filter(([, z]) => !(Math.abs(z - CARHOLME.z) < CARHOLME.pave + 1));
+}
 // Hartsholme's woods: thick round its edges, thinner on the lawns, clear of the lake, its path, the café, the car park and the lane.
 function hartsholmeTrees() {
   const { lake, cafe, lane, carPark, x0, x1, z0, z1 } = HARTSHOLME;
@@ -2299,7 +2329,7 @@ export const TREES: [number, number, number][] = (() => {
     }
   }
   // the streets down to Sincil Bank came later: the trees already there stay put, bar any in their way
-  return [...out.filter(([x, z]) => !nearSincil(x, z, 2) && !nearTritton(x, z, 2) && !nearAirfield(x, z, 3.5) && !nearEmergency(x, z, 2) && !nearCastleStreets(x, z, 2) && !nearMinsterMore(x, z, 2) && !nearWestParade(x, z, 2) && !nearEastStreets(x, z, 2) && !nearNewport(x, z, 2) && !nearMichael(x, z, 2) && Math.hypot(x - ST_CATHERINES.x, z - ST_CATHERINES.z) > ST_CATHERINES.edge + 2 && !nearBrayfordWay(x, z, 2) && !nearWestEnd(x, z, 2) && !inPool(x, z) && !inTempleGardens(x, z, 1.5) && !nearLater(x, z, 3.5) && !nearIbcc(x, z, 3.5)), ...YARD_TREES, ...NEWPORT_TREES, ...hartsholmeTrees()];
+  return [...out.filter(([x, z]) => !nearSincil(x, z, 2) && !nearTritton(x, z, 2) && !nearAirfield(x, z, 3.5) && !nearEmergency(x, z, 2) && !nearCastleStreets(x, z, 2) && !nearMinsterMore(x, z, 2) && !nearWestParade(x, z, 2) && !nearEastStreets(x, z, 2) && !nearNewport(x, z, 2) && !nearMichael(x, z, 2) && Math.hypot(x - ST_CATHERINES.x, z - ST_CATHERINES.z) > ST_CATHERINES.edge + 2 && !nearBrayfordWay(x, z, 2) && !nearCarholme(x, z, 2) && !nearWestEnd(x, z, 2) && !inPool(x, z) && !inTempleGardens(x, z, 1.5) && !nearLater(x, z, 3.5) && !nearIbcc(x, z, 3.5)), ...YARD_TREES, ...NEWPORT_TREES, ...hartsholmeTrees(), ...westCommonTrees()];
 })();
 
 const circles = TREES.map(([cx, cz, s]) => ({ cx, cz, r: 0.7 * s + 0.5 }));
