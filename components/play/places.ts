@@ -5,7 +5,7 @@ export type PlaceItem = { title: string; detail: string; href?: string; image?: 
 export type Place = {
   id: string;
   // defaults to shop; tank is drawn on its roundabout; lots open the mockup form
-  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "roadbridge" | "watertower";
+  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "stcatherines" | "roadbridge" | "watertower";
   name: string; // shown on the building sign
   kicker: string;
   nav?: string; // label in the "Go to" list, when the kicker is too long
@@ -875,6 +875,27 @@ export const PLACES: Place[] = [
     intro: [
       "Minster Yard is the close around Lincoln Cathedral: paths, lawns and old houses that were once shut in by a wall, with gates like the Exchequer Gate.",
       "Follow the path right round to see the cathedral from every side, or take the Greestone Stairs down the hill from its south side.",
+    ],
+  },
+  {
+    id: "st-catherines",
+    kind: "stcatherines",
+    name: "St Catherine's",
+    kicker: "The roundabout at the bottom of the High Street",
+    nav: "St Catherine's roundabout",
+    // the island in the middle of the roundabout, at the very bottom of the south road
+    x: 0,
+    z: 157,
+    w: 6.8,
+    d: 6.8,
+    h: 0.6,
+    wall: 0x5fbf5a,
+    roof: 0x5fbf5a,
+    roofType: "flat",
+    rot: Math.PI, // its door on the north side, facing the High Street
+    intro: [
+      "St Catherine's is the roundabout at the very bottom of the High Street, just past where it crosses the Sincil Dyke, where the High Street meets Newark Road and South Park.",
+      "It takes its name from the medieval priory of St Katherine, which stood just outside the city here.",
     ],
   },
   {

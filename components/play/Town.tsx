@@ -9,7 +9,7 @@ import { Part, geo, toon, INK, signTexture, WINDOW, LAMP, STONE, STONE_DARK } fr
 import { Castle, SteepHill, Brayford, Campus, Stonebow, HighBridge, NewportArch, OldHouse, Gallery, Ruins, River } from "./Landmarks";
 import { FireStation, AmbulanceStation, EmergencyCalls } from "./EmergencyServices";
 import { Airfield } from "./Scampton";
-import { EXTRA_BOXES, toWorld, TREES, BOUND, EAST, MID_X, NORTH, SOUTH, HOUSE, HOUSES, HIGH_ST, SHOPFRONTS, CLOSE, BAILGATE, STALL, STALLS, CORNHILL, STONEBOW_STREETS, STADIUM_ROAD, SIDE_STREETS, AIRFIELD_ROAD, FOOTPATHS, RING_PATHS, RAIL, RIVER, ROUNDABOUT, BUS_STATION, crossings, seeded } from "./colliders";
+import { EXTRA_BOXES, toWorld, TREES, BOUND, EAST, MID_X, NORTH, SOUTH, HOUSE, HOUSES, HIGH_ST, SHOPFRONTS, CLOSE, BAILGATE, STALL, STALLS, CORNHILL, STONEBOW_STREETS, STADIUM_ROAD, ST_CATHERINES, SIDE_STREETS, AIRFIELD_ROAD, FOOTPATHS, RING_PATHS, RAIL, RIVER, ROUNDABOUT, BUS_STATION, crossings, seeded } from "./colliders";
 import { Strip, groundY, groundTilt } from "./terrain";
 import Townsfolk from "./Townsfolk";
 import { game, usePlay, placeEvents, zoomBy, walkRoute, isMatchday } from "./store";
@@ -27,6 +27,7 @@ import { CornExchange } from "./CornExchange";
 import { Waterside } from "./Waterside";
 import { TheatreRoyal } from "./TheatreRoyal";
 import { MintWall } from "./MintWall";
+import { StCatherines } from "./StCatherines";
 import { WaterTower } from "./WaterTower";
 import Wharf from "./Wharf";
 import Witham from "./Witham";
@@ -78,7 +79,7 @@ function Roads() {
   for (let i = -BOUND; i <= EAST; i += 4) if (Math.abs(i) > 5 && Math.abs(i - ROUNDABOUT.x) > ROUNDABOUT.edge + 1) dashes.push(i);
   // down the south road, clear of the level crossing and the junction with the side roads
   const nsDashes: number[] = [];
-  for (let i = 8; i <= SOUTH; i += 4) if (Math.abs(i - STADIUM_ROAD.z) > 5 && Math.abs(i - RAIL.z) > RAIL.fence + 1 && SIDE_STREETS.every((st) => Math.abs(i - st.z) > 4)) nsDashes.push(i);
+  for (let i = 8; i <= SOUTH; i += 4) if (Math.abs(i - STADIUM_ROAD.z) > 5 && Math.abs(i - RAIL.z) > RAIL.fence + 1 && Math.abs(i - ST_CATHERINES.z) > ST_CATHERINES.edge + 1 && SIDE_STREETS.every((st) => Math.abs(i - st.z) > 4)) nsDashes.push(i);
   const sbDashes: number[] = [];
   for (let i = 8; i < STADIUM_ROAD.x1 - 2; i += 4) sbDashes.push(i);
   for (let i = -8; i > AIRFIELD_ROAD.x0 + 2; i -= 4) sbDashes.push(i);
@@ -757,7 +758,7 @@ for (let i = 20; i < EAST; i += 18) {
   if (BUS_STATION.tarmac.every((r) => i < r.x0 - 1 || i > r.x1 + 1)) LAMPS.push([i, -5.5]);
 }
 // down the south road, none on the level crossing or across the junction with the side roads
-for (let i = 20; i < SOUTH; i += 18) if (Math.abs(i - RAIL.z) > 5 && Math.abs(i - STADIUM_ROAD.z) > 5) LAMPS.push([5.5, i], [-5.5, i]);
+for (let i = 20; i < SOUTH; i += 18) if (Math.abs(i - RAIL.z) > 5 && Math.abs(i - STADIUM_ROAD.z) > 5 && Math.abs(i - ST_CATHERINES.z) > ST_CATHERINES.edge) LAMPS.push([5.5, i], [-5.5, i]);
 // up the High Street, along the shopfronts and clear of the river and the Stonebow
 for (const i of [-12, -24, -43, -61, -70]) LAMPS.push([HIGH_ST - 0.7, i], [0.7 - HIGH_ST, i]);
 // on Cornhill, in front of the shops and by the way in
@@ -1103,7 +1104,7 @@ export default function Town({ font }: { font: string }) {
       {signsReady &&
         PLACES.map((p) => {
           if (p.kind === "tank" || !inSeason(p, season)) return null;
-          const C = { cathedral: Cathedral, lot: Lot, stadium: Stadium, shop: Building, castle: Castle, street: SteepHill, water: Brayford, campus: Campus, airfield: Airfield, gate: Stonebow, station: Station, bridge: HighBridge, arch: NewportArch, oldhouse: OldHouse, gallery: Gallery, ruins: Ruins, busstation: BusStation, exchange: CornExchange, mall: Waterside, pub: Pub, mill: Mill, park: Park, market: XmasMarket, retail: StMarks, gatehouse: Gatehouse, yard: Yard, hill: LindumHill, flyover: PelhamBridge, venue: Venue, architecture: Architecture, lawn: Lawn, retailpark: TrittonPark, firestation: FireStation, ambulance: AmbulanceStation, theatre: TheatreRoyal, romanwall: MintWall, memorial: Memorial, temple: TempleGardens, roadbridge: RoadBridge, watertower: WaterTower }[p.kind ?? "shop"];
+          const C = { cathedral: Cathedral, lot: Lot, stadium: Stadium, shop: Building, castle: Castle, street: SteepHill, water: Brayford, campus: Campus, airfield: Airfield, gate: Stonebow, station: Station, bridge: HighBridge, arch: NewportArch, oldhouse: OldHouse, gallery: Gallery, ruins: Ruins, busstation: BusStation, exchange: CornExchange, mall: Waterside, pub: Pub, mill: Mill, park: Park, market: XmasMarket, retail: StMarks, gatehouse: Gatehouse, yard: Yard, hill: LindumHill, flyover: PelhamBridge, venue: Venue, architecture: Architecture, lawn: Lawn, retailpark: TrittonPark, firestation: FireStation, ambulance: AmbulanceStation, theatre: TheatreRoyal, romanwall: MintWall, memorial: Memorial, temple: TempleGardens, stcatherines: StCatherines, roadbridge: RoadBridge, watertower: WaterTower }[p.kind ?? "shop"];
           return (
             <group key={p.id} position-y={groundY(p.z)}>
               <C p={p} font={font} reduce={reduce} />
