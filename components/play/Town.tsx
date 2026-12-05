@@ -49,6 +49,7 @@ import { GloryBoat } from "./GloryHole";
 import SincilStreets from "./SincilStreets";
 import CastleStreets from "./CastleStreets";
 import EastStreets from "./EastStreets";
+import NewportRoad from "./NewportRoad";
 import Danesgate from "./Danesgate";
 import Michaelgate from "./Michaelgate";
 import WestEnd from "./WestEnd";
@@ -1106,6 +1107,7 @@ export default function Town({ font }: { font: string }) {
       <SincilStreets font={font} />
       <CastleStreets font={font} />
       <EastStreets font={font} />
+      {signsReady && <NewportRoad font={font} />}
       {signsReady && <Danesgate font={font} />}
       {signsReady && <Michaelgate font={font} />}
       {signsReady && <WestEnd font={font} />}
