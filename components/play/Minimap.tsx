@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { PLACES, footprint, hex, inSeason } from "./places";
-import { EXCHEQUER, MINSTER, AIRFIELD, AIRFIELD_ROAD, BUS_STATION, EAST_FOOTPATH, GREESTONE, LANDMARK_PATHS, RIVER, BOUND, EAST, SOUTH, HOUSE, HOUSES, HIGH_ST, SHOPFRONTS, BRAYFORD, BAILGATE, CLOSE, CORNHILL, STONEBOW_STREETS, MAP_NORTH, RAIL, ROUNDABOUT, STADIUM_ROAD, STATION, STREET_ROW, ST_MARKS, WEST_BANK, WHARF, WHARF_EAST, WHARF_EAST_SOUTH, WHARF_BARS, WITHAM, WITHAM_RUNS, barBox, streetHouses, toWorld, LINDUM, lindumBox, SINCIL_PAVED, TERRACES, CASTLE_TERRACES, CASTLE_ROADS, WEST_PARADE, WEST_PARADE_TERRACES, EAST_ROADS, EAST_TERRACES, terraceBox, yardBox, SQUARE_FRONTS, frontBox, DANES_FRONTS, DANES_ROAD, MICHAEL_FRONTS, MICHAEL_ROADS, WEST_END_ROADS, WEST_END_TERRACES, DRURY_FRONTS, BRAYFORD_WAY, BW_BEND, TEMPLE_GARDENS, ST_CATHERINES, DYKE_RUNS, TRITTON, EMERGENCY, HARTSHOLME, CARHOLME, FARM } from "./colliders";
+import { EXCHEQUER, MINSTER, AIRFIELD, AIRFIELD_ROAD, BUS_STATION, EAST_FOOTPATH, GREESTONE, LANDMARK_PATHS, RIVER, BOUND, EAST, SOUTH, HOUSE, HOUSES, HIGH_ST, SHOPFRONTS, BRAYFORD, BAILGATE, CLOSE, CORNHILL, STONEBOW_STREETS, MAP_NORTH, RAIL, ROUNDABOUT, STADIUM_ROAD, STATION, STREET_ROW, ST_MARKS, WEST_BANK, WHARF, WHARF_EAST, WHARF_EAST_SOUTH, WHARF_BARS, WITHAM, WITHAM_RUNS, barBox, streetHouses, toWorld, LINDUM, lindumBox, SINCIL_PAVED, TERRACES, CASTLE_TERRACES, CASTLE_ROADS, WEST_PARADE, WEST_PARADE_TERRACES, EAST_ROADS, EAST_TERRACES, terraceBox, yardBox, SQUARE_FRONTS, frontBox, DANES_FRONTS, DANES_ROAD, MICHAEL_FRONTS, MICHAEL_ROADS, WEST_END_ROADS, WEST_END_TERRACES, DRURY_FRONTS, BRAYFORD_WAY, BW_BEND, TEMPLE_GARDENS, ST_CATHERINES, DYKE_RUNS, TRITTON, EMERGENCY, HARTSHOLME, CARHOLME, FARM, CARHOLME_GOLF, SAXILBY } from "./colliders";
 import { RISE } from "./terrain";
 import { game, usePlay, walkTo } from "./store";
 import s from "./play.module.css";
@@ -152,6 +152,16 @@ export default function Minimap() {
       })}
       <rect x={CARHOLME.x0} y={CARHOLME.z - CARHOLME.half} width={CARHOLME.x1 - CARHOLME.x0} height={CARHOLME.half * 2} fill="#6b6573" pointerEvents="none" />
       <rect x={CARHOLME.stand.x - CARHOLME.stand.w / 2} y={CARHOLME.stand.z - CARHOLME.stand.d / 2} width={CARHOLME.stand.w} height={CARHOLME.stand.d} fill="#b5694f" stroke="#1a1320" strokeWidth={1} pointerEvents="none" />
+      {/* Saxilby Road north off the end of Carholme Road, and Carholme Golf Club west of it: fairways, greens, the drain and the clubhouse */}
+      <rect x={SAXILBY.x - SAXILBY.half} y={SAXILBY.z0} width={SAXILBY.half * 2} height={SAXILBY.z1 - SAXILBY.z0} fill="#6b6573" pointerEvents="none" />
+      {CARHOLME_GOLF.lanes.map((l) => (
+        <g key={l.x} pointerEvents="none">
+          <rect x={l.x - l.w / 2} y={l.north} width={l.w} height={l.south - l.north} fill="#95e07a" />
+          <circle cx={l.x} cy={l.green} r={l.r} fill="#b4ee93" />
+        </g>
+      ))}
+      <rect x={CARHOLME_GOLF.drain.x0} y={CARHOLME_GOLF.drain.z0} width={CARHOLME_GOLF.drain.x1 - CARHOLME_GOLF.drain.x0} height={CARHOLME_GOLF.drain.z1 - CARHOLME_GOLF.drain.z0} fill="#3aa6e8" pointerEvents="none" />
+      <rect x={CARHOLME_GOLF.club.x - CARHOLME_GOLF.club.w / 2} y={CARHOLME_GOLF.club.z - CARHOLME_GOLF.club.d / 2} width={CARHOLME_GOLF.club.w} height={CARHOLME_GOLF.club.d} fill="#9a3b2c" stroke="#1a1320" strokeWidth={1} pointerEvents="none" />
       {/* the farmer's field north of the Witham: ploughed and stubble halves, and the barn */}
       <rect x={FARM.field.x0} y={FARM.field.z0} width={(FARM.field.x1 - FARM.field.x0) / 2} height={FARM.field.z1 - FARM.field.z0} fill="#8a5a33" pointerEvents="none" />
       <rect x={(FARM.field.x0 + FARM.field.x1) / 2} y={FARM.field.z0} width={(FARM.field.x1 - FARM.field.x0) / 2} height={FARM.field.z1 - FARM.field.z0} fill="#dcbc60" pointerEvents="none" />
