@@ -1,7 +1,7 @@
 "use client";
 
 import { BailgateShop, type Look } from "./Bailgate";
-import { CARLINE, DRURY, DRURY_FRONTS, WEST_END_TERRACES } from "./colliders";
+import { CARLINE, DRURY, DRURY_FRONTS, SPRING, SPRING_FRONTS, WEST_END_TERRACES } from "./colliders";
 import { Instances, NameSign, TerraceHouses, type Item } from "./SincilStreets";
 import { geo, LAMP } from "./toon";
 import { groundY, Strip } from "./terrain";
@@ -31,6 +31,19 @@ const LOOKS: Record<number, Look[]> = {
     { name: "", kind: "house", tudor: true, wall: 0xf2e2c4, front: 0x1f4d3a },
     { name: "", kind: "house", tudor: false, wall: 0xcdb994, front: 0x7a3b8f },
     { name: "", kind: "house", tudor: false, wall: 0xe8c36a, front: 0x2b2633 },
+  ],
+};
+// Spring Hill's made-up names, from the Carline Road end down: a corner pub, a bakery and a few houses
+const SPRING_LOOKS: Record<number, Look[]> = {
+  [-1]: [
+    { name: "The Wishing Well", kind: "pub", tudor: true, wall: 0xf2ead8, front: 0x1f4d3a },
+    { name: "", kind: "house", tudor: false, wall: 0xe6d3b0, front: 0x6b1f2a },
+    { name: "", kind: "house", tudor: false, wall: 0xb5553a, front: 0x2b59c3 },
+  ],
+  [1]: [
+    { name: "", kind: "house", tudor: true, wall: 0xfaf3e3, front: 0x7a3b8f },
+    { name: "Crumb & Crust", kind: "shop", tudor: false, wall: 0xf5dfa0, front: 0xa9553f },
+    { name: "", kind: "house", tudor: false, wall: 0xc9dbe8, front: 0x2b2633 },
   ],
 };
 const SETTS = 0xc4b597;
@@ -65,6 +78,13 @@ export default function WestEnd({ font }: { font: string }) {
           <BailgateShop key={`${o.x},${o.z}`} at={{ x: o.x, z: o.z, w: o.len, d: o.deep, rot: (-side * Math.PI) / 2 }} look={LOOKS[side][i]} i={i} font={font} night={night} />
         )),
       )}
+      <Strip w={2 * SPRING.half} d={SPRING.z1 - SPRING.z0} color={SETTS} x={SPRING.x} z={(SPRING.z0 + SPRING.z1) / 2} y={0.05} />
+      {[-1, 1].flatMap((side) =>
+        SPRING_FRONTS.filter((o) => o.side === side).map((o, i) => (
+          <BailgateShop key={`${o.x},${o.z}`} at={{ x: o.x, z: o.z, w: o.len, d: o.deep, rot: (-side * Math.PI) / 2 }} look={SPRING_LOOKS[side][i]} i={i} font={font} night={night} />
+        )),
+      )}
+      <NamePlate text="Spring Hill" font={font} position={[SPRING.x + SPRING.half + 0.8, groundY(SPRING.z1 - 1.2), SPRING.z1 - 1.2]} rot={-Math.PI / 2} />
       <NamePlate text="Drury Lane" font={font} position={[D.x + D.half + 0.8, groundY(D.z1 - 1.2), D.z1 - 1.2]} rot={-Math.PI / 2} />
     </group>
   );

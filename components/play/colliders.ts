@@ -879,9 +879,25 @@ export const DRURY_FRONTS = DL_RUNS.flatMap(([side, z0, z1, n]) =>
     return { side, x: DRURY.x + side * (DRURY.half + DL_DEEP / 2), z: z0 + len * (i + 0.5), len, deep: DL_DEEP };
   }),
 );
+// Spring Hill: a short cobbled lane cutting down from Carline Road to West Parade, west of Drury Lane, with old
+// houses either side (made up, no cards). It climbs north like the rest of the slope. The real one wanders across the
+// hillside from Drury Lane; here it runs square between the two roads, in place of a few of their terraces.
+export const SPRING = { x: -76, half: 1.7, z0: CARLINE.z + CARLINE.half, z1: WEST_PARADE.z - WEST_PARADE.half };
+const SH_DEEP = 4;
+const SH_SIDES: [-1 | 1, number][] = [[-1, 3], [1, 3]];
+export const SPRING_FRONTS = SH_SIDES.flatMap(([side, n]) =>
+  Array.from({ length: n }, (_, i) => {
+    const z0 = SPRING.z0 + 0.3,
+      len = (SPRING.z1 - 0.3 - z0) / n;
+    return { side, x: SPRING.x + side * (SPRING.half + SH_DEEP / 2), z: z0 + len * (i + 0.5), len, deep: SH_DEEP };
+  }),
+);
+// the gap its houses and road leave in the terrace rows either side
+const SPRING_CUT = { x0: SPRING.x - SPRING.half - SH_DEEP - 0.3, x1: SPRING.x + SPRING.half + SH_DEEP + 0.3 };
 export const WEST_END_ROADS = [
   { x0: DRURY.x - DRURY.half, x1: DRURY.x + DRURY.half, z0: DRURY.z0, z1: DRURY.z1 },
   { x0: CARLINE.x0, x1: CARLINE.x1, z0: CARLINE.z - CARLINE.half, z1: CARLINE.z + CARLINE.half },
+  { x0: SPRING.x - SPRING.half, x1: SPRING.x + SPRING.half, z0: SPRING.z0, z1: SPRING.z1 },
 ];
 // For planning walks: each run of Drury Lane's fronts as one block, and each run of terraces along Carline Road and
 // West Parade's north side (the alleys are there to wander through; a walk somewhere goes round by the ends), turning
@@ -900,10 +916,14 @@ function westRows() {
     const x = DRURY.x + side * (DRURY.half + DL_DEEP / 2);
     rows.push({ x0: x - DL_DEEP / 2, x1: x + DL_DEEP / 2, z0, z1 });
   }
+  for (const side of [-1, 1]) {
+    const x = SPRING.x + side * (SPRING.half + SH_DEEP / 2);
+    rows.push({ x0: x - SH_DEEP / 2, x1: x + SH_DEEP / 2, z0: SPRING.z0, z1: SPRING.z1 });
+  }
   return (WEST_ROWS = rows);
 }
 const nearWestEnd = (x: number, z: number, pad: number) =>
-  [...WEST_END_ROADS, ...DRURY_FRONTS.map(danesBox), ...WEST_END_TERRACES.map(terraceBox), CL_LOT].some((b) => x > b.x0 - pad && x < b.x1 + pad && z > b.z0 - pad && z < b.z1 + pad);
+  [...WEST_END_ROADS, ...DRURY_FRONTS.map(danesBox), ...SPRING_FRONTS.map(danesBox), ...WEST_END_TERRACES.map(terraceBox), CL_LOT].some((b) => x > b.x0 - pad && x < b.x1 + pad && z > b.z0 - pad && z < b.z1 + pad);
 
 // The Stonebow: the old city gate with the Guildhall above it, spanning the pedestrianised
 // High Street just north of the Post and the Town Hall, partway up to Steep Hill. As on the real
@@ -1777,7 +1797,7 @@ const WP_N = WEST_PARADE.z - WEST_PARADE.half - UP_SET,
   WP_S = WEST_PARADE.z + WEST_PARADE.half + UP_SET;
 const DRURY_FOOT = { x0: DRURY.x - DRURY.half - DL_DEEP - 0.3, x1: DRURY.x + DRURY.half + DL_DEEP + 0.3 }; // Drury Lane's foot
 export const WEST_PARADE_TERRACES: TerraceHouse[] = [
-  ...terraceRow(-BOUND + 4, PATH_X - 2.5, (x) => [x, WP_N], 0, 400).filter((t) => t.x + TERRACE.w / 2 < DRURY_FOOT.x0 || t.x - TERRACE.w / 2 > DRURY_FOOT.x1),
+  ...terraceRow(-BOUND + 4, PATH_X - 2.5, (x) => [x, WP_N], 0, 400).filter((t) => t.x + TERRACE.w / 2 < DRURY_FOOT.x0 || t.x - TERRACE.w / 2 > DRURY_FOOT.x1).filter((t) => t.x + TERRACE.w / 2 < SPRING_CUT.x0 || t.x - TERRACE.w / 2 > SPRING_CUT.x1),
   // (Michaelgate's foot stands where the next run was)
   ...terraceRow(-BOUND + 4, PATH_X - 2.5, (x) => [x, WP_S], Math.PI, 460).filter((t) => t.x - TERRACE.w / 2 > BRAYFORD_WAY.x + BRAYFORD_WAY.pave + 0.3), // Brayford Way comes in at its west end
   ...terraceRow(PATH_X + 2.5, -HIGH_ST - 5.5, (x) => [x, WP_S], Math.PI, 500),
@@ -1787,7 +1807,7 @@ const CL_N = CARLINE.z - CARLINE.half - UP_SET,
   CL_S = CARLINE.z + CARLINE.half + UP_SET;
 export const WEST_END_TERRACES: TerraceHouse[] = [
   ...terraceRow(-BOUND + 4, DRURY.x - DRURY.half - DL_DEEP - 0.6, (x) => [x, CL_N], 0, 800),
-  ...terraceRow(-BOUND + 4, CL_LOT.x0 - 0.4, (x) => [x, CL_S], Math.PI, 840),
+  ...terraceRow(-BOUND + 4, CL_LOT.x0 - 0.4, (x) => [x, CL_S], Math.PI, 840).filter((t) => t.x + TERRACE.w / 2 < SPRING_CUT.x0 || t.x - TERRACE.w / 2 > SPRING_CUT.x1),
 ];
 // Terraces along Clasketgate, either side of the path down from the Usher Gallery, and along Monks Road: its south
 // side all the way out, its north side either side of the Arboretum.
@@ -2106,7 +2126,7 @@ const boxes = PLACES.filter((p) => !["tank", "gate", "arch", "market", "gatehous
     return [AIRFIELD.hangar, AIRFIELD.tower, AIRFIELD.heritage, AIRFIELD.guard, ...cars, ...AIRFIELD_FENCE].map((b) => toWorld(p, b));
   }
   return [{ x0: f.x0 - 0.4, x1: f.x1 + 0.4, z0: f.z0 - 0.4, z1: f.z1 + 0.4 }];
-}).concat(HOUSES.map((h) => ({ x0: h.x - HOUSE.d / 2, x1: h.x + HOUSE.d / 2, z0: h.z - HOUSE.w / 2, z1: h.z + HOUSE.w / 2 })), SHOPFRONTS.map((h) => ({ x0: h.x - h.deep / 2, x1: h.x + h.deep / 2, z0: h.z - h.len / 2, z1: h.z + h.len / 2 })), STALLS.map((s) => ({ x0: s.x - STALL.w / 2, x1: s.x + STALL.w / 2, z0: s.z - STALL.d / 2, z1: s.z + STALL.d / 2 })), WHARF_BARS.map(barBox), ST_MARKS.units.map(barBox), TERRACES.map(terraceBox), CASTLE_TERRACES.map(terraceBox), WEST_PARADE_TERRACES.map(terraceBox), WEST_END_TERRACES.map(terraceBox), DRURY_FRONTS.map(danesBox), EAST_TERRACES.map(terraceBox), SQUARE_FRONTS.map(frontBox), DANES_FRONTS.map(danesBox), MICHAEL_FRONTS.map(danesBox), TRITTON_BOXES, STONEBOW_PIERS, NEWPORT_PIERS, EXCHEQUER_BOXES, MINSTER.south.map(yardBox), [...MINSTER.closeWest, MINSTER.deanery, MINSTER.chancery, ...MINSTER.east].map(yardBox), RIVER_BOXES, WITHAM_BOXES, RAIL_FENCES, STATION_BOXES, DYKE_BOXES);
+}).concat(HOUSES.map((h) => ({ x0: h.x - HOUSE.d / 2, x1: h.x + HOUSE.d / 2, z0: h.z - HOUSE.w / 2, z1: h.z + HOUSE.w / 2 })), SHOPFRONTS.map((h) => ({ x0: h.x - h.deep / 2, x1: h.x + h.deep / 2, z0: h.z - h.len / 2, z1: h.z + h.len / 2 })), STALLS.map((s) => ({ x0: s.x - STALL.w / 2, x1: s.x + STALL.w / 2, z0: s.z - STALL.d / 2, z1: s.z + STALL.d / 2 })), WHARF_BARS.map(barBox), ST_MARKS.units.map(barBox), TERRACES.map(terraceBox), CASTLE_TERRACES.map(terraceBox), WEST_PARADE_TERRACES.map(terraceBox), WEST_END_TERRACES.map(terraceBox), DRURY_FRONTS.map(danesBox), SPRING_FRONTS.map(danesBox), EAST_TERRACES.map(terraceBox), SQUARE_FRONTS.map(frontBox), DANES_FRONTS.map(danesBox), MICHAEL_FRONTS.map(danesBox), TRITTON_BOXES, STONEBOW_PIERS, NEWPORT_PIERS, EXCHEQUER_BOXES, MINSTER.south.map(yardBox), [...MINSTER.closeWest, MINSTER.deanery, MINSTER.chancery, ...MINSTER.east].map(yardBox), RIVER_BOXES, WITHAM_BOXES, RAIL_FENCES, STATION_BOXES, DYKE_BOXES);
 
 const HIGH_STREET = { x0: -HIGH_ST, x1: HIGH_ST, z0: hill.z1, z1: -4.3 };
 const onRoad = (x: number, z: number) =>
