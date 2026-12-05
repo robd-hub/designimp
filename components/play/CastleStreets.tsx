@@ -48,7 +48,7 @@ export default function CastleStreets({ font }: { font: string }) {
 
       <TerraceHouses list={CASTLE_TERRACES} walls={WALLS} chimney={0x9c8f7a} />
       {/* walled back gardens behind Burton Road's houses */}
-      <BackGardens list={CASTLE_TERRACES.filter((t) => Math.abs(t.x - B.x) < B.half + 3.5 && t.z < W.z)} deep />
+      <BackGardens list={CASTLE_TERRACES.filter((t) => Math.abs(t.x - B.x) < B.half + 3.5 && t.z < W.z)} all deep />
 
       {/* West Parade */}
       <Strip w={wpLen} d={WP.half * 2 + 0.8} color={PAVE} x={(WP.x0 + WP.x1) / 2} z={WP.z} y={0.033} />
