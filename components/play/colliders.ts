@@ -331,6 +331,7 @@ const ARCH_EAST: [number, number] = [gatePlace.x + gatePlace.d / 2 + 1.1, gatePl
 const yardPlace = PLACES.find((p) => p.kind === "yard")!;
 const YARD_SPUR_X = yardPlace.x;
 const MILL_DOOR = doorAt("ellis-mill"),
+  TOWER_DOOR = doorAt("water-tower"),
   ARBORETUM_DOOR = doorAt("arboretum"),
   IBCC_DOOR = doorAt("ibcc"),
   MARKET_DOOR = doorAt("christmas-market"),
@@ -442,6 +443,14 @@ export const APPROACH: Record<string, [number, number][]> = {
     [UNION.x, LAWN_PATH_Z],
     [UNION.x, WESTGATE.z],
     [MILL_DOOR.x, WESTGATE.z],
+  ],
+  // the same way round to Westgate, then east along it to the water tower (from Bailgate, walks join it on Westgate)
+  "water-tower": [
+    [PATH_X, 0],
+    [PATH_X, LAWN_PATH_Z],
+    [UNION.x, LAWN_PATH_Z],
+    [UNION.x, WESTGATE.z],
+    [TOWER_DOOR.x, WESTGATE.z],
   ],
   // up Broadgate to the corner of Monks Road and along it to the gates
   arboretum: [
@@ -1621,7 +1630,8 @@ export const TERRACES: TerraceHouse[] = SIDE_STREETS.flatMap((st, i) => [
 // castle's north-east corner to Bailgate), and down Burton Road's west side.
 const UP_SET = 0.4 + TERRACE.d / 2;
 const millBox = footprint(PLACES.find((p) => p.id === "ellis-mill")!);
-const mintBox = footprint(PLACES.find((p) => p.id === "mint-wall")!); // the Mint Wall takes the east end of Westgate's north row
+const mintBox = footprint(PLACES.find((p) => p.id === "mint-wall")!);
+const towerBox = footprint(PLACES.find((p) => p.id === "water-tower")!); // the Westgate Water Tower, in the row on Westgate's north side // the Mint Wall takes the east end of Westgate's north row
 const WG_N = WESTGATE.z - WESTGATE.half - UP_SET,
   WG_S = WESTGATE.z + WESTGATE.half + UP_SET;
 // Victorian terraces both sides of West Parade, leaving the castle footpath's crossing clear.
@@ -1814,7 +1824,7 @@ export const EAST_TERRACES: TerraceHouse[] = [
   ...terraceRow(arbBox.x1 + 0.5, EAST - 1, (x) => [x, CG_N], 0, 740),
 ];
 export const CASTLE_TERRACES: TerraceHouse[] = [
-  ...terraceRow(millBox.x1 + 2, mintBox.x0 - 0.6, (x) => [x, WG_N], 0, 300),
+  ...terraceRow(millBox.x1 + 2, mintBox.x0 - 0.6, (x) => [x, WG_N], 0, 300).filter((t) => t.x + TERRACE.w / 2 < towerBox.x0 || t.x - TERRACE.w / 2 > towerBox.x1), // the water tower takes two
   ...terraceRow(BURTON.x - BURTON.half, UNION.x - UNION.half - 0.4, (x) => [x, WG_S], Math.PI, 340),
   ...terraceRow(castle.x1 + 3, WESTGATE.x1 - 4.5, (x) => [x, WG_S], Math.PI, 360),
   ...terraceRow(NORTH + 1, WESTGATE.z + WESTGATE.half, (z) => [BURTON.x - BURTON.half - UP_SET, z], Math.PI / 2, 380),
@@ -1984,7 +1994,7 @@ const nearBuilding = (x: number, z: number, pad: number) =>
 const OLD_BOUND = 76;
 const EMERGENCY_IDS = ["fire-station", "ambulance-station"];
 // The Theatre Royal, the Mint Wall, the Drill Hall, the Central Library, the two Labs shops, Agent Parrot and MTDbadger, and Michaelgate's plot came later still.
-const LATER_IDS = ["theatre-royal", "mint-wall", "drill-hall", "central-library", "agent-report-card", "cheap-first", "agent-parrot", "mtdbadger", "tolet-michaelgate", "temple-gardens", "tolet-carline-road", "brayford-way"];
+const LATER_IDS = ["theatre-royal", "mint-wall", "drill-hall", "central-library", "agent-report-card", "cheap-first", "agent-parrot", "mtdbadger", "tolet-michaelgate", "temple-gardens", "tolet-carline-road", "brayford-way", "water-tower"];
 // (a few of the first lot landed in Brayford Pool itself)
 const inPool = (x: number, z: number) => {
   const p = PLACES.find((q) => q.kind === "water")!;

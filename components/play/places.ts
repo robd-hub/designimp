@@ -5,7 +5,7 @@ export type PlaceItem = { title: string; detail: string; href?: string; image?: 
 export type Place = {
   id: string;
   // defaults to shop; tank is drawn on its roundabout; lots open the mockup form
-  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "roadbridge";
+  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "roadbridge" | "watertower";
   name: string; // shown on the building sign
   kicker: string;
   nav?: string; // label in the "Go to" list, when the kicker is too long
@@ -1600,6 +1600,27 @@ export const PLACES: Place[] = [
     intro: [
       "The Theatre Royal has stood on Clasketgate, a short walk east of the High Street, since 1893: a Victorian theatre with plays, musicals and comedy through the year and the pantomime every Christmas.",
       "Here it takes the corner of Clasketgate and Danesgate, in place of a few of the old houses.",
+    ],
+  },
+  {
+    id: "water-tower",
+    kind: "watertower",
+    name: "Westgate Water Tower",
+    kicker: "Westgate, across from the castle",
+    nav: "Water Tower",
+    // on Westgate's north side opposite the middle of the castle's north wall, in place of two of the terrace's houses
+    x: -43.55,
+    z: -154,
+    w: 6,
+    d: 6,
+    h: 16,
+    wall: 0xd9cbb0,
+    roof: 0xd9cbb0,
+    roofType: "flat",
+    rot: 0,
+    intro: [
+      "The Westgate Water Tower stands on Westgate, across the road from the castle's north wall, and rises well above it: you can pick it out on the skyline from all over Lincoln.",
+      "It was built in 1911, after the typhoid outbreak of 1904 to 1905, when the city brought in a new supply of clean water. The tank sits at the top of the hill so the water can run down to the town below.",
     ],
   },
   {
