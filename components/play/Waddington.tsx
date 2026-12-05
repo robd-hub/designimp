@@ -259,18 +259,18 @@ export function Waddington({ p, font, reduce }: { p: Place; font: string; reduce
       <group raycast={() => null}>
         <mesh geometry={geo.box(HW * 2, 0.02, HD * 2)} material={toon(GRASS)} position-y={0.02} receiveShadow />
         {/* the way in off Canwick Road, through the gate to the car park */}
-        <mesh geometry={geo.box(7, 0.03, GATE * 2 - 0.6)} material={toon(TAXI)} position={[-HW - 1.5, 0.035, 0]} receiveShadow />
-        <mesh geometry={geo.box(10, 0.03, 2.6)} material={toon(TAXI)} position={[-HW + 5, 0.035, -0.5]} receiveShadow />
+        <mesh geometry={geo.box(7, 0.03, GATE * 2 - 0.6)} material={toon(TAXI)} position={[-HW - 1.5, 0.036, 0]} receiveShadow />
+        <mesh geometry={geo.box(10, 0.03, 2.6)} material={toon(TAXI)} position={[-HW + 5, 0.036, -0.5]} receiveShadow />
         <mesh geometry={geo.box(9, 0.03, 9)} material={toon(TAXI)} position={[-17.4, 0.036, -3]} receiveShadow />
-        <mesh geometry={geo.box(RW.x1 - RW.x0, 0.03, RW.z1 - RW.z0)} material={toon(RUNWAY)} position={[(RW.x0 + RW.x1) / 2, 0.04, 0]} receiveShadow />
-        <mesh geometry={geo.box(TW.x1 - TW.x0, 0.03, TW.z1 - TW.z0)} material={toon(TAXI)} position={[(TW.x0 + TW.x1) / 2, 0.038, 0]} receiveShadow />
+        <mesh geometry={geo.box(RW.x1 - RW.x0, 0.03, RW.z1 - RW.z0)} material={toon(RUNWAY)} position={[(RW.x0 + RW.x1) / 2, 0.041, 0]} receiveShadow />
+        <mesh geometry={geo.box(TW.x1 - TW.x0, 0.03, TW.z1 - TW.z0)} material={toon(TAXI)} position={[(TW.x0 + TW.x1) / 2, 0.036, 0]} receiveShadow />
         {[TW.z0, TW.z1].map((z) => (
-          <mesh key={z} geometry={geo.box(RW.x0 - TW.x0, 0.03, 3)} material={toon(TAXI)} position={[(TW.x0 + RW.x0) / 2, 0.039, z]} receiveShadow />
+          <mesh key={z} geometry={geo.box(RW.x0 - TW.x1, 0.03, 3)} material={toon(TAXI)} position={[(TW.x1 + RW.x0) / 2, 0.036, z]} receiveShadow />
         ))}
         {PADS.map((b) => (
-          <mesh key={b.z0} geometry={geo.box(b.x1 - b.x0, 0.03, b.z1 - b.z0)} material={toon(CONCRETE)} position={[(b.x0 + b.x1) / 2, 0.037, (b.z0 + b.z1) / 2]} receiveShadow />
+          <mesh key={b.z0} geometry={geo.box(b.x1 - b.x0, 0.03, b.z1 - b.z0)} material={toon(CONCRETE)} position={[(b.x0 + b.x1) / 2, 0.046, (b.z0 + b.z1) / 2]} receiveShadow />
         ))}
-        <mesh geometry={geo.box(APRON.x1 - APRON.x0, 0.03, APRON.z1 - APRON.z0)} material={toon(CONCRETE)} position={[(APRON.x0 + APRON.x1) / 2, 0.037, (APRON.z0 + APRON.z1) / 2]} receiveShadow />
+        <mesh geometry={geo.box(APRON.x1 - APRON.x0, 0.03, APRON.z1 - APRON.z0)} material={toon(CONCRETE)} position={[(APRON.x0 + APRON.x1) / 2, 0.046, (APRON.z0 + APRON.z1) / 2]} receiveShadow />
         {/* runway markings: the centre line, and the threshold bars at each end */}
         <Instances geometry={geo.box(0.25, 0.02, 2)} color={PAINT} list={DASHES} />
         {[RW.z0 + 1.5, RW.z1 - 1.5].map((z) =>
@@ -288,7 +288,7 @@ export function Waddington({ p, font, reduce }: { p: Place; font: string; reduce
         )),
       )}
       <Truck x={BOWSER.x} z={BOWSER.z} rot={Math.PI} cab={0x3d5a3a} body={0xd8d4c8} tank />
-      <mesh geometry={geo.box(3.2, 0.03, 5.6)} material={toon(CONCRETE)} position={[TENDER.x, 0.037, TENDER.z]} receiveShadow />
+      <mesh geometry={geo.box(3.2, 0.03, 5.6)} material={toon(CONCRETE)} position={[TENDER.x, 0.046, TENDER.z]} receiveShadow />
       <Truck x={TENDER.x} z={TENDER.z} rot={Math.PI} cab={0xf2c230} body={0xf2c230} />
       <Radar x={RADAR.x} z={RADAR.z} reduce={reduce} />
       <Flood x={FLOOD_N.x} z={FLOOD_N.z} night={night} />
