@@ -487,6 +487,16 @@
   pointer-events: none;
 }
 
+.moveBtn {
+  position: fixed;
+  right: calc(22px + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--nav-h, 48px) + 30px + env(safe-area-inset-bottom, 0px));
+  padding: 8px 14px;
+  font: 800 14px var(--body);
+  color: var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+}
 .badge {
   position: fixed;
   left: 50%;
