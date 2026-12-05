@@ -21,6 +21,7 @@ import { CricketGround } from "./CricketGround";
 import { WestCommon, CarholmeRoad } from "./WestCommon";
 import { CanwickGolf } from "./CanwickGolf";
 import { HartsholmePark } from "./HartsholmePark";
+import { HartsholmeFarm } from "./HartsholmeFarm";
 import Birds from "./Birds";
 import Flyover from "./Flyover";
 import Railway from "./Railway";
@@ -1108,6 +1109,7 @@ export default function Town({ font }: { font: string }) {
       <Cars reduce={reduce} />
       <EmergencyCalls reduce={reduce} />
       <Railway reduce={reduce} />
+      <HartsholmeFarm reduce={reduce} />
       <River />
       <GloryBoat reduce={reduce} />
       <SincilStreets font={font} />
