@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
-import { HARTSHOLME } from "./colliders";
+import { HARTSHOLME, lakeSpan } from "./colliders";
 import { Part, geo } from "./toon";
 import { game } from "./store";
 
@@ -227,48 +227,52 @@ function Deer({ x, z, wx, wz, reduce }: { x: number; z: number; wx: number; wz: 
 
 export function Wildlife({ lx, lz, reduce }: { lx: number; lz: number; reduce: boolean }) {
   const H = HARTSHOLME;
-  const island = { x: lx - 10, z: lz + 1.5 };
-  const east = { x: lx + 12.2, z: lz };
+  const island = { x: lx - 6, z: lz - 8.5 };
+  const east = { x: lx + 6.5, z: lz - 7 };
   const circuits: Circuit[] = [
     // a mallard family round the island: the hen, her ducklings in a line behind her, and the drake a little way off
-    { kind: "hen", cx: island.x, cz: island.z, rx: 5.4, rz: 4.8, phase: 0, speed: 0.11 },
-    ...[1, 2, 3, 4].map((i): Circuit => ({ kind: "duckling", cx: island.x, cz: island.z, rx: 5.4 + (i % 2) * 0.12, rz: 4.8 - (i % 2) * 0.12, phase: -0.1 * i - 0.04, speed: 0.11 })),
-    { kind: "drake", cx: island.x, cz: island.z, rx: 6.1, rz: 5.3, phase: 2.6, speed: 0.11 },
-    // a pair of mallards under the south bank, and coots under the north
-    { kind: "drake", cx: lx - 3, cz: lz + 6.6, rx: 4.4, rz: 2.2, phase: 1, speed: -0.13 },
-    { kind: "hen", cx: lx - 3, cz: lz + 6.6, rx: 4.4, rz: 2.2, phase: 1.35, speed: -0.13 },
-    { kind: "coot", cx: lx - 4, cz: lz - 6.6, rx: 4.6, rz: 2, phase: 0.5, speed: 0.17 },
-    { kind: "coot", cx: lx - 4, cz: lz - 6.6, rx: 3.6, rz: 1.5, phase: 3.4, speed: 0.17 },
-    // Canada geese east of the bridge, with another coot
-    { kind: "goose", cx: east.x, cz: east.z, rx: 3.6, rz: 6, phase: 0.3, speed: 0.08 },
-    { kind: "goose", cx: east.x, cz: east.z, rx: 3.6, rz: 6, phase: 0.75, speed: 0.08 },
-    { kind: "goose", cx: east.x, cz: east.z, rx: 2.9, rz: 5.2, phase: 1.2, speed: 0.08 },
-    { kind: "coot", cx: east.x + 0.3, cz: east.z - 1, rx: 1.6, rz: 2.6, phase: 4, speed: -0.2 },
+    { kind: "hen", cx: island.x, cz: island.z, rx: 4.4, rz: 4.2, phase: 0, speed: 0.13 },
+    ...[1, 2, 3, 4].map((i): Circuit => ({ kind: "duckling", cx: island.x, cz: island.z, rx: 4.4 + (i % 2) * 0.12, rz: 4.2 - (i % 2) * 0.12, phase: -0.12 * i - 0.04, speed: 0.13 })),
+    { kind: "drake", cx: island.x, cz: island.z, rx: 5, rz: 4.8, phase: 2.6, speed: 0.13 },
+    // a pair of mallards at the south end of the main body, coots under the north bank
+    { kind: "drake", cx: lx - 3, cz: lz + 1.7, rx: 3.6, rz: 2, phase: 1, speed: -0.13 },
+    { kind: "hen", cx: lx - 3, cz: lz + 1.7, rx: 3.6, rz: 2, phase: 1.35, speed: -0.13 },
+    { kind: "coot", cx: lx + 1, cz: lz - 16, rx: 4, rz: 1.4, phase: 0.5, speed: 0.17 },
+    { kind: "coot", cx: lx + 1, cz: lz - 16, rx: 3, rz: 1, phase: 3.4, speed: 0.17 },
+    // Canada geese on the east side of the main body, with another coot
+    { kind: "goose", cx: east.x, cz: east.z, rx: 2.6, rz: 4.2, phase: 0.3, speed: 0.08 },
+    { kind: "goose", cx: east.x, cz: east.z, rx: 2.6, rz: 4.2, phase: 0.75, speed: 0.08 },
+    { kind: "goose", cx: east.x, cz: east.z, rx: 2.1, rz: 3.6, phase: 1.2, speed: 0.08 },
+    { kind: "coot", cx: east.x + 0.3, cz: east.z - 1, rx: 1.3, rz: 2.4, phase: 4, speed: -0.2 },
+    // and a pair of mallards down the arm, south of the footbridge
+    { kind: "drake", cx: lx - 1.2, cz: lz + 16.8, rx: 1.8, rz: 1.2, phase: 0, speed: 0.15 },
+    { kind: "hen", cx: lx - 1.2, cz: lz + 16.8, rx: 1.8, rz: 1.2, phase: 0.5, speed: 0.15 },
   ];
-  // ducks resting on the sandy edge, by the end of the path from the café
-  const shore = (a: number, out: number): [number, number] => [lx + Math.cos(a) * (H.lake.rx + out), lz + Math.sin(a) * (H.lake.rz + out)];
-  const resting: { kind: Kind; a: number; out: number; face: number }[] = [
-    { kind: "drake", a: -0.62, out: 0.5, face: 0.6 },
-    { kind: "hen", a: -0.7, out: 0.6, face: 2.2 },
-    { kind: "hen", a: -0.79, out: 0.45, face: -0.9 },
-    { kind: "goose", a: 0.95, out: 0.55, face: 2.6 },
-    { kind: "goose", a: 1.06, out: 0.5, face: 3.4 },
+  // ducks resting on the sandy edge either side of where the gate path meets the lake, geese across on the west bank
+  const ox = H.lake.x - lx; // from the park's coordinates to the world's
+  const shore = (dz: number, side: 1 | -1, out: number): [number, number] => [lakeSpan(H.lake.z + dz)[side > 0 ? 1 : 0] + side * out - ox, lz + dz];
+  const resting: { kind: Kind; at: [number, number]; face: number }[] = [
+    { kind: "drake", at: shore(-2.6, 1, 0.5), face: 0.6 },
+    { kind: "hen", at: shore(-1.8, 1, 0.6), face: 2.2 },
+    { kind: "hen", at: shore(-1, 1, 0.45), face: -0.9 },
+    { kind: "goose", at: shore(-2, -1, 0.55), face: 2.6 },
+    { kind: "goose", at: shore(-0.8, -1, 0.5), face: 3.4 },
   ];
-  const [hx, hz] = shore(-2.35, -0.9);
+  const [hx, hz] = shore(8.5, -1, -0.9); // the heron, in the shallows on the west side of the neck
   return (
     <group>
       {circuits.map((c, i) => (
         <Paddler key={i} c={c} reduce={reduce} />
       ))}
       {resting.map((r, i) => {
-        const [x, z] = shore(r.a, r.out);
+        const [x, z] = r.at;
         return (
           <group key={i} position={[x, 0.06, z]} rotation-y={r.face}>
             <Bird kind={r.kind} />
           </group>
         );
       })}
-      <Heron x={hx} z={hz} face={0.9} reduce={reduce} />
+      <Heron x={hx} z={hz} face={0.3} reduce={reduce} />
       {!reduce && <Skein lz={lz} />}
       <Deer x={H.glade.x - (H.x0 + H.x1) / 2} z={H.glade.z - (H.z0 + H.z1) / 2} wx={H.glade.x} wz={H.glade.z} reduce={reduce} />
     </group>

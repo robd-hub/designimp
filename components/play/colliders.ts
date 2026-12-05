@@ -1142,17 +1142,88 @@ APPROACH["tritton-unit"] = [
 // the strip of map added for it: the real park is south-west of the city beyond Boultham. A lane runs west off Tritton Road to its
 // east gate; inside, a lake (an ellipse, solid but for the white footbridge across it), a path round it, a café and woodland.
 // All in world coordinates; the place is the whole park, and its door is at the gate.
+// Rounds off a closed polygon's corners by cutting each a quarter of the way along its sides, `n` times over.
+function chaikin(pts: [number, number][], n: number): [number, number][] {
+  let out = pts;
+  for (let k = 0; k < n; k++)
+    out = out.flatMap(([ax, az], i): [number, number][] => {
+      const [bx, bz] = out[(i + 1) % out.length];
+      return [
+        [ax * 0.75 + bx * 0.25, az * 0.75 + bz * 0.25],
+        [ax * 0.25 + bx * 0.75, az * 0.25 + bz * 0.75],
+      ];
+    });
+  return out;
+}
 const hartsholme = PLACES.find((p) => p.id === "hartsholme")!;
 export const HARTSHOLME = (() => {
   const f = footprint(hartsholme);
-  const lake = { x: hartsholme.x - 10, z: hartsholme.z + 4, rx: 19, rz: 12 };
-  const bridge = { x0: lake.x + 4, x1: lake.x + 6.6 }; // the footbridge's deck, north to south across the lake
+  // The lake after the real one (Hartsholme's, by Skellingthorpe Road): a broad main body to the north and a narrower arm bending away
+  // south-west, as a polygon (x east, z south, from the point x, z). The footbridge crosses the neck between the two, east to west.
+  const lake = {
+    x: hartsholme.x - 4,
+    z: hartsholme.z - 2,
+    poly: chaikin([[-4, -24], [4, -24], [9, -20], [12, -13], [12.5, -5], [10, 2], [6, 8], [5, 14], [3, 19.5], [-1, 23.5], [-5.5, 23], [-8.5, 18], [-7, 12], [-10, 7], [-14, 1], [-14, -8], [-12, -17], [-9, -22]].map(([x, z]): [number, number] => [x, z * 0.85]), 2), // squashed a little north to south to fit the map
+  };
+  const bridge = { z0: lake.z + 12, z1: lake.z + 14.6, xa: 0, xb: 0 }; // the footbridge's deck, east to west across the neck (xa and xb are its ends, set below)
   const cafe = { x0: hartsholme.x + 13, x1: hartsholme.x + 22, z0: hartsholme.z - 17, z1: hartsholme.z - 11 }; // its door faces the path along the south
   const lane = { x0: f.x1, x1: TRITTON_X - TRITTON.road.pave, z: hartsholme.z, half: 2.4 };
   const carPark = { x0: f.x1 + 4, x1: f.x1 + 20, z0: hartsholme.z - 12, z1: hartsholme.z - 3.4 };
-  const glade = { x: hartsholme.x + 21, z: hartsholme.z + 14, r: 7.5 }; // a clearing in the woods, where the deer grazes
-  return { ...f, lake, bridge, cafe, lane, carPark, glade };
+  const glade = { x: hartsholme.x + 21, z: hartsholme.z + 8.5, r: 6.5 }; // a clearing in the woods, where the deer grazes
+  // a corner of campsite in the south-east woods (the real one is on the Skellingthorpe Road side): tents, a caravan, a campfire
+  const camp = { x0: hartsholme.x + 4, x1: hartsholme.x + 20, z0: hartsholme.z + 16.5, z1: hartsholme.z + 25.5 }; // the map's south edge is just beyond
+  const tents: [number, number, number][] = [[camp.x0 + 3, camp.z0 + 2.6, 0], [camp.x0 + 7.5, camp.z0 + 6.6, 0.4], [camp.x0 + 12.6, camp.z0 + 2.4, -0.3]]; // x, z, turn
+  const caravan = { x: camp.x1 - 2.4, z: camp.z1 - 3, w: 2.2, d: 4.6 };
+  const fire = { x: camp.x0 + 8.2, z: camp.z0 + 2.4 };
+  // woodland paths, as points along each: east from the lake to the glade, the glade down to the campsite, and round the north woods
+  const trails: [number, number][][] = [
+    [[hartsholme.x + 3.6, lake.z + 13.3], [hartsholme.x + 9, lake.z + 13.3], [glade.x - glade.r + 0.5, glade.z + 1]],
+    [[glade.x - 2, glade.z + glade.r - 0.5], [hartsholme.x + 16.5, camp.z0 + 0.5]],
+    [[hartsholme.x - 5, lake.z - 21.6], [hartsholme.x + 2, hartsholme.z - 30.5], [hartsholme.x + 12, hartsholme.z - 30.5], [f.x1 - 0.4, hartsholme.z - 30.5]],
+  ];
+  const benches: { x: number; z: number; face: number }[] = []; // round the lake path, looking out over the water (set below)
+  return { ...f, lake, bridge, cafe, lane, carPark, glade, camp, tents, caravan, fire, trails, benches };
 })();
+// How far a world point is from the lake's edge: negative inside, positive outside.
+export function lakeDist(x: number, z: number) {
+  const { lake } = HARTSHOLME;
+  const px = x - lake.x,
+    pz = z - lake.z;
+  let d = Infinity,
+    inside = false;
+  const n = lake.poly.length;
+  for (let i = 0, j = n - 1; i < n; j = i++) {
+    const [ax, az] = lake.poly[j],
+      [bx, bz] = lake.poly[i];
+    if (az > pz !== bz > pz && px < ((bx - ax) * (pz - az)) / (bz - az) + ax) inside = !inside;
+    const dx = bx - ax,
+      dz = bz - az;
+    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz)));
+    d = Math.min(d, Math.hypot(px - (ax + dx * t), pz - (az + dz * t)));
+  }
+  return inside ? -d : d;
+}
+// The lake's edge on a line of constant z: its east and west ends.
+export function lakeSpan(z: number): [number, number] {
+  const { lake } = HARTSHOLME;
+  let w = lake.x,
+    e = lake.x;
+  for (let x = lake.x - 30; x < lake.x + 30; x += 0.1) if (lakeDist(x, z) < 0) { w = x; break; }
+  for (let x = lake.x + 30; x > lake.x - 30; x -= 0.1) if (lakeDist(x, z) < 0) { e = x; break; }
+  return [w, e];
+}
+{
+  const H = HARTSHOLME;
+  const [w, e] = lakeSpan((H.bridge.z0 + H.bridge.z1) / 2);
+  H.bridge.xa = w - 1;
+  H.bridge.xb = e + 1;
+  // east-side benches face west over the water, west-side ones east
+  for (const [dz, side] of [[7, 1], [-14, -1], [-3, -1], [17, -1]] as const) {
+    const z = H.lake.z + dz;
+    const x = lakeSpan(z)[side > 0 ? 1 : 0] + side * 3.9;
+    H.benches.push({ x, z, face: side > 0 ? -Math.PI / 2 : Math.PI / 2 });
+  }
+}
 // A farm in the big green space north of the Witham's westward stretch, across the river from Hartsholme and west of Tritton Road
 // (HartsholmeFarm.tsx, drawn from HartsholmePark): a patchwork of fields of different sizes, like the real ones north-west of
 // Tritton Road (crop, grass left for hay, ploughed, stubble with round bales, wheat, meadow and rough ground), split by hedges
@@ -1231,25 +1302,30 @@ export const PYEWIPE = (() => {
   const carPark = { x0: inn.x0 - 4, x1: lodge.x1 + 4, z0: inn.z0 - 12, z1: inn.z0 - 3 };
   return { inn, lodge, canal, terrace, carPark };
 })();
-// The lake's solid part: strips either side of the bridge, each no taller than the ellipse at its inner end.
+// The lake's solid part: columns 1.2 wide down the lake, none across the footbridge's deck.
 const HARTSHOLME_LAKE_BOXES = (() => {
   const { lake, bridge } = HARTSHOLME;
   const out: { x0: number; x1: number; z0: number; z1: number }[] = [];
-  const strips = (a: number, b: number) => {
-    const n = Math.ceil((b - a) / 1.2);
-    for (let i = 0; i < n; i++) {
-      const x0 = a + ((b - a) * i) / n,
-        x1 = a + ((b - a) * (i + 1)) / n;
-      const h = lake.rz * Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(Math.abs(x0 - lake.x), Math.abs(x1 - lake.x)) / lake.rx, 2))) - 0.3;
-      if (h > 0.3) out.push({ x0, x1, z0: lake.z - h, z1: lake.z + h });
-    }
+  const run = (x0: number, x1: number, a: number, b: number) => {
+    if (b - a > 0.3) out.push({ x0, x1, z0: a, z1: b });
   };
-  strips(lake.x - lake.rx, bridge.x0);
-  strips(bridge.x1, lake.x + lake.rx);
+  for (let x = lake.x - 15; x < lake.x + 14; x += 1.2) {
+    let start: number | null = null;
+    for (let z = lake.z - 26; z <= lake.z + 27; z += 0.6) {
+      const wet = [x, x + 1.2].every((xx) => lakeDist(xx, z) < -0.3) && !(z > bridge.z0 && z < bridge.z1);
+      if (wet && start === null) start = z;
+      if (!wet && start !== null) {
+        run(x, x + 1.2, start, z - 0.6);
+        start = null;
+      }
+    }
+  }
   return out;
 })();
 const HARTSHOLME_BOXES = [
   ...HARTSHOLME_LAKE_BOXES,
+  ...HARTSHOLME.tents.map(([x, z]) => ({ x0: x - 1.3, x1: x + 1.3, z0: z - 1.3, z1: z + 1.3 })),
+  { x0: HARTSHOLME.caravan.x - HARTSHOLME.caravan.w / 2, x1: HARTSHOLME.caravan.x + HARTSHOLME.caravan.w / 2, z0: HARTSHOLME.caravan.z - HARTSHOLME.caravan.d / 2, z1: HARTSHOLME.caravan.z + HARTSHOLME.caravan.d / 2 },
   ...FARM_BOXES,
   { x0: HARTSHOLME.cafe.x0 - 0.3, x1: HARTSHOLME.cafe.x1 + 0.3, z0: HARTSHOLME.cafe.z0 - 0.3, z1: HARTSHOLME.cafe.z1 + 0.3 },
   ...[0, 1, 2, 3].map((i) => ({ x0: HARTSHOLME.carPark.x0 + 1.3 + i * 3.6, x1: HARTSHOLME.carPark.x0 + 4.7 + i * 3.6, z0: HARTSHOLME.carPark.z0 + 1.8, z1: HARTSHOLME.carPark.z0 + 3.6 })),
@@ -2440,27 +2516,70 @@ function westCommonTrees() {
   [[-176, -40], [-165, -38.5], [-121, -38.5], [-114, -39], [-181, -62], [-104.5, -64]].forEach(([x, z]) => out.push([x, z, 1 + (out.length % 3) * 0.12]));
   return out.filter(([, z]) => !(Math.abs(z - CARHOLME.z) < CARHOLME.pave + 1));
 }
-// Hartsholme's woods: thick round its edges, thinner on the lawns, clear of the lake, its path, the café, the car park and the lane.
-function hartsholmeTrees() {
-  const { lake, cafe, lane, carPark, glade, x0, x1, z0, z1 } = HARTSHOLME;
+// Hartsholme's woods (HartsholmeWoods.tsx): oaks, birches and pines, thick round the park's edges and thinner inside, with
+// willows along the lake shore. Kept clear of the lake and the path round it, the café, the gate path, the glade, the campsite,
+// the woodland paths and the picnic lawn. Only their trunks are solid, so the Imp can slip between them.
+function distToTrail(x: number, z: number) {
+  let d = Infinity;
+  for (const t of HARTSHOLME.trails)
+    for (let i = 1; i < t.length; i++) {
+      const [ax, az] = t[i - 1],
+        [bx, bz] = t[i];
+      const dx = bx - ax,
+        dz = bz - az;
+      const k = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+      d = Math.min(d, Math.hypot(x - (ax + dx * k), z - (az + dz * k)));
+    }
+  return d;
+}
+const GATE_PATH_W = lakeSpan(HARTSHOLME.lane.z)[1]; // where the path in from the gate meets the lake
+// Whether a point in the park is free for a tree or undergrowth, `pad` clear of everything kept open.
+export function woodsClear(x: number, z: number, pad: number) {
+  const { cafe, lane, glade, camp, x0, x1, z0, z1 } = HARTSHOLME;
+  if (x < x0 + 0.8 || x > x1 - 0.8 || z < z0 + 0.8 || z > z1 - 0.8) return false;
+  if (lakeDist(x, z) < 3.8 + pad) return false; // the lake and the path round it
+  if (x > cafe.x0 - 4 - pad && x < cafe.x1 + 4 + pad && z > cafe.z0 - 4 - pad && z < cafe.z1 + 11 + pad) return false; // the café, its tables and its path
+  if (Math.abs(z - lane.z) < 2.2 + pad && x > GATE_PATH_W) return false; // the path in from the gate
+  if (x > x1 - 16 - pad && z > lane.z - 9 - pad && z < lane.z + 2.5 + pad) return false; // the lawn inside the gate
+  if (x > x1 - 16 - pad && x < x1 - 6 + pad && z > z0 + 5 - pad && z < z0 + 13 + pad) return false; // the picnic spot
+  if (Math.hypot(x - glade.x, z - glade.z) < glade.r + pad) return false;
+  if (x > camp.x0 - pad && x < camp.x1 + pad && z > camp.z0 - pad && z < camp.z1 + pad) return false;
+  if (distToTrail(x, z) < 1.6 + pad) return false;
+  if (HARTSHOLME.benches.some((b) => Math.hypot(x - b.x, z - b.z) < 1.8 + pad)) return false;
+  return true;
+}
+export type WoodTree = { kind: "oak" | "birch" | "pine" | "willow"; x: number; z: number; s: number };
+export const HARTSHOLME_WOODS: WoodTree[] = (() => {
+  const { lake, bridge, lane, x0, x1, z0, z1 } = HARTSHOLME;
   const rand = seeded(77);
-  const out: [number, number, number][] = [];
-  for (let tries = 0; out.length < 70 && tries < 4000; tries++) {
-    const x = x0 + 1.5 + rand() * (x1 - x0 - 3),
-      z = z0 + 1.5 + rand() * (z1 - z0 - 3);
-    const edge = Math.min(x - x0, z - z0, z1 - z, 18);
-    if (rand() > (edge < 9 ? 1 : 0.3)) continue;
-    const lakeD = Math.pow((x - lake.x) / (lake.rx + 7), 2) + Math.pow((z - lake.z) / (lake.rz + 7), 2);
-    if (lakeD < 1) continue; // the lake and the path round it
-    if (x > cafe.x0 - 5 && x < cafe.x1 + 5 && z > cafe.z0 - 5 && z < cafe.z1 + 6) continue;
-    if (Math.abs(z - lane.z) < 4.5 && x > lake.x) continue; // the path in from the gate
-    if (x > carPark.x0 - 3 && z > carPark.z0 - 3 && z < carPark.z1 + 3) continue;
-    if (Math.hypot(x - glade.x, z - glade.z) < glade.r) continue;
-    if (out.some(([ox, oz]) => Math.hypot(ox - x, oz - z) < 4.2)) continue;
-    out.push([x, z, 0.9 + (out.length % 4) * 0.14]);
+  const out: WoodTree[] = [];
+  const near = (x: number, z: number, d: number) => out.some((t) => Math.hypot(t.x - x, t.z - z) < d);
+  // willows round the shore, just beyond the path, leaving the bridge ends and the gate path open
+  for (let a = 0; a < Math.PI * 2; a += 0.21) {
+    let x = lake.x,
+      z = lake.z;
+    for (let r = 0; r < 40; r += 0.2) {
+      x = lake.x + Math.cos(a) * r * 0.6;
+      z = lake.z + Math.sin(a) * r;
+      if (lakeDist(x, z) > 6) break;
+    }
+    if (Math.abs(z - (bridge.z0 + bridge.z1) / 2) < 4.5 || Math.abs(z - lane.z) < 4) continue;
+    if (x < x0 + 1 || x > x1 - 1 || z < z0 + 1 || z > z1 - 1 || near(x, z, 4) || rand() < 0.15) continue;
+    if (!woodsClear(x, z, -0.9)) continue;
+    out.push({ kind: "willow", x, z, s: 0.9 + rand() * 0.3 });
+  }
+  for (let tries = 0; out.length < 230 && tries < 9000; tries++) {
+    const x = x0 + 1 + rand() * (x1 - x0 - 2),
+      z = z0 + 1 + rand() * (z1 - z0 - 2);
+    const edge = Math.min(x - x0, x1 - x, z - z0, z1 - z);
+    if (rand() > (edge < 10 ? 1 : 0.5)) continue;
+    if (!woodsClear(x, z, 1.3) || near(x, z, 2.3)) continue; // crowns kept off the paths, where street view's eyes are
+    const r = rand();
+    out.push({ kind: r < 0.42 ? "oak" : r < 0.72 ? "birch" : "pine", x, z, s: 0.8 + rand() * 0.45 });
   }
   return out;
-}
+})();
+const WOOD_CIRCLES = HARTSHOLME_WOODS.map((t) => ({ cx: t.x, cz: t.z, r: (t.kind === "birch" ? 0.18 : 0.3) * t.s + 0.25 }));
 
 export const TREES: [number, number, number][] = (() => {
   const out: [number, number, number][] = [];
@@ -2482,10 +2601,10 @@ export const TREES: [number, number, number][] = (() => {
     }
   }
   // the streets down to Sincil Bank came later: the trees already there stay put, bar any in their way
-  return [...out.filter(([x, z]) => !nearSincil(x, z, 2) && !nearTritton(x, z, 2) && !nearAirfield(x, z, 3.5) && !nearEmergency(x, z, 2) && !nearCastleStreets(x, z, 2) && !nearMinsterMore(x, z, 2) && !nearWestParade(x, z, 2) && !nearEastStreets(x, z, 2) && !nearNewport(x, z, 2) && !nearMichael(x, z, 2) && Math.hypot(x - ST_CATHERINES.x, z - ST_CATHERINES.z) > ST_CATHERINES.edge + 2 && !nearBrayfordWay(x, z, 2) && !nearCarholme(x, z, 2) && !nearWestEnd(x, z, 2) && !inPool(x, z) && !inTempleGardens(x, z, 1.5) && !nearLater(x, z, 3.5) && !nearIbcc(x, z, 3.5) && !nearGolf(x, z, 2) && !nearFarm(x, z, 2.5)), ...YARD_TREES, ...NEWPORT_TREES, ...hartsholmeTrees(), ...westCommonTrees(), ...carholmeGolfTrees()];
+  return [...out.filter(([x, z]) => !nearSincil(x, z, 2) && !nearTritton(x, z, 2) && !nearAirfield(x, z, 3.5) && !nearEmergency(x, z, 2) && !nearCastleStreets(x, z, 2) && !nearMinsterMore(x, z, 2) && !nearWestParade(x, z, 2) && !nearEastStreets(x, z, 2) && !nearNewport(x, z, 2) && !nearMichael(x, z, 2) && Math.hypot(x - ST_CATHERINES.x, z - ST_CATHERINES.z) > ST_CATHERINES.edge + 2 && !nearBrayfordWay(x, z, 2) && !nearCarholme(x, z, 2) && !nearWestEnd(x, z, 2) && !inPool(x, z) && !inTempleGardens(x, z, 1.5) && !nearLater(x, z, 3.5) && !nearIbcc(x, z, 3.5) && !nearGolf(x, z, 2) && !nearFarm(x, z, 2.5)), ...YARD_TREES, ...NEWPORT_TREES, ...westCommonTrees(), ...carholmeGolfTrees()];
 })();
 
-const circles = TREES.map(([cx, cz, s]) => ({ cx, cz, r: 0.7 * s + 0.5 }));
+const circles = [...TREES.map(([cx, cz, s]) => ({ cx, cz, r: 0.7 * s + 0.5 })), ...WOOD_CIRCLES];
 
 // Solid boxes that come and go while the town is up, like a visitor's own shop built on a plot, by id.
 export const EXTRA_BOXES = new Map<string, { x0: number; x1: number; z0: number; z1: number }>();

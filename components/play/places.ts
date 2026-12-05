@@ -1730,7 +1730,7 @@ export const PLACES: Place[] = [
     intro: [
       "Hartsholme Country Park is about three miles south-west of Lincoln city centre: over 200 acres of lakes, lawns and woodland, run by Lincoln City Council and reached from Skellingthorpe Road.",
       "Its lakes and grounds were laid out in 1862 by Edward Milner, round a reservoir from 1848, along with Hartsholme Hall, which was demolished in 1951. The park's footbridge, the White Bridge, reopened in 2014 on its original 1902 supports.",
-      "Here the park is stylised and brought closer: the real one is further out, beyond Boultham. The lake, paths, café and woods are made up, not a plan of the real park, and so are the ducks, geese, heron and deer, and the farmer's fields across the river.",
+      "Here the park is stylised and brought closer: the real one is further out, beyond Boultham. The lake's outline roughly follows the real one, a broad body with a narrower arm to the south-west, squashed to fit; the paths, café, woods and campsite corner are made up, not a plan of the real park, and so are the ducks, geese, heron and deer, and the farmer's fields across the river.",
     ],
   },
   {
