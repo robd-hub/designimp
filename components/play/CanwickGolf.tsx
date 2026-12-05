@@ -51,7 +51,7 @@ const SHEEP: [number, number, number][] = [
 ];
 const CARS = [0xc0392b, 0x2b59c3, 0xe8e4da, 0x2f2f35];
 
-function Flag({ x, z, h = 2.3, reduce }: { x: number; z: number; h?: number; reduce?: boolean }) {
+export function Flag({ x, z, h = 2.3, reduce }: { x: number; z: number; h?: number; reduce?: boolean }) {
   const cloth = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
     if (cloth.current && !reduce) cloth.current.rotation.y = Math.sin(clock.elapsedTime * 3 + x) * 0.25;
@@ -67,7 +67,7 @@ function Flag({ x, z, h = 2.3, reduce }: { x: number; z: number; h?: number; red
   );
 }
 
-function Tee({ x, z, face, colour = 0xe0b43c }: { x: number; z: number; face: number; colour?: number }) {
+export function Tee({ x, z, face, colour = 0xe0b43c }: { x: number; z: number; face: number; colour?: number }) {
   return (
     <group position={[x, 0, z]} rotation-y={face}>
       <Part geometry={geo.box(1.8, 0.05, 1.8)} color={GREEN} outline={0} shadow={false} position-y={0.07} />
@@ -78,7 +78,7 @@ function Tee({ x, z, face, colour = 0xe0b43c }: { x: number; z: number; face: nu
   );
 }
 
-function Person({ shirt, trousers = 0x4a4f63, cap }: { shirt: number; trousers?: number; cap: number }) {
+export function Person({ shirt, trousers = 0x4a4f63, cap }: { shirt: number; trousers?: number; cap: number }) {
   return (
     <>
       {[-1, 1].map((s) => (
@@ -158,7 +158,7 @@ function Tree({ x, z, s }: { x: number; z: number; s: number }) {
   );
 }
 
-function Car({ x, z, colour }: { x: number; z: number; colour: number }) {
+export function Car({ x, z, colour }: { x: number; z: number; colour: number }) {
   return (
     <group position={[x, 0, z]}>
       <Part geometry={geo.box(2.3, 0.6, 1.1)} color={colour} outline={0.03} position-y={0.4} />

@@ -68,7 +68,7 @@
   max-width: min(220px, 44vw);
 }
 .places {
-  /* stops short of the minimap in the bottom corner (220px tall, 14px in) */
+  /* stops short of the minimap in the bottom corner (about 200px tall, 14px in) */
   max-height: calc(100vh - 270px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
 }
@@ -398,9 +398,9 @@
   position: fixed;
   right: calc(14px + env(safe-area-inset-right, 0px));
   bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-  /* nearly square: the town runs north up the hill and a long way down the south road, and out west to Hartsholme */
-  width: 190px;
-  height: 211px;
+  /* a little wider than tall: the town runs north up the hill and a long way down the south road, and out west past Hartsholme to Carholme Golf Club */
+  width: 232px;
+  height: 191px;
   padding: 0;
   overflow: hidden;
   box-sizing: border-box;
@@ -411,7 +411,7 @@
 
 .zoom {
   position: fixed;
-  right: calc(236px + env(safe-area-inset-right, 0px));
+  right: calc(278px + env(safe-area-inset-right, 0px));
   bottom: calc(14px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
@@ -602,8 +602,8 @@
     /* below the status row, which runs the full width of a phone */
     top: calc(128px + env(safe-area-inset-top, 0px));
     bottom: auto;
-    width: 118px; /* the map is about 0.9 as wide as tall */
-    height: 131px;
+    width: 144px; /* the map is about 1.2 times as wide as tall */
+    height: 118px;
   }
   .places {
     max-height: 34vh;
