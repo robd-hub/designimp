@@ -1384,16 +1384,34 @@ export const BRAYFORD_WAY = {
   link: { from: [ROUNDABOUT.x - ROUNDABOUT.edge * Math.SQRT1_2, ROUNDABOUT.z - ROUNDABOUT.edge * Math.SQRT1_2] as [number, number], to: [bwPlace.x, -10] as [number, number] },
 };
 const BW = BRAYFORD_WAY;
+// The bend's middle line, a smooth curve from the foot of the straight (heading south) round into the roundabout's ring
+// (heading in towards its middle, from the north-west), drawn in BrayfordWay.tsx with its pavements.
+export const BW_BEND: [number, number][] = (() => {
+  const r = Math.SQRT1_2;
+  const p0: [number, number] = [BW.x, BW.z1],
+    p3: [number, number] = [ROUNDABOUT.x - ROUNDABOUT.ring * r, ROUNDABOUT.z - ROUNDABOUT.ring * r];
+  const p1: [number, number] = [p0[0], p0[1] + 3],
+    p2: [number, number] = [p3[0] - 2.5 * r, p3[1] - 2.5 * r];
+  return Array.from({ length: 17 }, (_, i) => {
+    const t = i / 16,
+      u = 1 - t;
+    const k = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
+    return [k[0] * p0[0] + k[1] * p1[0] + k[2] * p2[0] + k[3] * p3[0], k[0] * p0[1] + k[1] * p1[1] + k[2] * p2[1] + k[3] * p3[1]] as [number, number];
+  });
+})();
 // its parapets, solid, along both sides of the deck
 export const BW_PARAPETS = [-1, 1].map((s) => ({ x0: BW.x + s * (BW.pave + 0.15) - 0.15, x1: BW.x + s * (BW.pave + 0.15) + 0.15, z0: BW.bridge.z0, z1: BW.bridge.z1 }));
 const BW_PAVED = { x0: BW.x - BW.pave, x1: BW.x + BW.pave, z0: BW.z0, z1: BW.z1 };
 const nearBrayfordWay = (x: number, z: number, pad: number) => {
   if (x > BW_PAVED.x0 - pad && x < BW_PAVED.x1 + pad && z > BW_PAVED.z0 - pad && z < BW_PAVED.z1 + pad) return true;
-  // and along the bend
-  const [ax, az] = BW.link.from,
-    [bx, bz] = BW.link.to;
-  const t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2)));
-  return Math.hypot(x - (ax + t * (bx - ax)), z - (az + t * (bz - az))) < BW.pave + pad;
+  // and along the bend, and the corner of pavement between it and the main road
+  if (x > BW.x - BW.pave - pad && x < BW_BEND[BW_BEND.length - 1][0] && z > BW.z1 - pad && z < -ROAD_EDGE + pad) return true;
+  return BW_BEND.some(([ax, az], i) => {
+    if (i === 0) return false;
+    const [bx, bz] = BW_BEND[i - 1];
+    const t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2)));
+    return Math.hypot(x - (ax + t * (bx - ax)), z - (az + t * (bz - az))) < BW.pave + pad;
+  });
 };
 // A walk from one side of the Fossdyke to the other, west of Brayford Pool, crosses on the bridge.
 function overFossdyke(from: [number, number], to: [number, number]): [number, number][] | null {
