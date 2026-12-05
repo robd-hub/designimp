@@ -2,14 +2,14 @@
 
 import { useEffect, useRef } from "react";
 import { PLACES, footprint, hex, inSeason } from "./places";
-import { EXCHEQUER, MINSTER, AIRFIELD, AIRFIELD_ROAD, BUS_STATION, EAST_FOOTPATH, GREESTONE, LANDMARK_PATHS, RIVER, BOUND, EAST, SOUTH, HOUSE, HOUSES, HIGH_ST, SHOPFRONTS, BRAYFORD, BAILGATE, CLOSE, CORNHILL, STONEBOW_STREETS, NORTH, RAIL, ROUNDABOUT, STADIUM_ROAD, STATION, STREET_ROW, ST_MARKS, WEST_BANK, WHARF, WHARF_EAST, WHARF_EAST_SOUTH, WHARF_BARS, WITHAM, WITHAM_RUNS, barBox, streetHouses, toWorld, LINDUM, lindumBox, SINCIL_PAVED, TERRACES, CASTLE_TERRACES, CASTLE_ROADS, WEST_PARADE, WEST_PARADE_TERRACES, EAST_ROADS, EAST_TERRACES, terraceBox, yardBox, SQUARE_FRONTS, frontBox, DANES_FRONTS, DANES_ROAD, MICHAEL_FRONTS, MICHAEL_ROADS, WEST_END_ROADS, WEST_END_TERRACES, DRURY_FRONTS, BRAYFORD_WAY, TEMPLE_GARDENS, ST_CATHERINES, DYKE_RUNS, TRITTON, EMERGENCY } from "./colliders";
+import { EXCHEQUER, MINSTER, AIRFIELD, AIRFIELD_ROAD, BUS_STATION, EAST_FOOTPATH, GREESTONE, LANDMARK_PATHS, RIVER, BOUND, EAST, SOUTH, HOUSE, HOUSES, HIGH_ST, SHOPFRONTS, BRAYFORD, BAILGATE, CLOSE, CORNHILL, STONEBOW_STREETS, MAP_NORTH, RAIL, ROUNDABOUT, STADIUM_ROAD, STATION, STREET_ROW, ST_MARKS, WEST_BANK, WHARF, WHARF_EAST, WHARF_EAST_SOUTH, WHARF_BARS, WITHAM, WITHAM_RUNS, barBox, streetHouses, toWorld, LINDUM, lindumBox, SINCIL_PAVED, TERRACES, CASTLE_TERRACES, CASTLE_ROADS, WEST_PARADE, WEST_PARADE_TERRACES, EAST_ROADS, EAST_TERRACES, terraceBox, yardBox, SQUARE_FRONTS, frontBox, DANES_FRONTS, DANES_ROAD, MICHAEL_FRONTS, MICHAEL_ROADS, WEST_END_ROADS, WEST_END_TERRACES, DRURY_FRONTS, BRAYFORD_WAY, BW_BEND, TEMPLE_GARDENS, ST_CATHERINES, DYKE_RUNS, TRITTON, EMERGENCY } from "./colliders";
 import { RISE } from "./terrain";
 import { game, usePlay, walkTo } from "./store";
 import s from "./play.module.css";
 
 const L = -BOUND - 4,
   W = BOUND + EAST + 8;
-const TOP = NORTH - 4,
+const TOP = MAP_NORTH - 4,
   H = SOUTH + 4 - TOP;
 
 // A little map of the town. Tap a building to walk there.
@@ -56,6 +56,7 @@ export default function Minimap() {
       <rect x={WITHAM.x - WITHAM.half - 0.8} y={WITHAM.uni - WITHAM.uniHalf} width={WITHAM.half * 2 + 1.6} height={WITHAM.uniHalf * 2} fill="#cfcac0" pointerEvents="none" />
       <rect x={WITHAM.x - WITHAM.half - 0.8} y={WITHAM.foot - WITHAM.footHalf} width={WITHAM.half * 2 + 1.6} height={WITHAM.footHalf * 2} fill="#8a5a33" pointerEvents="none" />
       <rect x={-HIGH_ST} y={RISE.z0} width={HIGH_ST * 2} height={-RISE.z0} fill="#d9ccb2" />
+      <rect x={BAILGATE.x0} y={MAP_NORTH} width={BAILGATE.x1 - BAILGATE.x0} height={BAILGATE.z0 - MAP_NORTH} fill="#e8dcc2" />
       <rect x={BAILGATE.x0} y={BAILGATE.z0} width={BAILGATE.x1 - BAILGATE.x0} height={BAILGATE.z1 - BAILGATE.z0} fill="#e8dcc2" />
       <rect x={CLOSE.x0} y={CLOSE.z0} width={CLOSE.x1 - CLOSE.x0} height={CLOSE.z1 - CLOSE.z0} fill="#e8dcc2" />
       {/* Minster Yard: the lawn north of the cathedral, the forecourt through the Exchequer Gate, the close wall's stubs
@@ -116,7 +117,7 @@ export default function Minimap() {
       ))}
       <rect x={WEST_END_ROADS[1].x0} y={WEST_END_ROADS[1].z0} width={WEST_END_ROADS[1].x1 - WEST_END_ROADS[1].x0} height={WEST_END_ROADS[1].z1 - WEST_END_ROADS[1].z0} fill="#6b6573" pointerEvents="none" />
       <rect x={BRAYFORD_WAY.x - BRAYFORD_WAY.half} y={BRAYFORD_WAY.z0} width={BRAYFORD_WAY.half * 2} height={BRAYFORD_WAY.z1 - BRAYFORD_WAY.z0} fill="#6b6573" pointerEvents="none" />
-      <line x1={BRAYFORD_WAY.link.from[0]} y1={BRAYFORD_WAY.link.from[1]} x2={BRAYFORD_WAY.link.to[0]} y2={BRAYFORD_WAY.link.to[1]} stroke="#6b6573" strokeWidth={BRAYFORD_WAY.half * 2} pointerEvents="none" />
+      <polyline points={BW_BEND.map(([x, z]) => `${x},${z}`).join(" ")} fill="none" stroke="#6b6573" strokeWidth={BRAYFORD_WAY.half * 2} pointerEvents="none" />
       {[...TERRACES, ...CASTLE_TERRACES, ...WEST_PARADE_TERRACES, ...WEST_END_TERRACES, ...EAST_TERRACES].map(terraceBox).map((b) => (
         <rect key={`t${b.x0},${b.z0}`} x={b.x0} y={b.z0} width={b.x1 - b.x0} height={b.z1 - b.z0} fill="#b5523b" pointerEvents="none" />
       ))}
