@@ -987,6 +987,7 @@ const nearTritton = (x: number, z: number, pad: number) => TRITTON_PAVED.some((b
 // (and the airfield's runway while the jet is using it: walkers wait at its edge, and one caught on it can walk off)
 export const atBarrier = (x: number, z: number) =>
   (AIRFIELD_STATE.runway && onRunway(x, z, 0)) ||
+  (WAD_STATE.closed && wadAirside(x, z)) ||
   (Math.abs(z - RAIL.z) < RAIL.fence + 0.4 &&
     ((CROSSING.closed && Math.abs(x) < RAIL.crossing) || (CROSSING.wharf && Math.abs(x - WHARF_CROSSING.x) < WHARF_CROSSING.half) || (CROSSING.tritton && Math.abs(x - TRITTON_X) < RAIL.crossing)));
 // Lincoln Central, just east of the crossing as in real Lincoln: the station building on the main road,
@@ -1315,6 +1316,18 @@ export const WADDINGTON = {
     { x: -0.8, z: 21 },
   ], // noses east, out of the hangars
   protector: { x: -3.5, z: 30.5 }, // nose east
+  // the fuel bowser by the AWACS and the crash tender by the tower (solid), and the radar mast, the apron's floodlights
+  // and the flagpole inside the gate (not: the Imp can brush past a pole)
+  kit: [
+    { x: -15.5, z: -24, w: 1.7, d: 4.2 },
+    { x: -7, z: -30.5, w: 2, d: 4.4 },
+  ],
+  poles: [
+    { x: -20.5, z: -31 },
+    { x: -18.6, z: -26.5 },
+    { x: -18.6, z: -9 },
+    { x: -21.9, z: -2.4 },
+  ],
   cars: Array.from({ length: 6 }, (_, i) => ({ x: -20 + (i % 3) * 2.6, z: -6.4 + Math.floor(i / 3) * 3 })),
 };
 const WD = WADDINGTON;
@@ -1333,12 +1346,25 @@ const WAD_SOLID: LBox[] = [
   ...WD.cars.map((c) => lbox(c.x, c.z, 1.4, 2.6)),
   lbox(WD.awacs.x, WD.awacs.z - 0.5, 2.2, 19),
   ...[-5.6, -2.8, 2.8, 5.6].map((dx) => lbox(WD.awacs.x + dx, WD.awacs.z + 0.4 - Math.abs(dx) * 0.35, 1, 2)),
-  ...WD.typhoons.map((t) => lbox(t.x, t.z, 6.6, 4.6)),
   lbox(WD.protector.x, WD.protector.z, 5, 0.9),
+  ...WD.kit.map((k) => lbox(k.x, k.z, k.w, k.d)),
 ];
+// the Typhoons on their pads: solid while they're parked, and planned round always
+const WAD_JETS: LBox[] = WD.typhoons.map((t) => lbox(t.x, t.z, 6.6, 4.6));
+// While the Typhoons are taxiing, taking off or landing (`closed`) the taxiway, the runway and the pads are shut to
+// walkers, who wait at their edge (atBarrier) and can walk off if caught on them; `parked` while both are home.
+export const WAD_STATE = { closed: false, parked: true };
+const WAD_AIRSIDE: LBox[] = [
+  { x0: WD.taxiway.x0, x1: WD.runway.x1, z0: WD.runway.z0, z1: WD.runway.z1 },
+  ...WD.pads.slice(0, 2),
+];
+export const wadAirside = (x: number, z: number, pad = 0) =>
+  WAD_AIRSIDE.some((b) => x > wadPlace.x + b.x0 - pad && x < wadPlace.x + b.x1 + pad && z > wadPlace.z + b.z0 - pad && z < wadPlace.z + b.z1 + pad);
+const wadJetAt = (x: number, z: number) =>
+  WAD_JETS.some((b) => x > wadPlace.x + b.x0 && x < wadPlace.x + b.x1 && z > wadPlace.z + b.z0 && z < wadPlace.z + b.z1);
 const wadWorld = (b: LBox): LBox => ({ x0: wadPlace.x + b.x0, x1: wadPlace.x + b.x1, z0: wadPlace.z + b.z0, z1: wadPlace.z + b.z1 });
 export const WAD_BOXES = [...WAD_FENCE, lbox(WD.guard.x, WD.guard.z, WD.guard.w, WD.guard.d), ...WAD_SOLID].map(wadWorld);
-const WAD_INSIDE = WAD_SOLID.map(wadWorld);
+const WAD_INSIDE = [...WAD_SOLID, ...WAD_JETS].map(wadWorld);
 const inWaddington = ([x, z]: [number, number]) => Math.abs(x - wadPlace.x) < WD.hw && Math.abs(z - wadPlace.z) < WD.hd;
 // just outside the gate on Canwick Road's pavement, and just inside it
 const WAD_OUT: [number, number] = [wadPlace.x - WD.hw - 2.2, wadPlace.z],
@@ -2142,6 +2168,7 @@ export function blocked(x: number, z: number, barrier = true, level = WALL_WALK.
 }
 function groundBlocked(x: number, z: number, barrier: boolean) {
   if (barrier && atBarrier(x, z)) return true;
+  if (WAD_STATE.parked && wadJetAt(x, z)) return true;
   if (AIRFIELD_STATE.parked && x > STAND_BOX.x0 && x < STAND_BOX.x1 && z > STAND_BOX.z0 && z < STAND_BOX.z1) return true;
   if (x < -BOUND || x > EAST || z > SOUTH || z < NORTH) return true;
   if (Math.hypot(x - ROUNDABOUT.x, z - ROUNDABOUT.z) < ROUNDABOUT.island) return true;

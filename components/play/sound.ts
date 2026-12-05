@@ -17,6 +17,7 @@ export const AUDIO = {
   crossing: false, // the barrier lamps are flashing
   ghost: { on: false, x: 0, z: 0 },
   jet: { on: false, x: 0, z: 0, loud: 0 }, // the loudest of the Red Arrows at the moment
+  typhoon: { on: false, x: 0, z: 0, loud: 0 }, // Waddington's pair of Typhoons, taxiing or flying
   siren: { on: false, x: 0, z: 0 }, // a fire engine or ambulance out on a call
   sleigh: { on: false, x: 0, z: 0 }, // Santa's sleigh passing over, on December nights
 };
@@ -34,7 +35,7 @@ let white: AudioBufferSourceNode;
 let wind: GainNode, hum: GainNode;
 const cars: { v: Voice; o1: OscillatorNode; o2: OscillatorNode; lp: BiquadFilterNode; tyre: GainNode }[] = [];
 let train: { v: Voice; o1: OscillatorNode; o2: OscillatorNode; roar: GainNode; clack: GainNode };
-let jet: Voice, siren: Voice;
+let jet: Voice, typhoon: Voice, siren: Voice;
 let alarm: Voice, river: Voice, crowd: Voice & { swell: GainNode }, ghost: Voice;
 // listener: where the Imp stands, and which way is right on screen
 let lx = 0,
@@ -319,12 +320,13 @@ function build() {
 
   // a jet: the roar of its engine and a high whine over it
   jet = voice();
-  {
-    white.connect(filter("bandpass", 520, 0.6)).connect(gain(0.9)).connect(jet.gain);
-    white.connect(filter("lowpass", 160, 0.5)).connect(gain(0.7)).connect(jet.gain);
-    const o = osc("sawtooth", 2300);
+  typhoon = voice();
+  for (const v of [jet, typhoon]) {
+    white.connect(filter("bandpass", 520, 0.6)).connect(gain(0.9)).connect(v.gain);
+    white.connect(filter("lowpass", 160, 0.5)).connect(gain(0.7)).connect(v.gain);
+    const o = osc("sawtooth", v === jet ? 2300 : 1900);
     lfo(0.3, 90, o.frequency);
-    o.connect(filter("lowpass", 3200)).connect(gain(0.04)).connect(jet.gain);
+    o.connect(filter("lowpass", 3200)).connect(gain(0.04)).connect(v.gain);
   }
 
   // a siren: two notes, high and low, a second each
@@ -512,6 +514,7 @@ export function soundFrame(camera: THREE.Camera, dt: number, dir: THREE.Vector3)
     horn(tr.head);
   }
   place(jet, AUDIO.jet.x, AUDIO.jet.z, AUDIO.jet.on ? 0.5 * AUDIO.jet.loud : 0, 12, 160);
+  place(typhoon, AUDIO.typhoon.x, AUDIO.typhoon.z, AUDIO.typhoon.on ? 0.5 * AUDIO.typhoon.loud : 0, 12, 160);
   place(siren, AUDIO.siren.x, AUDIO.siren.z, AUDIO.siren.on ? 0.5 : 0, 10, 140);
   place(alarm, 0, RAIL.z, AUDIO.crossing ? 0.25 : 0, 6, 70);
   place(river, clamp(lx, RIVER.x0, RIVER.x1), RIVER.z, 0.25, 3, 28);
