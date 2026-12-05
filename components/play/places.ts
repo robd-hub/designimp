@@ -5,7 +5,7 @@ export type PlaceItem = { title: string; detail: string; href?: string; image?: 
 export type Place = {
   id: string;
   // defaults to shop; tank is drawn on its roundabout; lots open the mockup form
-  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple";
+  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "stcatherines" | "roadbridge" | "watertower";
   name: string; // shown on the building sign
   kicker: string;
   nav?: string; // label in the "Go to" list, when the kicker is too long
@@ -878,6 +878,27 @@ export const PLACES: Place[] = [
     ],
   },
   {
+    id: "st-catherines",
+    kind: "stcatherines",
+    name: "St Catherine's",
+    kicker: "The roundabout at the bottom of the High Street",
+    nav: "St Catherine's roundabout",
+    // the island in the middle of the roundabout, at the very bottom of the south road
+    x: 0,
+    z: 157,
+    w: 6.8,
+    d: 6.8,
+    h: 0.6,
+    wall: 0x5fbf5a,
+    roof: 0x5fbf5a,
+    roofType: "flat",
+    rot: Math.PI, // its door on the north side, facing the High Street
+    intro: [
+      "St Catherine's is the roundabout at the very bottom of the High Street, just past where it crosses the Sincil Dyke, where the High Street meets Newark Road and South Park.",
+      "It takes its name from the medieval priory of St Katherine, which stood just outside the city here.",
+    ],
+  },
+  {
     id: "sincil-bank",
     kind: "stadium",
     name: "Sincil Bank",
@@ -1205,6 +1226,27 @@ export const PLACES: Place[] = [
       },
     ],
     link: { href: "https://www.lincolnmuseum.com", label: "Visit the Usher Gallery", external: true },
+  },
+  {
+    id: "brayford-way",
+    kind: "roadbridge",
+    name: "Brayford Way",
+    kicker: "The road bridge over the Fossdyke",
+    nav: "Brayford Way bridge",
+    // Brayford Way's low bridge over the Fossdyke, west of Brayford Pool (the road itself is laid out in colliders.ts)
+    x: -94,
+    z: -31,
+    w: 8.6,
+    d: 7,
+    h: 1,
+    wall: 0xc9bfa6,
+    roof: 0x6b6573,
+    roofType: "flat",
+    rot: 0,
+    intro: [
+      "Brayford Way runs north from the tank roundabout, over the railway and the Fossdyke, up to Carholme Road. Here it runs on to the end of West Parade.",
+      "The Fossdyke below is thought to have been dug by the Romans to join the Witham at Brayford Pool with the Trent at Torksey, which makes it one of the oldest canals in England still in use.",
+    ],
   },
   {
     id: "brayford",
@@ -1579,6 +1621,27 @@ export const PLACES: Place[] = [
     intro: [
       "The Theatre Royal has stood on Clasketgate, a short walk east of the High Street, since 1893: a Victorian theatre with plays, musicals and comedy through the year and the pantomime every Christmas.",
       "Here it takes the corner of Clasketgate and Danesgate, in place of a few of the old houses.",
+    ],
+  },
+  {
+    id: "water-tower",
+    kind: "watertower",
+    name: "Westgate Water Tower",
+    kicker: "Westgate, across from the castle",
+    nav: "Water Tower",
+    // on Westgate's north side opposite the middle of the castle's north wall, in place of two of the terrace's houses
+    x: -43.55,
+    z: -154,
+    w: 6,
+    d: 6,
+    h: 16,
+    wall: 0xd9cbb0,
+    roof: 0xd9cbb0,
+    roofType: "flat",
+    rot: 0,
+    intro: [
+      "The Westgate Water Tower stands on Westgate, across the road from the castle's north wall, and rises well above it: you can pick it out on the skyline from all over Lincoln.",
+      "It was built in 1911, after the typhoid outbreak of 1904 to 1905, when the city brought in a new supply of clean water. The tank sits at the top of the hill so the water can run down to the town below.",
     ],
   },
   {
