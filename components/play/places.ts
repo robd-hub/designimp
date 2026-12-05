@@ -5,7 +5,7 @@ export type PlaceItem = { title: string; detail: string; href?: string; image?: 
 export type Place = {
   id: string;
   // defaults to shop; tank is drawn on its roundabout; lots open the mockup form
-  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower" | "romangate" | "museum" | "cricket" | "works" | "countrypark" | "prison";
+  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower" | "romangate" | "museum" | "cricket" | "works" | "countrypark" | "prison" | "inn";
   name: string; // shown on the building sign
   kicker: string;
   nav?: string; // label in the "Go to" list, when the kicker is too long
@@ -1134,6 +1134,29 @@ export const PLACES: Place[] = [
     intro: [
       "Locals call this building the Titanic because it is so long: a very long red-brick block south of the Witham, with a taller part at one end, a long lower wing of arched windows and a big car park in front. It was built in 1912 as a factory and office complex, and is about 1,000 feet from end to end.",
       "It has been split up and let to different businesses since the works closed. In the game it is shortened to fit the town.",
+    ],
+  },
+  {
+    id: "pyewipe-inn",
+    kind: "inn",
+    name: "The Pyewipe Inn",
+    kicker: "Canalside pub on the Fossdyke",
+    nav: "Pyewipe Inn",
+    // Pyewipe is on the Fossdyke's north bank, a couple of miles west of Brayford Pool and the city centre on Saxilby Road. Here it
+    // stands on the north bank at the new west end of the map, its front and terrace facing the canal
+    x: -150,
+    z: -43,
+    w: 16,
+    d: 7,
+    h: 5.2,
+    wall: 0xb5603f,
+    roof: 0x4f5a66,
+    roofType: "pitch",
+    rot: 0,
+    intro: [
+      "Pyewipe is the canalside edge of Lincoln out along the Fossdyke, a walk of about half an hour from the city centre by the water. The Pyewipe Inn stands on Saxilby Road, beside the canal, with a terrace by the towpath and room to tie up a narrowboat.",
+      "It is a pub, restaurant and inn with rooms, popular with walkers and boaters, and its Lodge was added in 2001. Directories list a pub here by the 1840s.",
+      "Here Pyewipe is stylised and brought in close: the real one is further out along the canal than the map reaches. The inn, the lodge and the car park are made up, not a copy of the real buildings.",
     ],
   },
   {
