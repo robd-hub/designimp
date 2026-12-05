@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { PLACES, footprint, hex, inSeason } from "./places";
-import { EXCHEQUER, MINSTER, AIRFIELD, AIRFIELD_ROAD, BUS_STATION, EAST_FOOTPATH, GREESTONE, LANDMARK_PATHS, RIVER, BOUND, EAST, SOUTH, HOUSE, HOUSES, HIGH_ST, SHOPFRONTS, BRAYFORD, BAILGATE, CLOSE, CORNHILL, STONEBOW_STREETS, MAP_NORTH, RAIL, ROUNDABOUT, STADIUM_ROAD, STATION, STREET_ROW, ST_MARKS, WEST_BANK, WHARF, WHARF_EAST, WHARF_EAST_SOUTH, WHARF_BARS, WITHAM, WITHAM_RUNS, barBox, streetHouses, toWorld, LINDUM, lindumBox, SINCIL_PAVED, TERRACES, CASTLE_TERRACES, CASTLE_ROADS, WEST_PARADE, WEST_PARADE_TERRACES, EAST_ROADS, EAST_TERRACES, terraceBox, yardBox, SQUARE_FRONTS, frontBox, DANES_FRONTS, DANES_ROAD, MICHAEL_FRONTS, MICHAEL_ROADS, WEST_END_ROADS, WEST_END_TERRACES, DRURY_FRONTS, BRAYFORD_WAY, BW_BEND, TEMPLE_GARDENS, ST_CATHERINES, DYKE_RUNS, TRITTON, EMERGENCY } from "./colliders";
+import { EXCHEQUER, MINSTER, AIRFIELD, AIRFIELD_ROAD, BUS_STATION, EAST_FOOTPATH, GREESTONE, LANDMARK_PATHS, RIVER, BOUND, EAST, SOUTH, HOUSE, HOUSES, HIGH_ST, SHOPFRONTS, BRAYFORD, BAILGATE, CLOSE, CORNHILL, STONEBOW_STREETS, MAP_NORTH, RAIL, ROUNDABOUT, STADIUM_ROAD, STATION, STREET_ROW, ST_MARKS, WEST_BANK, WHARF, WHARF_EAST, WHARF_EAST_SOUTH, WHARF_BARS, WITHAM, WITHAM_RUNS, barBox, streetHouses, toWorld, LINDUM, lindumBox, SINCIL_PAVED, TERRACES, CASTLE_TERRACES, CASTLE_ROADS, WEST_PARADE, WEST_PARADE_TERRACES, EAST_ROADS, EAST_TERRACES, terraceBox, yardBox, SQUARE_FRONTS, frontBox, DANES_FRONTS, DANES_ROAD, MICHAEL_FRONTS, MICHAEL_ROADS, WEST_END_ROADS, WEST_END_TERRACES, DRURY_FRONTS, BRAYFORD_WAY, BW_BEND, TEMPLE_GARDENS, ST_CATHERINES, DYKE_RUNS, TRITTON, EMERGENCY, HARTSHOLME } from "./colliders";
 import { RISE } from "./terrain";
 import { game, usePlay, walkTo } from "./store";
 import s from "./play.module.css";
@@ -150,6 +150,9 @@ export default function Minimap() {
           </g>
         );
       })}
+      {/* Hartsholme's lake and the lane in to it, on top of the park's green patch */}
+      <rect x={HARTSHOLME.lane.x0} y={HARTSHOLME.lane.z - HARTSHOLME.lane.half} width={HARTSHOLME.lane.x1 - HARTSHOLME.lane.x0} height={HARTSHOLME.lane.half * 2} fill="#6b6573" pointerEvents="none" />
+      <ellipse cx={HARTSHOLME.lake.x} cy={HARTSHOLME.lake.z} rx={HARTSHOLME.lake.rx} ry={HARTSHOLME.lake.rz} fill="#3aa6e8" pointerEvents="none" />
       {PLACES.filter((p) => p.kind === "street").flatMap((p) =>
         streetHouses(p).map((h) => (
           <rect key={`${p.id}${h.side}${h.i}`} x={p.x + h.x - STREET_ROW / 2} y={p.z + h.z - h.len / 2} width={STREET_ROW} height={h.len} fill={hex(p.roof)} pointerEvents="none" />
