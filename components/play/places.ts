@@ -515,6 +515,27 @@ export const PLACES: Place[] = [
     link: { href: "/get-started", label: "Open the full form" },
   },
   {
+    id: "tolet-north-road",
+    kind: "lot",
+    name: "To Let",
+    kicker: "Shop to let beyond Newport Arch",
+    nav: "To let (north road)",
+    // just north of Newport Arch on the east side of the road, its front onto the road, with the allotments and sheep behind
+    x: 8.5,
+    z: -158,
+    w: 5.2,
+    d: 4,
+    h: 0,
+    wall: 0x3b82c4,
+    roof: 0xffd23f,
+    roofType: "flat",
+    rot: -Math.PI / 2,
+    intro: [
+      "A shop on the north road, just beyond Newport Arch, with allotments and a field of sheep behind it. Tell me a little about your business and I'll design a free mockup of your new website before you spend a penny.",
+    ],
+    link: { href: "/get-started", label: "Open the full form" },
+  },
+  {
     id: "tolet-castle-square",
     kind: "lot",
     name: "To Let",
