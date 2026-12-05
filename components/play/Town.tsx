@@ -9,7 +9,7 @@ import { Part, geo, toon, INK, signTexture, WINDOW, LAMP, STONE, STONE_DARK } fr
 import { Castle, SteepHill, Brayford, Campus, Stonebow, HighBridge, NewportArch, OldHouse, Gallery, Ruins, River } from "./Landmarks";
 import { FireStation, AmbulanceStation, EmergencyCalls } from "./EmergencyServices";
 import { Airfield } from "./Scampton";
-import { EXTRA_BOXES, toWorld, TREES, BOUND, EAST, MID_X, NORTH, SOUTH, HOUSE, HOUSES, HIGH_ST, SHOPFRONTS, CLOSE, BAILGATE, STALL, STALLS, CORNHILL, STONEBOW_STREETS, STADIUM_ROAD, ST_CATHERINES, SIDE_STREETS, AIRFIELD_ROAD, FOOTPATHS, RING_PATHS, RAIL, RIVER, ROUNDABOUT, BUS_STATION, crossings, seeded } from "./colliders";
+import { EXTRA_BOXES, toWorld, TREES, BOUND, EAST, MID_X, MAP_NORTH, SOUTH, HOUSE, HOUSES, HIGH_ST, SHOPFRONTS, CLOSE, BAILGATE, STALL, STALLS, CORNHILL, STONEBOW_STREETS, STADIUM_ROAD, ST_CATHERINES, SIDE_STREETS, AIRFIELD_ROAD, FOOTPATHS, RING_PATHS, RAIL, RIVER, ROUNDABOUT, BUS_STATION, crossings, seeded } from "./colliders";
 import { Strip, groundY, groundTilt } from "./terrain";
 import Townsfolk from "./Townsfolk";
 import { game, usePlay, placeEvents, zoomBy, walkRoute, isMatchday } from "./store";
@@ -17,7 +17,9 @@ import Imp from "./Imp";
 import Hunt from "./Hunt";
 import Ghost from "./Ghost";
 import Fox from "./Fox";
+import { CricketGround } from "./CricketGround";
 import Birds from "./Birds";
+import Flyover from "./Flyover";
 import Railway from "./Railway";
 import Cars from "./Cars";
 import Soundscape from "./Soundscape";
@@ -31,6 +33,7 @@ import { EastGate } from "./EastGate";
 import { Waddington } from "./Waddington";
 import { StCatherines } from "./StCatherines";
 import { WaterTower } from "./WaterTower";
+import { MuseumLife } from "./MuseumLife";
 import Wharf from "./Wharf";
 import Witham from "./Witham";
 import { StMarks } from "./StMarks";
@@ -65,8 +68,8 @@ function Flat({ w, d, color, x = 0, z = 0, y = 0.02 }: { w: number; d: number; c
 }
 
 const SIZE = BOUND + EAST + 10;
-const DEPTH = SOUTH - NORTH + 10; // north to south
-const MID_Z = (SOUTH + NORTH) / 2;
+const DEPTH = SOUTH - MAP_NORTH + 10; // north to south
+const MID_Z = (SOUTH + MAP_NORTH) / 2;
 const NS_START = PLACES.find((p) => p.kind === "street")!.z + 20; // the High Street runs north to the foot of Steep Hill
 const PAVED = 0xd9ccb2; // the pedestrianised High Street and Castle Square
 const NS_LEN = SOUTH + 5 - NS_START;
@@ -112,6 +115,8 @@ function Roads() {
       ))}
       {/* and Bailgate, north from the square: the bed its cobbles are laid in */}
       <Strip w={BAILGATE.x1 - BAILGATE.x0} d={BAILGATE.z1 - BAILGATE.z0} color={0x9c8f7a} z={(BAILGATE.z0 + BAILGATE.z1) / 2} y={0.035} />
+      {/* the north road carries on past the old edge of the map, out to the cricket ground and the open country */}
+      <Strip w={BAILGATE.x1 - BAILGATE.x0} d={BAILGATE.z0 - MAP_NORTH + 1} color={0x9c8f7a} z={(BAILGATE.z0 + MAP_NORTH - 1) / 2} y={0.035} />
       {dashes.map((i) => (
         <Flat key={i} w={1.8} d={0.25} color={0xffd23f} x={i} y={0.05} />
       ))}
@@ -925,7 +930,7 @@ function Lamps() {
 // Small seeded random so the sky is the same on every visit.
 const rand = seeded(7);
 const CLOUDS = Array.from({ length: 16 }, (_, i) => ({
-  pos: [-BOUND - 9 + i * 11, 16 + rand() * 6, NORTH - 4 + rand() * (SOUTH - NORTH)] as const,
+  pos: [-BOUND - 9 + i * 11, 16 + rand() * 6, MAP_NORTH - 4 + rand() * (SOUTH - MAP_NORTH)] as const,
   puffs: Array.from({ length: 4 }, (_, j) => ({ r: Math.round((1.2 + rand() * 1.1) * 10) / 10, p: [j * 1.5 - 2.2, rand() * 0.8, rand() - 0.5] as const })),
 }));
 
@@ -1107,7 +1112,7 @@ export default function Town({ font }: { font: string }) {
       {signsReady &&
         PLACES.map((p) => {
           if (p.kind === "tank" || !inSeason(p, season)) return null;
-          const C = { cathedral: Cathedral, lot: Lot, stadium: Stadium, shop: Building, castle: Castle, street: SteepHill, water: Brayford, campus: Campus, airfield: Airfield, gate: Stonebow, station: Station, bridge: HighBridge, arch: NewportArch, oldhouse: OldHouse, gallery: Gallery, ruins: Ruins, busstation: BusStation, exchange: CornExchange, mall: Waterside, pub: Pub, mill: Mill, park: Park, market: XmasMarket, retail: StMarks, gatehouse: Gatehouse, yard: Yard, hill: LindumHill, flyover: PelhamBridge, venue: Venue, architecture: Architecture, lawn: Lawn, retailpark: TrittonPark, firestation: FireStation, ambulance: AmbulanceStation, theatre: TheatreRoyal, romanwall: MintWall, memorial: Memorial, temple: TempleGardens, waddington: Waddington, stcatherines: StCatherines, roadbridge: RoadBridge, watertower: WaterTower, romangate: EastGate }[p.kind ?? "shop"];
+          const C = { cathedral: Cathedral, lot: Lot, stadium: Stadium, shop: Building, castle: Castle, street: SteepHill, water: Brayford, campus: Campus, airfield: Airfield, gate: Stonebow, station: Station, bridge: HighBridge, arch: NewportArch, oldhouse: OldHouse, gallery: Gallery, ruins: Ruins, busstation: BusStation, exchange: CornExchange, mall: Waterside, pub: Pub, mill: Mill, park: Park, market: XmasMarket, retail: StMarks, gatehouse: Gatehouse, yard: Yard, hill: LindumHill, flyover: PelhamBridge, venue: Venue, architecture: Architecture, lawn: Lawn, retailpark: TrittonPark, firestation: FireStation, ambulance: AmbulanceStation, theatre: TheatreRoyal, romanwall: MintWall, memorial: Memorial, temple: TempleGardens, waddington: Waddington, stcatherines: StCatherines, roadbridge: RoadBridge, watertower: WaterTower, romangate: EastGate, museum: MuseumLife, cricket: CricketGround }[p.kind ?? "shop"];
           return (
             <group key={p.id} position-y={groundY(p.z)}>
               <C p={p} font={font} reduce={reduce} />
@@ -1136,6 +1141,7 @@ export default function Town({ font }: { font: string }) {
       <Hunt reduce={reduce} />
       {night && <Ghost reduce={reduce} />}
       {night && <Fox reduce={reduce} />}
+      <Flyover reduce={reduce} />
       <Birds reduce={reduce} sky={wx.sky} night={night} />
       <Imp reduce={reduce} />
       <Soundscape />

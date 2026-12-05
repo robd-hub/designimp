@@ -32,7 +32,7 @@ Decisions worth knowing:
 
 ## What is live
 
-`main` includes everything through PR #70 and deploys to designimp.com automatically via Vercel project lanna-labs. In town now: High Street and Stonebow, Waterside, Brayford Wharf and Wharf East, the University and its bridge, Cornhill, Castle Square, Steep Hill, Bailgate, cathedral and Minster Yard, Exchequer Gate, castle, Lindum Hill, Broadgate, Pelham Bridge, the Arboretum, Usher Gallery, Bishop's Old Palace, railway and station, bus station, St Marks, the long south road with Sincil Bank and RAF Scampton, Front Desk and Lead Exchange, townsfolk, cars, buses, trains, a night-only ghost, weather, matchday, a December Christmas market, and sound behind a speaker button.
+`main` includes everything through PR #70 and deploys to designimp.com automatically via Vercel project designimp (alias lanna-labs.vercel.app). In town now: High Street and Stonebow, Waterside, Brayford Wharf and Wharf East, the University and its bridge, Cornhill, Castle Square, Steep Hill, Bailgate, cathedral and Minster Yard, Exchequer Gate, castle, Lindum Hill, Broadgate, Pelham Bridge, the Arboretum, Usher Gallery, Bishop's Old Palace, railway and station, bus station, St Marks, the long south road with Sincil Bank and RAF Scampton, Front Desk and Lead Exchange, townsfolk, cars, buses, trains, a night-only ghost, weather, matchday, a December Christmas market, and sound behind a speaker button.
 
 ## Open ideas (nothing here is started or approved)
 

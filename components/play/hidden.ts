@@ -19,4 +19,7 @@ export const HIDDEN: HiddenImp[] = [
   { id: "pelham-bridge", x: 85.5, z: 5, name: "Pelham Bridge", clue: "On the road up to Pelham Bridge." },
   { id: "engine-shed", x: -36, z: -8, name: "The Engine Shed", clue: "Near the Engine Shed, between the campus and the river." },
   { id: "sincil-bank", x: 44, z: 120, name: "Sincil Bank", clue: "Out on Sincil Bank, by the football." },
+  { id: "allotments", x: 20, z: -186.5, name: "Behind the pavilion", clue: "Beyond Newport Arch, round the back of the cricket club's pavilion." },
+  { id: "sheep-field", x: 70.5, z: -163.5, name: "The far sightscreen", clue: "Out in the open country north of the cathedral, in the corner of the cricket ground beyond the far sightscreen." },
+  { id: "north-road", x: -9, z: -160, name: "The north road", clue: "On the verge of the north road, just past Newport Arch." },
 ];

@@ -5,7 +5,7 @@ export type PlaceItem = { title: string; detail: string; href?: string; image?: 
 export type Place = {
   id: string;
   // defaults to shop; tank is drawn on its roundabout; lots open the mockup form
-  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower" | "romangate";
+  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower" | "romangate" | "museum" | "cricket";
   name: string; // shown on the building sign
   kicker: string;
   nav?: string; // label in the "Go to" list, when the kicker is too long
@@ -511,6 +511,27 @@ export const PLACES: Place[] = [
     rot: -Math.PI / 2,
     intro: [
       "A shop on Bailgate, the old street between the castle and the cathedral. Tell me a little about your business and I'll design a free mockup of your new website before you spend a penny.",
+    ],
+    link: { href: "/get-started", label: "Open the full form" },
+  },
+  {
+    id: "tolet-north-road",
+    kind: "lot",
+    name: "To Let",
+    kicker: "Shop to let beyond Newport Arch",
+    nav: "To let (north road)",
+    // just north of Newport Arch on the east side of the road, its front onto the road, with the cricket ground behind
+    x: 8.5,
+    z: -158,
+    w: 5.2,
+    d: 4,
+    h: 0,
+    wall: 0x3b82c4,
+    roof: 0xffd23f,
+    roofType: "flat",
+    rot: -Math.PI / 2,
+    intro: [
+      "A shop on the north road, just beyond Newport Arch, with Lindum Sports Club's cricket ground behind it. Tell me a little about your business and I'll design a free mockup of your new website before you spend a penny.",
     ],
     link: { href: "/get-started", label: "Open the full form" },
   },
@@ -1090,6 +1111,69 @@ export const PLACES: Place[] = [
     ],
   },
   {
+    id: "roman-wall",
+    kind: "romanwall",
+    name: "Roman City Wall",
+    kicker: "Roman remains by Newport Arch",
+    nav: "Roman City Wall",
+    // east of Newport Arch along the line of the Roman fortress's north wall, running on towards the East Gate
+    x: 15,
+    z: -153.2,
+    w: 12,
+    d: 1.4,
+    h: 3,
+    wall: 0xd9cfb6,
+    roof: 0xd9cfb6,
+    roofType: "flat",
+    rot: 0,
+    intro: [
+      "Newport Arch stood in the north wall of the Roman fortress, and the wall ran on east from it towards the East Gate, then south down the hill. Stretches of its stone still turn up in walls, gardens and cellars along the line.",
+      "In the game a run of it stands broken and low east of the arch, on the way to the East Gate. The Mint Wall, the other side of the arch, is the biggest piece left in Lincoln.",
+    ],
+  },
+  {
+    id: "white-hart",
+    kind: "pub",
+    name: "White Hart Hotel",
+    kicker: "Hotel on Bailgate",
+    nav: "White Hart Hotel",
+    // on Bailgate's east side by Castle Square, in place of the two shops there, its door onto the street
+    x: 6.3,
+    z: -134.15,
+    w: 8.3,
+    d: 4,
+    h: 7.5,
+    wall: 0xc9b79c,
+    roof: 0x4f5a66,
+    roofType: "pitch",
+    rot: -Math.PI / 2,
+    intro: [
+      "The White Hart is a hotel on Bailgate, a minute from the castle and the cathedral, and has been taking in guests for a very long time: it's one of Lincoln's oldest coaching inns.",
+      "Its white hart, the badge of Richard II, hangs on a sign over the street.",
+    ],
+  },
+  {
+    id: "lion-and-snake",
+    kind: "pub",
+    name: "The Lion and Snake",
+    kicker: "Pub on Bailgate",
+    nav: "Lion and Snake pub",
+    // on Bailgate's west side by the corner of Westgate, in place of two shops, its door onto the street
+    x: -6.3,
+    z: -141.55,
+    w: 7.6,
+    d: 4,
+    h: 6.5,
+    wall: 0xb86a4e,
+    roof: 0x4f5a66,
+    roofType: "pitch",
+    rot: Math.PI / 2,
+    intro: [
+      "The Lion and Snake is a pub on Bailgate, in the part of Lincoln that was the Roman fortress, just down from Newport Arch.",
+      "The name is the sort of puzzle a pub sign gives you: a lion and a snake on one board, and a good reason to go in and ask.",
+    ],
+  },
+  {
     id: "magna-carta",
     kind: "pub",
     name: "The Magna Carta",
@@ -1465,6 +1549,48 @@ export const PLACES: Place[] = [
     link: { href: "https://www.lincolnshire.gov.uk/history-heritage/ellis-mill", label: "Find out about Ellis Mill", external: true },
   },
   {
+    id: "lincs-life",
+    kind: "museum",
+    name: "Museum of Lincolnshire Life",
+    kicker: "Burton Road",
+    nav: "Lincolnshire Life",
+    // on the west side of Burton Road, just up from Ellis Mill, in place of a run of the road's terraces
+    x: -79.4,
+    z: -157.5,
+    w: 11,
+    d: 7,
+    h: 6,
+    wall: 0xa9553d,
+    roof: 0x4a4a55,
+    roofType: "pitch",
+    rot: Math.PI / 2,
+    intro: [
+      "The Museum of Lincolnshire Life is on Burton Road, up the hill from the castle. It fills the old Victorian barracks of the Royal North Lincoln Militia, built in 1857.",
+      "It tells the story of everyday life in the county: shops, farms, kitchens and schoolrooms from the last couple of centuries. Lincoln also built the world's first tanks, in 1916, and there is one parked out front in that spirit.",
+    ],
+  },
+  {
+    id: "lindum-sports",
+    kind: "cricket",
+    name: "Lindum Sports Club Ground",
+    kicker: "Newport",
+    nav: "Lindum Sports Club",
+    // east of the north road, well north of Newport Arch, on the strip of map added for it: the whole fenced ground, pavilion at its west end and the oval beyond
+    x: 42,
+    z: -175,
+    w: 60,
+    d: 30,
+    h: 0,
+    wall: 0x68b256,
+    roof: 0x7a3b2e,
+    roofType: "flat",
+    rot: 0,
+    intro: [
+      "Lindum Sports Club has its ground out on Newport, the road north of the Roman arch, where the town gives way to open country. Cricket is played on the square in the middle, with the pavilion to watch from.",
+      "Here it is stylised: the pitch, the players and the pavilion are made up, not copies of the real ones.",
+    ],
+  },
+  {
     id: "arboretum",
     kind: "park",
     name: "The Arboretum",
@@ -1552,7 +1678,7 @@ export const PLACES: Place[] = [
     rot: -Math.PI / 2,
     intro: [
       "RAF Waddington, a few miles south of Lincoln, is one of the RAF's main stations: home to its spy planes, the intelligence, surveillance and reconnaissance aircraft, and since 2022 to the Red Arrows.",
-      "Walk in through the gate. The big jet with the radar dish on its back is an AWACS, the kind of airborne early warning plane Waddington flew for decades. Two visiting Eurofighter Typhoons wait outside the hangars, and down at the end is a Protector, the RAF's long-range drone, which flies from here.",
+      "Walk in through the gate. The big jet with the radar dish on its back is an AWACS, the kind of airborne early warning plane Waddington flew for decades. Two visiting Eurofighter Typhoons wait outside the hangars, and every so often take off as a pair for a loop round the city. Down at the end is a Protector, the RAF's long-range drone, which flies from here.",
     ],
   },
   {
