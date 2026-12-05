@@ -1206,6 +1206,12 @@ function groundCrossings(from: [number, number], to: [number, number]): [number,
   if (a && b) return aroundStand([from, to]).slice(1, -1);
   if (a) return [...aroundStand([from, AF_IN]).slice(1), AF_OUT, ...outside(AF_OUT, to)];
   if (b) return [...outside(from, AF_OUT), AF_OUT, ...aroundStand([AF_IN, to]).slice(0, -1)];
+  // into or out of RAF Waddington: through its gate, and round the hangars and the aircraft inside
+  const wa = inWaddington(from),
+    wb = inWaddington(to);
+  if (wa && wb) return insideWaddington([from, to]).slice(1, -1);
+  if (wa) return [...insideWaddington([from, WAD_IN]).slice(1), WAD_OUT, ...groundCrossings(WAD_OUT, to)];
+  if (wb) return [...groundCrossings(from, WAD_OUT), WAD_OUT, ...insideWaddington([WAD_IN, to]).slice(0, -1)];
   // into or out of the Arboretum: by way of its gates, and the rest of the walk from or to just outside them
   if (inPark(to) && !inPark(from)) return [...groundCrossings(from, PARK_OUT), PARK_OUT, ...throughPark([PARK_OUT, to]).slice(1, -1)];
   if (inPark(from) && !inPark(to)) return [...throughPark([from, PARK_OUT]).slice(1), ...groundCrossings(PARK_OUT, to)];
@@ -1283,6 +1289,63 @@ function townCrossings(from: [number, number], to: [number, number]): [number, n
 // and edge the outer edge of the pavement.
 const tank = PLACES.find((p) => p.kind === "tank")!;
 export const ROUNDABOUT = { x: tank.x, z: tank.z, island: 4.3, ring: 6.8, edge: 8.2 };
+
+// RAF Waddington (Waddington.tsx), the place raf-waddington: a fenced airfield east of Canwick Road, walked into through
+// its gate in the middle of the west fence. Laid out from the place's middle, x west to east and z north to south.
+const wadPlace = PLACES.find((p) => p.id === "raf-waddington")!;
+type LBox = { x0: number; x1: number; z0: number; z1: number };
+const lbox = (x: number, z: number, w: number, d: number): LBox => ({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2 });
+export const WADDINGTON = {
+  hw: 22.5, // half its width, west to east
+  hd: 34, // half its length, north to south
+  gate: 3.5, // half the gate's width
+  runway: { x0: 8.5, x1: 15.5, z0: -30, z1: 30 },
+  taxiway: { x0: 1, x1: 4, z0: -26, z1: 26 },
+  apron: { x0: -18, x1: 1, z0: -27, z1: -8 },
+  pads: [lbox(-1.5, 7, 9, 10), lbox(-1.5, 21, 9, 10), lbox(-3.5, 30.5, 11, 5)], // in front of each hangar, and the drone's
+  hangars: [
+    { x: -12.5, z: 7, w: 13, d: 11 },
+    { x: -12.5, z: 21, w: 13, d: 11 },
+  ],
+  tower: { x: -14, z: -30, w: 5, d: 4.5 },
+  guard: { x: -24.3, z: 5.4, w: 2.4, d: 2.4 }, // outside the gate, on the verge by Canwick Road
+  awacs: { x: -8.5, z: -17 }, // nose to the south
+  typhoons: [
+    { x: -0.8, z: 7 },
+    { x: -0.8, z: 21 },
+  ], // noses east, out of the hangars
+  protector: { x: -3.5, z: 30.5 }, // nose east
+  cars: Array.from({ length: 6 }, (_, i) => ({ x: -20 + (i % 3) * 2.6, z: -6.4 + Math.floor(i / 3) * 3 })),
+};
+const WD = WADDINGTON;
+// the solid parts, in the place's own coordinates: the fence (open at the gate), the buildings, the cars and the aircraft
+// (the AWACS's fuselage and engines, and the drone's fuselage: you can walk under their wings)
+const WAD_FENCE: LBox[] = [
+  { x0: -WD.hw, x1: WD.hw, z0: -WD.hd - 0.15, z1: -WD.hd + 0.15 },
+  { x0: -WD.hw, x1: WD.hw, z0: WD.hd - 0.15, z1: WD.hd + 0.15 },
+  { x0: WD.hw - 0.15, x1: WD.hw + 0.15, z0: -WD.hd, z1: WD.hd },
+  { x0: -WD.hw - 0.15, x1: -WD.hw + 0.15, z0: -WD.hd, z1: -WD.gate },
+  { x0: -WD.hw - 0.15, x1: -WD.hw + 0.15, z0: WD.gate, z1: WD.hd },
+];
+const WAD_SOLID: LBox[] = [
+  ...WD.hangars.map((h) => lbox(h.x, h.z, h.w, h.d)),
+  lbox(WD.tower.x, WD.tower.z, WD.tower.w, WD.tower.d),
+  ...WD.cars.map((c) => lbox(c.x, c.z, 1.4, 2.6)),
+  lbox(WD.awacs.x, WD.awacs.z - 0.5, 2.2, 19),
+  ...[-5.6, -2.8, 2.8, 5.6].map((dx) => lbox(WD.awacs.x + dx, WD.awacs.z + 0.4 - Math.abs(dx) * 0.35, 1, 2)),
+  ...WD.typhoons.map((t) => lbox(t.x, t.z, 6.6, 4.6)),
+  lbox(WD.protector.x, WD.protector.z, 5, 0.9),
+];
+const wadWorld = (b: LBox): LBox => ({ x0: wadPlace.x + b.x0, x1: wadPlace.x + b.x1, z0: wadPlace.z + b.z0, z1: wadPlace.z + b.z1 });
+export const WAD_BOXES = [...WAD_FENCE, lbox(WD.guard.x, WD.guard.z, WD.guard.w, WD.guard.d), ...WAD_SOLID].map(wadWorld);
+const WAD_INSIDE = WAD_SOLID.map(wadWorld);
+const inWaddington = ([x, z]: [number, number]) => Math.abs(x - wadPlace.x) < WD.hw && Math.abs(z - wadPlace.z) < WD.hd;
+// just outside the gate on Canwick Road's pavement, and just inside it
+const WAD_OUT: [number, number] = [wadPlace.x - WD.hw - 2.2, wadPlace.z],
+  WAD_IN: [number, number] = [wadPlace.x - WD.hw + 1.5, wadPlace.z];
+// (a few times over, as the way round one thing can cut across another)
+const wadPass = (route: [number, number][]) => WAD_INSIDE.reduce((acc, b) => aroundBox(acc, b, 0.9), route);
+const insideWaddington = (route: [number, number][]) => untangle(wadPass(wadPass(wadPass(route))));
 // St Catherine's roundabout, at the very bottom of the south road (the place st-catherines, drawn by StCatherines.tsx):
 // the High Street comes in from the north and Newark Road leaves south off the map. (The real one also has South Park
 // going off east along the Sincil Dyke, where here the stadium and the ambulance station stand.)
@@ -1964,6 +2027,7 @@ const boxes = PLACES.filter((p) => !["tank", "gate", "arch", "market", "gatehous
   if (p.kind === "temple") return [{ x0: f.x0 - 0.2, x1: f.x1 + 0.2, z0: f.z0 - 0.2, z1: f.z1 + 0.2 }, ...TG_BOXES]; // and the gardens' walls, beds, benches and trees
   if (p.kind === "park") return ARB_BOXES; // the lawn's open, its railings, bandstand, lion, pond, bench and tree trunks solid
   if (p.kind === "stcatherines") return []; // its island is a circle, in groundBlocked
+  if (p.kind === "waddington") return WAD_BOXES;
   if (p.kind === "oldhouse") return [f]; // fills its plot in the row exactly, like the houses either side
   if (p.kind === "airfield") {
     // the runway and apron are walkable; the buildings, the cars and the fence are solid (the parked jet only while it's
@@ -1981,7 +2045,7 @@ const onRoad = (x: number, z: number) =>
   (Math.abs(z - STADIUM_ROAD.z) < 7 && x < STADIUM_ROAD.x1) ||
   (Math.abs(z - AIRFIELD_ROAD.z) < 7 && x > AIRFIELD_ROAD.x0) ||
   Math.abs(z - RAIL.z) < RAIL.fence + 2 ||
-  [CLOSE, BAILGATE, HIGH_STREET, ...CORNHILL, ...STONEBOW_STREETS, WHARF, WHARF_EAST, BUS_STATION.kerb, ...BUS_STATION.tarmac, ...STONEBOW_PIERS, ...NEWPORT_PIERS, ...EXCHEQUER_BOXES, MINSTER.forecourt, MINSTER.lawn, ...LINDUM_ROADBOXES, LINDUM.broadgate, LINDUM.link, flyover, ...RIVER_BOXES, ...WITHAM_RUNS, WHARF_EAST_SOUTH, ST_MARKS.street, WEST_BANK, ...ST_MARKS.units.map(barBox), ...FOOTPATHS.filter((f) => f !== LANDMARK_PATHS[0]), ...OLD_MILL_PATHS, OLD_MONKS_PATH, ...STATION.platforms.map((pl) => ({ ...pl, x0: STATION.x0, x1: STATION.x1 }))].some((f) => x > f.x0 - 2 && x < f.x1 + 2 && z > f.z0 - 2 && z < f.z1 + 2);
+  [CLOSE, BAILGATE, HIGH_STREET, ...CORNHILL, ...STONEBOW_STREETS, WHARF, WHARF_EAST, BUS_STATION.kerb, ...BUS_STATION.tarmac, ...STONEBOW_PIERS, ...NEWPORT_PIERS, ...EXCHEQUER_BOXES, MINSTER.forecourt, MINSTER.lawn, ...LINDUM_ROADBOXES, LINDUM.broadgate, LINDUM.link, flyover, ...RIVER_BOXES, ...WITHAM_RUNS, WHARF_EAST_SOUTH, ST_MARKS.street, WEST_BANK, ...ST_MARKS.units.map(barBox), ...FOOTPATHS.filter((f) => f !== LANDMARK_PATHS[0] && f !== LANDMARK_PATHS[2]), ...OLD_MILL_PATHS, OLD_IBCC_PATH, OLD_MONKS_PATH, ...STATION.platforms.map((pl) => ({ ...pl, x0: STATION.x0, x1: STATION.x1 }))].some((f) => x > f.x0 - 2 && x < f.x1 + 2 && z > f.z0 - 2 && z < f.z1 + 2);
 const nearBuilding = (x: number, z: number, pad: number) =>
   HOUSES.some((h) => Math.abs(x - h.x) < HOUSE.d / 2 + pad && Math.abs(z - h.z) < HOUSE.w / 2 + pad) ||
   ALL_SHOPFRONTS.some((h) => Math.abs(x - h.x) < h.deep / 2 + pad && Math.abs(z - h.z) < h.len / 2 + pad) || // (with the one that made way for the passage to Waterside, so the trees stay put)
@@ -1990,7 +2054,7 @@ const nearBuilding = (x: number, z: number, pad: number) =>
   [...[...WHARF_BARS, ...ST_MARKS.units].map(barBox), ...MINSTER.south.map(yardBox), ...LINDUM.houses.map(lindumBox), OLD_BAILGATE_WEST, OLD_HIGH_ST_TOP, OLD_CLASKET_SHOP].some((b) => x > b.x0 - pad && x < b.x1 + pad && z > b.z0 - pad && z < b.z1 + pad) ||
   PLACES.some((p) => {
     if (p.id.startsWith("tritton-") || EMERGENCY_IDS.includes(p.id) || LATER_IDS.includes(p.id)) return false; // added later, and cleared of trees afterwards instead
-    const f = p.kind === "airfield" ? OLD_AIRFIELD : p.id === "ellis-mill" ? OLD_MILL : p.id === "arboretum" ? OLD_ARBORETUM : footprint(p); // the airfield grew later, the mill moved; as for Tritton
+    const f = p.kind === "airfield" ? OLD_AIRFIELD : p.id === "ellis-mill" ? OLD_MILL : p.id === "arboretum" ? OLD_ARBORETUM : p.id === "ibcc" ? OLD_IBCC : footprint(p); // the airfield grew later, the mill moved; as for Tritton
     const door = p.kind === "lot" ? 0 : 4; // keep the approach to each entrance clear
     const side = p.id === "arboretum" || Math.abs(Math.sin(p.rot)) > 0.5; // entrance on an east or west face (the Arboretum's was, before it moved)
     const dx = side ? door : 0,
@@ -2011,6 +2075,13 @@ const inPool = (x: number, z: number) => {
 };
 const nearLater = (x: number, z: number, pad: number) => LATER_IDS.map((id) => footprint(PLACES.find((p) => p.id === id)!)).some((b) => x > b.x0 - pad && x < b.x1 + pad && z > b.z0 - pad && z < b.z1 + pad);
 const OLD_AIRFIELD = { x0: -59, x1: -29, z0: 126, z1: 154 };
+// The Bomber Command Centre stood in the south-east corner, where RAF Waddington is now, its path in off Canwick Road.
+const OLD_IBCC = { x0: 104, x1: 120, z0: 117, z1: 131 };
+const nearIbcc = (x: number, z: number, pad: number) => {
+  const b = footprint(PLACES.find((p) => p.id === "ibcc")!);
+  return x > b.x0 - pad && x < b.x1 + pad && z > b.z0 - pad && z < b.z1 + pad;
+};
+const OLD_IBCC_PATH = { x0: CANWICK_EAST, x1: 113, z0: 114.2, z1: 116.2 };
 // Ellis Mill stood a little further south, and Bailgate's west shops ran on north past where Westgate now comes in.
 const OLD_MILL = { x0: -65, x1: -59, z0: -155, z1: -149 };
 const OLD_MILL_PATHS = [
@@ -2056,7 +2127,7 @@ export const TREES: [number, number, number][] = (() => {
     }
   }
   // the streets down to Sincil Bank came later: the trees already there stay put, bar any in their way
-  return [...out.filter(([x, z]) => !nearSincil(x, z, 2) && !nearTritton(x, z, 2) && !nearAirfield(x, z, 3.5) && !nearEmergency(x, z, 2) && !nearCastleStreets(x, z, 2) && !nearMinsterMore(x, z, 2) && !nearWestParade(x, z, 2) && !nearEastStreets(x, z, 2) && !nearMichael(x, z, 2) && Math.hypot(x - ST_CATHERINES.x, z - ST_CATHERINES.z) > ST_CATHERINES.edge + 2 && !nearBrayfordWay(x, z, 2) && !nearWestEnd(x, z, 2) && !inPool(x, z) && !inTempleGardens(x, z, 1.5) && !nearLater(x, z, 3.5)), ...YARD_TREES];
+  return [...out.filter(([x, z]) => !nearSincil(x, z, 2) && !nearTritton(x, z, 2) && !nearAirfield(x, z, 3.5) && !nearEmergency(x, z, 2) && !nearCastleStreets(x, z, 2) && !nearMinsterMore(x, z, 2) && !nearWestParade(x, z, 2) && !nearEastStreets(x, z, 2) && !nearMichael(x, z, 2) && Math.hypot(x - ST_CATHERINES.x, z - ST_CATHERINES.z) > ST_CATHERINES.edge + 2 && !nearBrayfordWay(x, z, 2) && !nearWestEnd(x, z, 2) && !inPool(x, z) && !inTempleGardens(x, z, 1.5) && !nearLater(x, z, 3.5) && !nearIbcc(x, z, 3.5)), ...YARD_TREES];
 })();
 
 const circles = TREES.map(([cx, cz, s]) => ({ cx, cz, r: 0.7 * s + 0.5 }));

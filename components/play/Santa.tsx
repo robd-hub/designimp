@@ -27,10 +27,14 @@ const SPAN = 22; // how far either side of the Imp a pass starts and ends
 const LOW = 7; // the lowest it flies above the ground, just over the roofs, at the map view's closest zoom
 const SPARKS = 14;
 const CATH = PLACES.find((p) => p.id === "cathedral")!;
+const at = (id: string) => {
+  const p = PLACES.find((q) => q.id === id)!;
+  return { x: p.x, z: p.z };
+};
 const TALL = [
   { x: CATH.x, z: CATH.z, r: 45, up: 48 }, // the cathedral's towers, on the hill
-  { x: -43.55, z: -154, r: 10, up: 12 }, // the water tower
-  { x: 112, z: 124, r: 14, up: 22 }, // the Bomber Command Centre's spire
+  { ...at("water-tower"), r: 10, up: 12 },
+  { ...at("ibcc"), r: 14, up: 22 }, // the Bomber Command Centre's spire
   { x: 14, z: 10, r: 7, up: 5 }, // HQ
   { x: -62, z: -157, r: 8, up: 5 }, // Ellis Mill's sails
   { x: -55, z: -13, r: 22, up: 6 }, // the university's buildings
