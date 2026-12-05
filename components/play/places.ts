@@ -452,6 +452,7 @@ export const PLACES: Place[] = [
       "Waterside is Lincoln's riverside shopping centre, on the north bank of the Witham a minute's walk east of High Bridge and the Stonebow.",
       "Shops under one roof, right on the water, looking across the river towards Cornhill.",
     ],
+    link: { href: "https://www.visitlincoln.com/listing/waterside-shopping-centre/95729101/", label: "Waterside Shopping Centre on Visit Lincoln", external: true },
   },
   {
     id: "tolet-west",
@@ -1088,6 +1089,7 @@ export const PLACES: Place[] = [
       "Newport Arch was the north gate of Roman Lincoln, built in the third century AD at the top of what is now Bailgate.",
       "It's the oldest arch in Britain that traffic still passes under, and the little side arch for people on foot has survived alongside it.",
     ],
+    link: { href: "https://www.visitlincoln.com/listing/newport-arch/96713101/", label: "Newport Arch on Visit Lincoln", external: true },
   },
   {
     id: "east-gate",
@@ -1109,6 +1111,7 @@ export const PLACES: Place[] = [
       "The East Gate was the eastern entrance to the Roman fortress and later the colonia of Lindum, where the road to the east left the city. Its two round towers flanked the road through.",
       "The footings of one tower and a stretch of the Roman wall still show on Eastgate, near the Lincoln Hotel, close to where Roman Lincoln's streets met at the top of the hill. In the game it stands lower and open, beside Minster Yard.",
     ],
+    link: { href: "https://www.visitlincoln.com/listing/roman-east-gate/96696101/", label: "Roman East Gate on Visit Lincoln", external: true },
   },
   {
     id: "titanic-works",
@@ -1174,6 +1177,7 @@ export const PLACES: Place[] = [
       "The White Hart is a hotel on Bailgate, a minute from the castle and the cathedral, and has been taking in guests for a very long time: it's one of Lincoln's oldest coaching inns.",
       "Its white hart, the badge of Richard II, hangs on a sign over the street.",
     ],
+    link: { href: "https://www.visitlincoln.com/listing/the-white-hart-hotel/95727101/", label: "The White Hart Hotel on Visit Lincoln", external: true },
   },
   {
     id: "lion-and-snake",
@@ -1195,6 +1199,7 @@ export const PLACES: Place[] = [
       "The Lion and Snake is a pub on Bailgate, in the part of Lincoln that was the Roman fortress, just down from Newport Arch.",
       "The name is the sort of puzzle a pub sign gives you: a lion and a snake on one board, and a good reason to go in and ask.",
     ],
+    link: { href: "https://www.visitlincoln.com/listing/lion-&-snake/95870101/", label: "Lion & Snake on Visit Lincoln", external: true },
   },
   {
     id: "magna-carta",
@@ -1217,6 +1222,7 @@ export const PLACES: Place[] = [
       "The Magna Carta is a pub at the top of Steep Hill, looking out over Castle Square between the castle and the cathedral.",
       "It's named after the 1215 Magna Carta kept just across the square in Lincoln Castle, one of only four originals that survive.",
     ],
+    link: { href: "https://www.visitlincoln.com/listing/the-magna-carta/95878101/", label: "The Magna Carta on Visit Lincoln", external: true },
   },
   {
     id: "normans-house",
@@ -1292,6 +1298,7 @@ export const PLACES: Place[] = [
       "Temple Gardens climb the hillside behind the Usher Gallery, below the cathedral and the Bishop's Old Palace.",
       "They take their name from the little classical temple at the top of the slope. Walk up the steps between the flower beds and terraces to find it.",
     ],
+    link: { href: "https://www.visitlincoln.com/listing/temple-gardens/96687101/", label: "Temple Gardens on Visit Lincoln", external: true },
   },
   {
     id: "bishops-palace",
@@ -1443,6 +1450,7 @@ export const PLACES: Place[] = [
       "The Engine Shed is the University of Lincoln Students' Union's building on the Brayford waterfront, a venue for gigs, comedy and club nights.",
       "It stands by the Brayford, between the main campus and the University Bridge over the Witham.",
     ],
+    link: { href: "https://www.visitlincoln.com/listing/the-engine-shed/95793101/", label: "The Engine Shed on Visit Lincoln", external: true },
   },
   {
     id: "architecture",
@@ -1484,6 +1492,7 @@ export const PLACES: Place[] = [
       "The Lawn on Union Road, just west of the castle, was built in the early 1800s as Lincoln's asylum.",
       "Beside it, the Sir Joseph Banks Conservatory is a tropical glasshouse named after the botanist who sailed with Captain Cook. Keep your eyes open on the green: there's an imp hiding somewhere.",
     ],
+    link: { href: "https://www.visitlincoln.com/listing/the-lawn/97043101/", label: "The Lawn on Visit Lincoln", external: true },
   },
   // Behind the stadium, facing Canwick Road: the fire station and, next door on the same site, the ambulance station.
   // Their engine and ambulance go out on calls now and then (EmergencyServices.tsx).
@@ -1591,6 +1600,7 @@ export const PLACES: Place[] = [
       "The Museum of Lincolnshire Life is on Burton Road, up the hill from the castle. It fills the old Victorian barracks of the Royal North Lincoln Militia, built in 1857.",
       "It tells the story of everyday life in the county: shops, farms, kitchens and schoolrooms from the last couple of centuries. Lincoln also built the world's first tanks, in 1916, and there is one parked out front in that spirit.",
     ],
+    link: { href: "https://www.visitlincoln.com/listing/museum-of-lincolnshire-life/95796101/", label: "Museum of Lincolnshire Life on Visit Lincoln", external: true },
   },
   {
     id: "lindum-sports",
@@ -1725,6 +1735,7 @@ export const PLACES: Place[] = [
       "RAF Waddington, a few miles south of Lincoln, is one of the RAF's main stations: home to its spy planes, the intelligence, surveillance and reconnaissance aircraft, and since 2022 to the Red Arrows.",
       "Walk in through the gate. The big jet with the radar dish on its back is an AWACS, the kind of airborne early warning plane Waddington flew for decades. Two visiting Eurofighter Typhoons wait outside the hangars, and every so often take off as a pair for a loop round the city. Down at the end is a Protector, the RAF's long-range drone, which flies from here.",
     ],
+    link: { href: "https://www.visitlincoln.com/listing/raf-waddington/96703101/", label: "RAF Waddington on Visit Lincoln", external: true },
   },
   {
     id: "ibcc",
@@ -1836,6 +1847,7 @@ export const PLACES: Place[] = [
       "The Theatre Royal has stood on Clasketgate, a short walk east of the High Street, since 1893: a Victorian theatre with plays, musicals and comedy through the year and the pantomime every Christmas.",
       "Here it takes the corner of Clasketgate and Danesgate, in place of a few of the old houses.",
     ],
+    link: { href: "https://www.visitlincoln.com/listing/new-theatre-royal/95890101/", label: "New Theatre Royal on Visit Lincoln", external: true },
   },
   {
     id: "water-tower",
@@ -1920,6 +1932,7 @@ export const PLACES: Place[] = [
       "Lincoln Central Library opened in 1914 on Free School Lane, one of the libraries paid for by Andrew Carnegie, behind a classical stone front with columns and a flight of steps.",
       "Here the footpath down from the Usher Gallery stands in for Free School Lane, with the library facing onto it and the Drill Hall next door on Clasketgate.",
     ],
+    link: { href: "https://www.visitlincoln.com/listing/lincoln-central-library/95802101/", label: "Lincoln Central Library on Visit Lincoln", external: true },
   },
 ];
 
