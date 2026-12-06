@@ -47,6 +47,7 @@ import Bailgate, { Pub } from "./Bailgate";
 import { Mill, Market as XmasMarket, Memorial } from "./MoreLandmarks";
 import { Park } from "./Arboretum";
 import { Christmas } from "./Christmas";
+import { XmasTown } from "./XmasTown";
 import Santa from "./Santa";
 import { Venue } from "./EngineShed";
 import { Works } from "./TitanicWorks";
@@ -755,8 +756,8 @@ function Sun() {
   );
 }
 
-function Tree({ x, z, s }: { x: number; z: number; s: number }) {
-  const c = [0x3fae4f, 0x4cc25c, 0x36994a][Math.floor(Math.abs(x * 7 + z * 3)) % 3];
+function Tree({ x, z, s, xmas = false }: { x: number; z: number; s: number; xmas?: boolean }) {
+  const c = (xmas ? [0xb9d8c0, 0xc6e2cb, 0xaccfb6] : [0x3fae4f, 0x4cc25c, 0x36994a])[Math.floor(Math.abs(x * 7 + z * 3)) % 3];
   return (
     <group position={[x, groundY(z), z]} scale={s}>
       <Part geometry={geo.cyl(0.25, 0.35, 1.6, 8)} color={0x8a5a33} outline={0.05} position-y={0.8} />
@@ -871,7 +872,7 @@ function Footpaths() {
 const HOUSE_WALLS = [0xfff1d6, 0xffd9b8, 0xd6ecff, 0xe8f5c8, 0xffd6e4, 0xf2e2c4];
 const HOUSE_ROOFS = [0xb5523b, 0x5b6b7a, 0x8a5a33, 0x7a3b8f];
 const DOORS = [0x2b59c3, 0xe03a3e, 0x2f8f5b, 0x1a1320, 0xffb627];
-function Houses() {
+function Houses({ snow = false }: { snow?: boolean }) {
   const { w, d, h } = HOUSE;
   return (
     <>
@@ -880,7 +881,7 @@ function Houses() {
         return (
           <group key={`${o.side}${o.i}`} position={[o.x, 0, o.z]} rotation-y={(-o.side * Math.PI) / 2}>
             <Part geometry={geo.box(w, h, d)} color={HOUSE_WALLS[k % HOUSE_WALLS.length]} outline={0.07} position-y={h / 2} />
-            <Ridge r={d / 1.6} len={w + 0.4} color={HOUSE_ROOFS[k % HOUSE_ROOFS.length]} position-y={h + (d / 1.6) * 0.275} rotation-y={Math.PI / 2} />
+            <Ridge r={d / 1.6} len={w + 0.4} color={snow ? 0xf2f6fa : HOUSE_ROOFS[k % HOUSE_ROOFS.length]} position-y={h + (d / 1.6) * 0.275} rotation-y={Math.PI / 2} />
             <Part geometry={geo.box(0.6, 1.4, 0.6)} color={0x9a5a44} outline={0.04} position={[w / 2 - 0.8, h + 1.6, -0.6]} />
             <Part geometry={geo.box(1, 1.9, 0.2)} color={DOORS[k % DOORS.length]} outline={0.05} position={[-0.9, 0.95, d / 2 + 0.05]} />
             {[
@@ -899,7 +900,7 @@ function Houses() {
 
 // The shopfronts along the High Street and on Cornhill (Bailgate's own are in Bailgate.tsx): two storeys
 // over a shop window, a coloured fascia board over it, and the door to one side, front onto the street.
-function Shopfronts() {
+function Shopfronts({ snow = false }: { snow?: boolean }) {
   return (
     <>
       {SHOPFRONTS.filter((o) => !o.bailgate).map((o) => {
@@ -909,7 +910,7 @@ function Shopfronts() {
         return (
           <group key={`${o.x},${o.z}`} position={[o.x, groundY(o.z), o.z]} rotation-y={(-o.side * Math.PI) / 2}>
             <Part geometry={geo.box(w, h, d)} color={HOUSE_WALLS[o.k % HOUSE_WALLS.length]} outline={0.07} position-y={h / 2} />
-            <Ridge r={d / 1.6} len={w + 0.2} color={HOUSE_ROOFS[o.k % HOUSE_ROOFS.length]} position-y={h + (d / 1.6) * 0.275} rotation-y={Math.PI / 2} />
+            <Ridge r={d / 1.6} len={w + 0.2} color={snow ? 0xf2f6fa : HOUSE_ROOFS[o.k % HOUSE_ROOFS.length]} position-y={h + (d / 1.6) * 0.275} rotation-y={Math.PI / 2} />
             <Part geometry={geo.box(w - 0.4, 0.5, 0.25)} color={AWNINGS[o.k % AWNINGS.length]} outline={0.04} position={[0, 2.35, d / 2 + 0.1]} />
             <Part geometry={geo.box(w * 0.5, 1.4, 0.2)} color={WINDOW} outline={0.04} position={[-w * 0.15, 1.15, d / 2 + 0.05]} />
             <Part geometry={geo.box(0.9, 1.8, 0.2)} color={DOORS[o.k % DOORS.length]} outline={0.05} position={[w / 2 - 0.85, 0.9, d / 2 + 0.05]} />
@@ -1104,7 +1105,7 @@ export default function Town({ font }: { font: string }) {
       {(street || tower) && <Hills />}
       <SkyLight />
       <Sun />
-      <Strip w={SIZE} d={DEPTH} color={0x6fd36b} x={MID_X} z={MID_Z} onClick={onGround} />
+      <Strip w={SIZE} d={DEPTH} color={season === "xmas" ? 0xe4efe6 : 0x6fd36b} x={MID_X} z={MID_Z} onClick={onGround} />
       <Roads />
       <Roundabout reduce={reduce} />
       <Cars reduce={reduce} />
@@ -1136,11 +1137,11 @@ export default function Town({ font }: { font: string }) {
           );
         })}
       {TREES.map(([x, z, sc], i) => (
-        <Tree key={i} x={x} z={z} s={sc} />
+        <Tree key={i} x={x} z={z} s={sc} xmas={season === "xmas"} />
       ))}
       <Townsfolk reduce={reduce} />
-      <Houses />
-      <Shopfronts />
+      <Houses snow={season === "xmas"} />
+      <Shopfronts snow={season === "xmas"} />
       <Lamps />
       <Footpaths />
       <MinsterGrounds />
@@ -1150,6 +1151,7 @@ export default function Town({ font }: { font: string }) {
       {signsReady && <Bailgate font={font} />}
       <Market />
       {season === "xmas" && <Christmas />}
+      {season === "xmas" && <XmasTown lamps={LAMPS} />}
       {season === "xmas" && night && <Santa reduce={reduce} />}
       <Clouds reduce={reduce} color={wx.cloud} />
       <Weather reduce={reduce} />
