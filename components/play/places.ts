@@ -1653,7 +1653,7 @@ export const PLACES: Place[] = [
     kicker: "Carholme Road, the old racecourse",
     nav: "West Common",
     // the common north of Carholme Road, west of Brayford Way on the flat ground by the Fossdyke; the road is laid out in colliders.ts and the grandstand stands opposite, on its south side
-    x: -143,
+    x: -183,
     z: -67,
     w: 78,
     d: 18,
