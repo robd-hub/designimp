@@ -173,19 +173,12 @@ export function Pyewipe({ p, font }: { p: Place; font: string; reduce: boolean }
         <Part key={i} geometry={geo.box(0.1, 0.9, 0.1)} color={TIMBER} outline={0.01} position={[-p.w / 2 - 1 - i * 1.6, 0.45, f + 3]} />
       ))}
       <Part geometry={geo.box(15, 0.07, 0.07)} color={TIMBER} outline={0.01} position={[-p.w / 2 - 8.6, 0.8, f + 3]} />
-      {/* a small red-roofed outbuilding behind the inn, to the north-east */}
-      <group position={[L.carPark.x1 - 3 - p.x, 0, L.carPark.z0 - 4 - p.z]}>
-        <Part geometry={geo.box(4, 2.4, 3.4)} color={BRICK} outline={0.06} position-y={1.2} />
-        <group position-y={2.4} scale={[3.2, 1, 2.8]} rotation-y={Math.PI / 4}>
-          <Part geometry={geo.cone(1, 1.4, 4)} color={HIP} outline={0.04} position-y={0.7} />
-        </group>
-      </group>
-      {/* the car park behind the inn */}
+      {/* the little car park east of the lodge */}
       <mesh geometry={geo.box(L.carPark.x1 - L.carPark.x0, 0.05, L.carPark.z1 - L.carPark.z0)} position={[(L.carPark.x0 + L.carPark.x1) / 2 - p.x, 0.03, (L.carPark.z0 + L.carPark.z1) / 2 - p.z]} receiveShadow>
         <meshToonMaterial color={TARMAC} />
       </mesh>
-      {CARS.map((c, i) => (
-        <group key={c} position={[L.carPark.x0 + 3 + i * 5.2 - p.x, 0, L.carPark.z0 + 2.4 - p.z]}>
+      {CARS.slice(0, 2).map((c, i) => (
+        <group key={c} position={[L.carPark.x0 + 3.5 - p.x, 0, L.carPark.z0 + 2.2 + i * 3.2 - p.z]} rotation-y={Math.PI / 2}>
           <Part geometry={geo.box(1.7, 0.7, 3.4)} color={c} outline={0.04} position-y={0.55} />
           <Part geometry={geo.box(1.5, 0.55, 1.8)} color={WINDOW} outline={0.03} position-y={1.1} />
         </group>

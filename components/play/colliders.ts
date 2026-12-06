@@ -1303,7 +1303,8 @@ export const PYEWIPE = (() => {
   const b = PLACES.find((p) => p.kind === "water")!;
   const canal = { x0: b.x + BRAYFORD.canal.x0, x1: b.x + BRAYFORD.canal.x1, z0: b.z + BRAYFORD.canal.z0, z1: b.z + BRAYFORD.canal.z1 };
   const terrace = { x0: inn.x0 - 8, x1: lodge.x1 + 2, z0: inn.z1, z1: canal.z0 };
-  const carPark = { x0: inn.x0 - 4, x1: lodge.x1 + 4, z0: inn.z0 - 12, z1: inn.z0 - 3 };
+  // a small car park on the grass east of the lodge, between it and Saxilby Road, so Carholme Road can run on west behind the inn
+  const carPark = { x0: lodge.x1 + 1.5, x1: lodge.x1 + 8, z0: inn.z0, z1: inn.z1 + 0.5 };
   return { inn, lodge, canal, terrace, carPark };
 })();
 // The lake's solid part: columns 1.2 wide down the lake, none across the footbridge's deck.
@@ -1777,7 +1778,7 @@ export const CARHOLME = {
   z: -54,
   half: 3,
   pave: 4.3,
-  x0: -262, // the road runs out west past the common (the Pyewipe Inn is beyond it)
+  x0: -299, // the road runs on west past the common and behind the Pyewipe Inn, to the map's edge
   x1: BRAYFORD_WAY.x - BRAYFORD_WAY.pave + 0.2,
   // the grandstand, facing north across the road: its middle, width and depth (solid, see WestCommon.tsx). As in real
   // Lincoln it stands at the town end of the common, on the far side of the road from the course, between the Pyewipe's
