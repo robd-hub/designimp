@@ -3,7 +3,7 @@
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
-import { RIVER } from "./colliders";
+import { FOSSDYKE, PYEWIPE, RIVER } from "./colliders";
 import { Boat } from "./Landmarks";
 
 // Narrowboats on the Witham. The first sets off from the mouth of Brayford Pool, goes east through the Glory Hole under
@@ -17,7 +17,8 @@ const NORTH = RIVER.z - (RIVER.half - 0.75),
   SOUTH = RIVER.z + (RIVER.half - 0.75);
 const TURN_EAST = 77; // short of Broadgate's bridge
 const SPEED = 1.5; // units a second
-const BOATS: { path: Pt[]; color: number; cabin: number; len: number; still: Pt }[] = [
+type RiverBoatSpec = { path: Pt[]; color: number; cabin: number; len: number; still: Pt; speed?: number };
+const BOATS: RiverBoatSpec[] = [
   // in the pool's south-east corner, clear of the moored boats and the tour boat's loop, then out into the river
   { path: [[-41, -31.6], [-35, NORTH], [TURN_EAST, NORTH]], color: 0x7a2b3e, cabin: 0xf2e2c4, len: 4.4, still: [-18.5, NORTH] },
   // from just east of the boat moored below High Bridge
@@ -41,14 +42,14 @@ function along(path: Pt[], cum: number[], s: number): Pt {
   return [path[i - 1][0] + (path[i][0] - path[i - 1][0]) * k, path[i - 1][1] + (path[i][1] - path[i - 1][1]) * k];
 }
 
-function RiverBoat({ path, color, cabin, len, still, delay, reduce }: (typeof BOATS)[number] & { delay: number; reduce: boolean }) {
+function RiverBoat({ path, color, cabin, len, still, speed = SPEED, delay, reduce }: RiverBoatSpec & { delay: number; reduce: boolean }) {
   const g = useRef<THREE.Group>(null!);
   const cum = useMemo(() => path.reduce<number[]>((c, p, i) => [...c, i ? c[i - 1] + Math.hypot(p[0] - path[i - 1][0], p[1] - path[i - 1][1]) : 0], []), [path]);
   useFrame(({ clock }) => {
     if (reduce) return;
     const c = cum,
       L = c[c.length - 1];
-    const period = (2 * L) / SPEED;
+    const period = (2 * L) / speed;
     const a = ((clock.elapsedTime + delay * period) / period) * Math.PI * 2;
     const s = (L * (1 - Math.cos(a))) / 2; // there and back, easing in and out at each end
     const [x, z] = along(path, c, s);
@@ -75,6 +76,28 @@ export function GloryBoat({ reduce }: { reduce: boolean }) {
     <>
       {BOATS.map((b, i) => (
         <RiverBoat key={i} {...b} delay={i * 0.5} reduce={reduce} />
+      ))}
+    </>
+  );
+}
+
+// Longboats on the Fossdyke: two narrowboats go all the way from the mouth of Brayford Pool, under Brayford Way's bridge
+// and out past West Common, to the Pyewipe Inn and back, turning round just short of the boats moored at its terrace.
+// The canal's narrow, so each keeps to its own half and they pass each other without touching.
+const FOSS_N = (FOSSDYKE.z0 + FOSSDYKE.z1) / 2 - 0.7,
+  FOSS_S = (FOSSDYKE.z0 + FOSSDYKE.z1) / 2 + 0.7;
+const FOSS_EAST = FOSSDYKE.x1 - 2.5; // just inside the canal's mouth
+const FOSS_WEST = PYEWIPE.inn.x1 + 11.5; // clear of the moored boats, which run on to 7.5 east of the inn (Pyewipe.tsx)
+const LONGBOATS: RiverBoatSpec[] = [
+  { path: [[FOSS_EAST - 1.5, FOSS_N], [FOSS_WEST, FOSS_N]], color: 0x2b59c3, cabin: 0xfff8e7, len: 5.5, still: [FOSS_EAST - 3, FOSS_N], speed: 2.4 },
+  { path: [[FOSS_EAST, FOSS_S], [FOSS_WEST + 1, FOSS_S]], color: 0x9c2f2f, cabin: 0xf2d06b, len: 5, still: [-150, FOSS_S], speed: 2.1 },
+];
+
+export function FossdykeBoats({ reduce }: { reduce: boolean }) {
+  return (
+    <>
+      {LONGBOATS.map((b, i) => (
+        <RiverBoat key={i} {...b} delay={i * 0.45} reduce={reduce} />
       ))}
     </>
   );

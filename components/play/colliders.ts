@@ -1331,11 +1331,6 @@ const HARTSHOLME_BOXES = [
   ...[0, 1, 2, 3].map((i) => ({ x0: HARTSHOLME.carPark.x0 + 1.3 + i * 3.6, x1: HARTSHOLME.carPark.x0 + 4.7 + i * 3.6, z0: HARTSHOLME.carPark.z0 + 1.8, z1: HARTSHOLME.carPark.z0 + 3.6 })),
 ];
 // Over the bridge to the retail park's way in on Tritton Road, then down it and over the Witham, and west along the lane to the gate.
-// Over the Fossdyke by Brayford Way's bridge and west along the north bank to the inn's terrace.
-APPROACH["pyewipe-inn"] = [
-  [PLACES.find((p) => p.id === "brayford-way")!.x, PYEWIPE.terrace.z0 + 2.5],
-  [PYEWIPE.inn.x0 + 8, PYEWIPE.terrace.z1 - 1.8],
-];
 APPROACH.hartsholme = [
   [TRITTON_X, 42],
   [TRITTON_X, 96],
@@ -1416,6 +1411,12 @@ export function overRailway([fx, fz]: [number, number], [tx, tz]: [number, numbe
 // Out of a pocket on the Witham's west bank first, if setting off from one, and into one last.
 // In or out of the airfield, through its gate; and round its fence otherwise.
 export function crossings(from: [number, number], to: [number, number]): [number, number][] {
+  const bw = offBwBridge(from, to);
+  if (bw.pre.length || bw.post.length) {
+    const a = bw.pre.at(-1) ?? from,
+      b = bw.post[0] ?? to;
+    return [...bw.pre, ...groundCrossings(a, b), ...bw.post];
+  }
   const down = offWalls(from);
   if (down.length) return [...down, ...groundCrossings(down.at(-1)!, to)];
   const out = outOfPassage(from, to);
@@ -1635,7 +1636,9 @@ export const ST_CATHERINES = { x: scPlace.x, z: scPlace.z, island: scPlace.w / 2
 // real road also bridges the railway, which here runs south of the roundabout, and ends at Carholme Road, which here
 // is West Parade.)
 const brayfordPlace = PLACES.find((p) => p.id === "brayford")!;
-const FOSS = { x1: brayfordPlace.x + BRAYFORD.canal.x1, z0: brayfordPlace.z + BRAYFORD.canal.z0, z1: brayfordPlace.z + BRAYFORD.canal.z1 };
+// the Fossdyke in world coordinates (west of the pool)
+export const FOSSDYKE = { x0: brayfordPlace.x + BRAYFORD.canal.x0, x1: brayfordPlace.x + BRAYFORD.canal.x1, z0: brayfordPlace.z + BRAYFORD.canal.z0, z1: brayfordPlace.z + BRAYFORD.canal.z1 };
+const FOSS = FOSSDYKE;
 const bwPlace = PLACES.find((p) => p.id === "brayford-way")!;
 export const BRAYFORD_WAY = {
   x: bwPlace.x,
@@ -1643,7 +1646,8 @@ export const BRAYFORD_WAY = {
   pave: 4.3,
   z0: WEST_PARADE.z + WEST_PARADE.half,
   z1: -10,
-  bridge: { z0: bwPlace.z - bwPlace.d / 2, z1: bwPlace.z + bwPlace.d / 2, top: 0.45, ramp: 2.5 },
+  // the deck, high enough for the narrowboats and for walkers on the towpaths under it, on long ramps up from the road
+  bridge: { z0: bwPlace.z - bwPlace.d / 2, z1: bwPlace.z + bwPlace.d / 2, top: 4.2, ramp: 12 },
   // the bend off the roundabout: from its north-west edge to the foot of the straight
   link: { from: [ROUNDABOUT.x - ROUNDABOUT.edge * Math.SQRT1_2, ROUNDABOUT.z - ROUNDABOUT.edge * Math.SQRT1_2] as [number, number], to: [bwPlace.x, -10] as [number, number] },
 };
@@ -1663,8 +1667,61 @@ export const BW_BEND: [number, number][] = (() => {
     return [k[0] * p0[0] + k[1] * p1[0] + k[2] * p2[0] + k[3] * p3[0], k[0] * p0[1] + k[1] * p1[1] + k[2] * p2[1] + k[3] * p3[1]] as [number, number];
   });
 })();
-// its parapets, solid, along both sides of the deck
-export const BW_PARAPETS = [-1, 1].map((s) => ({ x0: BW.x + s * (BW.pave + 0.15) - 0.15, x1: BW.x + s * (BW.pave + 0.15) + 0.15, z0: BW.bridge.z0, z1: BW.bridge.z1 }));
+// The bridge is two levels, like the castle's walls: up on the road (on its ramps and deck, between the parapets) or
+// down on the ground, where the towpaths and the quays run on under the deck. The Imp gets up only by the foot of a
+// ramp, and BW_LEVEL.up says which it's on (updated each step by settleLevel). The ramps are solid embankments to
+// anyone down on the ground, and under the deck the canal is water again and the piers along each quay are solid.
+export const BW_LEVEL = { up: false };
+const BW_N_FOOT = BW.bridge.z0 - BW.bridge.ramp,
+  BW_S_FOOT = BW.bridge.z1 + BW.bridge.ramp;
+// the piers holding the deck up: a row along the edge of each quay, either side of the canal
+export const BW_PIERS: [number, number][] = [FOSS.z0 - 0.5, FOSS.z1 + 0.5].flatMap((z) => [-3, 0, 3].map((dx): [number, number] => [BW.x + dx, z]));
+const BW_PIER_BOXES = BW_PIERS.map(([x, z]) => ({ x0: x - 0.4, x1: x + 0.4, z0: z - 0.4, z1: z + 0.4 }));
+// Whether a point is on the bridge's footprint, ramps and all, out to the outside of its parapets.
+const onBwBridge = (x: number, z: number) => Math.abs(x - BW.x) < BW.pave + 0.35 && z > BW_N_FOOT && z < BW_S_FOOT;
+const onBwRoad = (x: number, z: number) => Math.abs(x - BW.x) < BW.pave - 0.1 && z > BW_N_FOOT && z < BW_S_FOOT;
+const underDeck = (z: number) => z > BW.bridge.z0 && z < BW.bridge.z1;
+// near the bottom of a ramp, low enough to step on (or off)
+const atBwFoot = (x: number, z: number) => onBwRoad(x, z) && (z < BW_N_FOOT + 0.9 || z > BW_S_FOOT - 0.9);
+// Whether the bridge blocks a point for the Imp on the level it's on, or null where the bridge has no say.
+function bwBlocked(x: number, z: number, up: boolean): boolean | null {
+  if (!onBwBridge(x, z)) return null;
+  if (up) return !onBwRoad(x, z);
+  if (underDeck(z)) return null; // the ground under the deck: the piers and the canal (in boxes) are solid
+  return !atBwFoot(x, z); // the embankment under a ramp
+}
+// After a step: on the road over the bridge, or down on the ground.
+function settleBw(x: number, z: number) {
+  BW_LEVEL.up = onBwRoad(x, z) && (BW_LEVEL.up || atBwFoot(x, z));
+}
+// Dropped somewhere by a ride: on the ground, or up on the bridge if that's where it is.
+export function dropLevel(x: number, z: number) {
+  WALL_WALK.level = "ground";
+  BW_LEVEL.up = onBwRoad(x, z);
+}
+// Each end of the road over the bridge, just off the bottom of its ramp.
+const BW_ENDS: [number, number][] = [
+  [BW.x, BW_N_FOOT - 1],
+  [BW.x, BW_S_FOOT + 1],
+];
+// From a point beside the ramps or down under the deck to an end of the road over the bridge: out along the foot of
+// the embankment first, rather than cutting the corner up its side (and the way back, reversed).
+function toBwEnd(p: [number, number], end: [number, number]): [number, number][] {
+  const beside = Math.abs(p[0] - BW.x) > BW.pave - 0.1 && p[1] > BW_N_FOOT - 1 && p[1] < BW_S_FOOT + 1;
+  return beside ? [[BW.x + Math.sign(p[0] - BW.x) * (BW.pave + 0.75), end[1]], end] : [end];
+}
+const nearer = (ps: [number, number][], [x, z]: [number, number]) => ps.reduce((a, b) => (Math.hypot(b[0] - x, b[1] - z) < Math.hypot(a[0] - x, a[1] - z) ? b : a));
+// Walks starting up on the bridge come off it by the end nearer where they're going, unless they stay on the road; walks
+// to a point up on it from down below go up by the end nearer the start.
+function offBwBridge(from: [number, number], to: [number, number]): { pre: [number, number][]; post: [number, number][] } {
+  const toRoad = onBwRoad(...to) && !underDeck(to[1]);
+  if (BW_LEVEL.up && !onBwRoad(...to)) {
+    const end = nearer(BW_ENDS, to);
+    return { pre: toBwEnd(to, end).reverse(), post: [] };
+  }
+  if (!BW_LEVEL.up && toRoad && !atBwFoot(...to)) return { pre: [], post: toBwEnd(from, nearer(BW_ENDS, from)) };
+  return { pre: [], post: [] };
+}
 const BW_PAVED = { x0: BW.x - BW.pave, x1: BW.x + BW.pave, z0: BW.z0, z1: BW.z1 };
 const nearBrayfordWay = (x: number, z: number, pad: number) => {
   if (x > BW_PAVED.x0 - pad && x < BW_PAVED.x1 + pad && z > BW_PAVED.z0 - pad && z < BW_PAVED.z1 + pad) return true;
@@ -1683,12 +1740,12 @@ function overFossdyke(from: [number, number], to: [number, number]): [number, nu
   if (from[1] < mid === to[1] < mid) return null;
   const x = from[0] + ((to[0] - from[0]) * (mid - from[1])) / (to[1] - from[1]);
   if (x > FOSS.x1 + 1.5) return null;
-  const n: [number, number] = [BW.x, BW.bridge.z0 - 1],
-    s: [number, number] = [BW.x, BW.bridge.z1 + 1];
+  const [n, s] = BW_ENDS;
   // and on the south side, down the road and round the bend when going on towards the roundabout, clear of the
   // Architecture building
-  const south = from[1] < mid ? to : from;
-  const way: [number, number][] = south[1] > BW.z1 - 2 ? [n, s, ...bwDown(south)] : [n, s];
+  const south = from[1] < mid ? to : from,
+    north = from[1] < mid ? from : to;
+  const way: [number, number][] = [...toBwEnd(north, n), ...(south[1] > BW.z1 - 2 ? [s, ...bwDown(south)] : toBwEnd(south, s).reverse())];
   return from[1] < mid ? way : way.reverse();
 }
 // Down Brayford Way from south of the bridge to the roundabout: round the bend, and over the top of the roundabout's
@@ -1696,6 +1753,16 @@ function overFossdyke(from: [number, number], to: [number, number]): [number, nu
 function bwDown(other: [number, number]): [number, number][] {
   return [[BW.x, BW.z1], BW.link.from, ...(other[0] > ROUNDABOUT.x ? [[ROUNDABOUT.x, ROUNDABOUT.z - ROUNDABOUT.ring] as [number, number]] : [])];
 }
+
+// Over the Fossdyke by Brayford Way's bridge, down off the north end of it and back beside the ramp (between it and the
+// grandstand) to the towpath, then west along the north bank to the inn's terrace.
+APPROACH["pyewipe-inn"] = [
+  BW_ENDS[1],
+  BW_ENDS[0],
+  [BW.x - BW.pave - 0.75, BW_ENDS[0][1]],
+  [BW.x - BW.pave - 0.75, PYEWIPE.terrace.z0 + 2.5],
+  [PYEWIPE.inn.x0 + 8, PYEWIPE.terrace.z1 - 1.8],
+];
 
 // Carholme Road (WestCommon.tsx): west off Brayford Way beside the Fossdyke, out to the map's edge, with West Common
 // (the place west-common, the old racecourse) on its north side and the racecourse grandstand opposite, on its south
@@ -1907,6 +1974,7 @@ function walkLevel(wx: number, wz: number, from: WalkLevel, barrier: boolean): W
 // After a step: the level the Imp is on now.
 export function settleLevel(wx: number, wz: number) {
   WALL_WALK.level = walkLevel(wx, wz, WALL_WALK.level, false) ?? WALL_WALK.level;
+  settleBw(wx, wz); // and up onto Brayford Way's bridge, or back down
 }
 // Points for walks up and down: the foot of the steps (just off them in the bailey), the landing, and onto the walkway.
 const STAIR_Z = (ST.z0 + ST.z1) / 2 - 0.2;
@@ -2362,12 +2430,10 @@ const boxes = PLACES.filter((p) => !["tank", "gate", "arch", "market", "gatehous
     }));
   }
   if (p.kind === "water") {
-    // (bar under Brayford Way's bridge over the Fossdyke)
-    return Object.values(BRAYFORD)
-      .map((b) => ({ x0: p.x + b.x0, x1: p.x + b.x1, z0: p.z + b.z0, z1: p.z + b.z1 }))
-      .flatMap((b) => (b.z0 < BW.bridge.z1 && b.z1 > BW.bridge.z0 && b.x0 < BW.x - BW.pave && b.x1 > BW.x + BW.pave ? [{ ...b, x1: BW.x - BW.pave }, { ...b, x0: BW.x + BW.pave }] : [b]));
+    // (the canal runs on under Brayford Way's bridge: up on its deck, bwBlocked has the say)
+    return Object.values(BRAYFORD).map((b) => ({ x0: p.x + b.x0, x1: p.x + b.x1, z0: p.z + b.z0, z1: p.z + b.z1 }));
   }
-  if (p.kind === "roadbridge") return BW_PARAPETS;
+  if (p.kind === "roadbridge") return BW_PIER_BOXES; // the piers under the deck (its parapets and ramps in bwBlocked)
   if (p.kind === "inn") return [{ x0: f.x0 - 0.2, x1: f.x1 + 0.2, z0: f.z0 - 0.2, z1: f.z1 + 0.2 }, { x0: PYEWIPE.lodge.x0 - 0.2, x1: PYEWIPE.lodge.x1 + 0.2, z0: PYEWIPE.lodge.z0 - 0.2, z1: PYEWIPE.lodge.z1 + 0.2 }]; // the inn and its lodge
   if (p.kind === "castle") return CASTLE_BOXES.map((b) => toWorld(p, b)); // the bailey's open, its walls and buildings solid
   if (p.kind === "temple") return [{ x0: f.x0 - 0.2, x1: f.x1 + 0.2, z0: f.z0 - 0.2, z1: f.z1 + 0.2 }, ...TG_BOXES]; // and the gardens' walls, beds, benches and trees
@@ -2566,7 +2632,9 @@ export const EXTRA_BOXES = new Map<string, { x0: number; x1: number; z0: number;
 
 // barrier: whether the level crossing counts as blocked while its barriers are down.
 // Whether the Imp can't stand at a point, on the level it's on (the ground, the castle's steps or its walls).
-export function blocked(x: number, z: number, barrier = true, level = WALL_WALK.level) {
+export function blocked(x: number, z: number, barrier = true, level = WALL_WALK.level, up = BW_LEVEL.up) {
+  const bw = bwBlocked(x, z, up);
+  if (bw !== null) return bw;
   return walkLevel(x, z, level, barrier) === null;
 }
 function groundBlocked(x: number, z: number, barrier: boolean) {

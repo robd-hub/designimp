@@ -4,7 +4,7 @@ import type { ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import { PLACES, inSeason, currentSeason, type Place, type Season } from "./places";
 import { NPCS, npcPos, type Npc } from "./npcs";
-import { crossings, inCornhill, CORNHILL_WAY, RAIL, APPROACH, clearLine, upOnWalls, WALL_WALK, WATERSIDE_WAY } from "./colliders";
+import { crossings, inCornhill, CORNHILL_WAY, RAIL, APPROACH, clearLine, upOnWalls, dropLevel, WATERSIDE_WAY } from "./colliders";
 import { duskAt } from "./sunclock";
 import { cleanName, cleanType, cleanColour, type ShopType } from "./shop";
 
@@ -413,7 +413,7 @@ export function taxiTo(p: Place) {
   setTimeout(() => {
     const door = DOORS.get(p.id)!;
     game.pos.copy(door);
-    WALL_WALK.level = "ground";
+    dropLevel(door.x, door.z); // on the ground (or up on Brayford Way's bridge, at its card)
     game.face = Math.atan2(p.x - door.x, p.z - door.z);
     game.target = null;
     game.via = [];

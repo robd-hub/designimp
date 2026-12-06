@@ -3,7 +3,7 @@ import * as THREE from "three";
 import type { ThreeElements } from "@react-three/fiber";
 import { PLACES, footprint } from "./places";
 import { toon } from "./toon";
-import { BRAYFORD_WAY, PELHAM, RIVER, WALL_WALK, wallWalkY } from "./colliders";
+import { BRAYFORD_WAY, BW_LEVEL, PELHAM, RIVER, WALL_WALK, wallWalkY } from "./colliders";
 
 // Uphill Lincoln: the ground climbs Steep Hill to the cathedral and castle on the hilltop,
 // while the high street, the Brayford and everything south of them stay down by the river.
@@ -39,12 +39,13 @@ const FOOTBRIDGES = RIVER.bridges.filter((b) => b.foot);
 
 // How high a bridge deck stands above the ground at a point (Pelham Bridge's road, or a footbridge's hump): zero
 // anywhere off them.
-export function deckY(x: number, z: number) {
+// up: whether to count Brayford Way's bridge (the Imp only stands on it when it's up there, BW_LEVEL in colliders.ts).
+export function deckY(x: number, z: number, up = true) {
   const P = PELHAM;
   const dz = z - RIVER.z;
   if (Math.abs(dz) < FOOT_HUMP.half) for (const b of FOOTBRIDGES) if (x > b.x0 - 0.1 && x < b.x1 + 0.1) return humpY(dz);
   const B = BRAYFORD_WAY;
-  if (Math.abs(x - B.x) < B.pave + 0.1) {
+  if (up && Math.abs(x - B.x) < B.pave + 0.1) {
     const out = Math.max(B.bridge.z0 - z, z - B.bridge.z1); // how far off the deck, along the road
     if (out <= 0) return B.bridge.top;
     if (out < B.bridge.ramp) return B.bridge.top * (1 - out / B.bridge.ramp);
@@ -60,7 +61,7 @@ export function deckY(x: number, z: number) {
 const castleZ = PLACES.find((p) => p.kind === "castle")!.z;
 export function liftY(x: number, z: number) {
   const up = wallWalkY(x, z, WALL_WALK.level);
-  return up ? groundY(castleZ) + up - groundY(z) : deckY(x, z);
+  return up ? groundY(castleZ) + up - groundY(z) : deckY(x, z, BW_LEVEL.up);
 }
 
 // Rotation about x that lays something flat on the slope at z.

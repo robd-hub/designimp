@@ -52,7 +52,7 @@ import { Venue } from "./EngineShed";
 import { Works } from "./TitanicWorks";
 import { Pyewipe } from "./Pyewipe";
 import { Architecture } from "./Architecture";
-import { GloryBoat } from "./GloryHole";
+import { FossdykeBoats, GloryBoat } from "./GloryHole";
 import SincilStreets from "./SincilStreets";
 import CastleStreets from "./CastleStreets";
 import EastStreets from "./EastStreets";
@@ -1113,6 +1113,7 @@ export default function Town({ font }: { font: string }) {
       <HartsholmeFarm reduce={reduce} />
       <River />
       <GloryBoat reduce={reduce} />
+      <FossdykeBoats reduce={reduce} />
       <SincilStreets font={font} />
       <GreetwellRoad />
       <CastleStreets font={font} />

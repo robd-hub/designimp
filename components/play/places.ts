@@ -1391,11 +1391,12 @@ export const PLACES: Place[] = [
     name: "Brayford Way",
     kicker: "The road bridge over the Fossdyke",
     nav: "Brayford Way bridge",
-    // Brayford Way's low bridge over the Fossdyke, west of Brayford Pool (the road itself is laid out in colliders.ts)
+    // Brayford Way's big concrete bridge over the Fossdyke, west of Brayford Pool, high enough for the narrowboats and
+    // with the towpaths running under it (the road itself is laid out in colliders.ts)
     x: -94,
     z: -31,
     w: 8.6,
-    d: 7,
+    d: 11,
     h: 1,
     wall: 0xc9bfa6,
     roof: 0x6b6573,
