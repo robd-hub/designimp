@@ -32,6 +32,20 @@ const WP = WEST_PARADE;
 const wpLen = WP.x1 - WP.x0;
 const WP_LAMPS: [number, number][] = Array.from({ length: Math.floor(wpLen / 14) }, (_, i): [number, number] => [WP.x0 + 7 + i * 14, WP.z + (i % 2 ? 1 : -1) * (WP.half + 0.1)]).filter(([x]) => Math.abs(x + 29) > 4);
 LAMPS.push(...WP_LAMPS);
+// the stretch west of Brayford Way, out to the common: parked cars along the kerbs and a plane tree every so often
+const OUT = WP.x0 + 6;
+const OUT_END = -94 - 8;
+const WP_CARS = [0, 1, 2].map((c) =>
+  Array.from({ length: Math.floor((OUT_END - OUT) / 11) }, (_, i): Item => {
+    const x = OUT + 3 + i * 11 + (i * 5 + c * 3) % 4;
+    const south = (i + c) % 2 === 0;
+    return { at: [x, groundY(WP.z) + 0.5, WP.z + (south ? 1 : -1) * (WP.half - 0.9)], rot: 0 };
+  }).filter((_, i) => (i + c) % 3 !== 2),
+);
+const WP_CABINS = WP_CARS.flat().map((it): Item => ({ at: [it.at[0] - 0.2, it.at[1] + 0.6, it.at[2]], rot: 0 }));
+const WP_TREES = Array.from({ length: Math.floor((OUT_END - OUT) / 22) }, (_, i): [number, number] => [OUT + 8 + i * 22, WP.z + (i % 2 ? 1 : -1) * (WP.half + 1.0)]);
+const WP_TRUNKS = WP_TREES.map(([x, z]): Item => ({ at: [x, groundY(z) + 1.2, z], rot: 0 }));
+const WP_CROWNS = WP_TREES.map(([x, z]): Item => ({ at: [x, groundY(z) + 3.4, z], rot: 0 }));
 const POLES = LAMPS.map(([x, z]): Item => ({ at: [x, groundY(z) + 1.6, z], rot: 0 }));
 const BULBS = LAMPS.map(([x, z]): Item => ({ at: [x, groundY(z) + 3.3, z], rot: 0 }));
 
@@ -54,6 +68,12 @@ export default function CastleStreets({ font }: { font: string }) {
       <Strip w={wpLen} d={WP.half * 2 + 0.8} color={PAVE} x={(WP.x0 + WP.x1) / 2} z={WP.z} y={0.033} />
       <Strip w={wpLen} d={WP.half * 2 - 0.6} color={ROAD} x={(WP.x0 + WP.x1) / 2} z={WP.z} y={0.043} />
       <TerraceHouses list={WEST_PARADE_TERRACES} />
+      <Instances geometry={geo.box(3.6, 0.8, 1.6)} color={0xc0392b} list={WP_CARS[0]} outline={0.04} />
+      <Instances geometry={geo.box(3.6, 0.8, 1.6)} color={0x6a5fc4} list={WP_CARS[1]} outline={0.04} />
+      <Instances geometry={geo.box(3.6, 0.8, 1.6)} color={0x4aa3df} list={WP_CARS[2]} outline={0.04} />
+      <Instances geometry={geo.box(1.8, 0.6, 1.4)} color={0x2b2d3a} list={WP_CABINS} outline={0.03} />
+      <Instances geometry={geo.cyl(0.18, 0.24, 2.4, 7)} color={0x5b4a3a} list={WP_TRUNKS} outline={0.03} />
+      <Instances geometry={geo.sphere(1.7)} color={0x3f8a3a} list={WP_CROWNS} outline={0.05} />
       <NameSign text="West Parade" font={font} x={WP.x1 - 6.5} z={WP.z + WP.half + 0.5} rot={0} />
 
       <Instances geometry={geo.cyl(0.1, 0.12, 3.2, 8)} color={POLE} list={POLES} outline={0.04} />
