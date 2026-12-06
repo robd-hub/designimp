@@ -698,8 +698,12 @@ function throughGate(route: [number, number][]) {
 // West Parade: west off the High Street at the foot of Steep Hill, in place of the top shop on that side, and on out
 // to the map's west edge, crossing the castle footpath on the way (CastleStreets.tsx). In real Lincoln it begins a
 // little further from the High Street, where Beaumont Fee comes up to meet it.
+// It runs out west past Brayford Way (which now joins it as a side turning) to the east edge of West Common, where real
+// West Parade carries on as Carholme Road.
+const commonEdge = PLACES.find((p) => p.id === "west-common")!;
+const WP_WEST = commonEdge.x + commonEdge.w / 2 + 3;
 const WP_SHOP = 11.6 / 3; // the length of each of the three shops it replaced one of
-export const WEST_PARADE = { z: -76 + WP_SHOP / 2, half: WP_SHOP / 2, x0: -OLD_WEST, x1: -HIGH_ST };
+export const WEST_PARADE = { z: -76 + WP_SHOP / 2, half: WP_SHOP / 2, x0: WP_WEST, x1: -HIGH_ST };
 export const BAILGATE = { x0: -4.3, x1: 4.3, z0: NORTH + 3, z1: CLOSE.z0 + 0.5 };
 export const STALL = { w: 4, d: 2.4 };
 
@@ -2039,9 +2043,9 @@ const WP_N = WEST_PARADE.z - WEST_PARADE.half - UP_SET,
   WP_S = WEST_PARADE.z + WEST_PARADE.half + UP_SET;
 const DRURY_FOOT = { x0: DRURY.x - DRURY.half - DL_DEEP - 0.3, x1: DRURY.x + DRURY.half + DL_DEEP + 0.3 }; // Drury Lane's foot
 export const WEST_PARADE_TERRACES: TerraceHouse[] = [
-  ...terraceRow(-OLD_WEST + 4, PATH_X - 2.5, (x) => [x, WP_N], 0, 400).filter((t) => t.x + TERRACE.w / 2 < DRURY_FOOT.x0 || t.x - TERRACE.w / 2 > DRURY_FOOT.x1),
+  ...terraceRow(WP_WEST + 4, PATH_X - 2.5, (x) => [x, WP_N], 0, 400).filter((t) => t.x + TERRACE.w / 2 < DRURY_FOOT.x0 || t.x - TERRACE.w / 2 > DRURY_FOOT.x1),
   // (Michaelgate's foot stands where the next run was)
-  ...terraceRow(-OLD_WEST + 4, PATH_X - 2.5, (x) => [x, WP_S], Math.PI, 460).filter((t) => t.x - TERRACE.w / 2 > BRAYFORD_WAY.x + BRAYFORD_WAY.pave + 0.3), // Brayford Way comes in at its west end
+  ...terraceRow(WP_WEST + 4, PATH_X - 2.5, (x) => [x, WP_S], Math.PI, 460).filter((t) => t.x - TERRACE.w / 2 > BRAYFORD_WAY.x + BRAYFORD_WAY.pave + 0.3), // Brayford Way comes in at its west end
   ...terraceRow(PATH_X + 2.5, -HIGH_ST - 5.5, (x) => [x, WP_S], Math.PI, 500),
 ];
 // Carline Road's terraces, both sides from the edge of the map to Drury Lane (on the south side, to the To Let plot).
