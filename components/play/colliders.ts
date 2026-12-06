@@ -1706,12 +1706,12 @@ export const CARHOLME = {
   z: -54,
   half: 3,
   pave: 4.3,
-  x0: -184, // the road ends here at Saxilby Road, which turns north (SAXILBY below)
+  x0: -262, // the road runs out west past the common (the Pyewipe Inn is beyond it)
   x1: BRAYFORD_WAY.x - BRAYFORD_WAY.pave + 0.2,
   // the grandstand, facing north across the road: its middle, width and depth (solid, see WestCommon.tsx). As in real
   // Lincoln it stands at the town end of the common, on the far side of the road from the course, between the Pyewipe's
   // car park and Brayford Way.
-  stand: { x: -111.5, z: -45, w: 24, d: 7.4 },
+  stand: { x: -151.5, z: -45, w: 24, d: 7.4 },
   // the old course: an oval of worn turf with the winning post on its south side, in the common's own middle
   course: { x: commonPlace.x, z: commonPlace.z, rx: 30, rz: 6.2 },
 };
@@ -2096,6 +2096,16 @@ export const WEST_END_TERRACES: TerraceHouse[] = [
   ...terraceRow(-OLD_WEST + 4, DRURY.x - DRURY.half - DL_DEEP - 0.6, (x) => [x, CL_N], 0, 800),
   ...terraceRow(-OLD_WEST + 4, CL_LOT.x0 - 0.4, (x) => [x, CL_S], Math.PI, 840),
 ];
+// Victorian terraces along both sides of Carholme Road between Brayford Way and the common / the grandstand, as on the real
+// road; the north side stops at the common's east edge and the south side short of the grandstand.
+// (set back behind the pavement, with front gardens and low walls)
+const CH_SET = CARHOLME.pave + 1.4 + TERRACE.d / 2;
+const CH_N = CARHOLME.z - CH_SET,
+  CH_S = CARHOLME.z + CH_SET;
+export const CARHOLME_TERRACES: TerraceHouse[] = [
+  ...terraceRow(commonPlace.x + commonPlace.w / 2 + 2, CARHOLME.x1 - 3, (x) => [x, CH_N], 0, 900),
+  ...terraceRow(CARHOLME.stand.x + CARHOLME.stand.w / 2 + 2, CARHOLME.x1 - 3, (x) => [x, CH_S], Math.PI, 960),
+];
 // Terraces along Clasketgate, either side of the path down from the Usher Gallery, and along Monks Road: its south
 // side all the way out, its north side either side of the Arboretum.
 const arbBox = footprint(PLACES.find((p) => p.id === "arboretum")!);
@@ -2427,7 +2437,7 @@ const boxes = PLACES.filter((p) => !["tank", "gate", "arch", "market", "gatehous
     return [AIRFIELD.hangar, AIRFIELD.tower, AIRFIELD.heritage, AIRFIELD.guard, ...cars, ...AIRFIELD_FENCE].map((b) => toWorld(p, b));
   }
   return [{ x0: f.x0 - 0.4, x1: f.x1 + 0.4, z0: f.z0 - 0.4, z1: f.z1 + 0.4 }];
-}).concat(HOUSES.map((h) => ({ x0: h.x - HOUSE.d / 2, x1: h.x + HOUSE.d / 2, z0: h.z - HOUSE.w / 2, z1: h.z + HOUSE.w / 2 })), SHOPFRONTS.map((h) => ({ x0: h.x - h.deep / 2, x1: h.x + h.deep / 2, z0: h.z - h.len / 2, z1: h.z + h.len / 2 })), STALLS.map((s) => ({ x0: s.x - STALL.w / 2, x1: s.x + STALL.w / 2, z0: s.z - STALL.d / 2, z1: s.z + STALL.d / 2 })), WHARF_BARS.map(barBox), ST_MARKS.units.map(barBox), TERRACES.map(terraceBox), NEWPORT_TERRACES.map(terraceBox), CASTLE_TERRACES.map(terraceBox), WEST_PARADE_TERRACES.map(terraceBox), WEST_END_TERRACES.map(terraceBox), DRURY_FRONTS.map(danesBox), EAST_TERRACES.map(terraceBox), SQUARE_FRONTS.map(frontBox), DANES_FRONTS.map(danesBox), MICHAEL_FRONTS.map(danesBox), TRITTON_BOXES, HARTSHOLME_BOXES, STONEBOW_PIERS, NEWPORT_PIERS, EXCHEQUER_BOXES, MINSTER.south.map(yardBox), [...MINSTER.closeWest, MINSTER.deanery, MINSTER.chancery, ...MINSTER.east].map(yardBox), RIVER_BOXES, WITHAM_BOXES, RAIL_FENCES, STATION_BOXES, DYKE_BOXES);
+}).concat(HOUSES.map((h) => ({ x0: h.x - HOUSE.d / 2, x1: h.x + HOUSE.d / 2, z0: h.z - HOUSE.w / 2, z1: h.z + HOUSE.w / 2 })), SHOPFRONTS.map((h) => ({ x0: h.x - h.deep / 2, x1: h.x + h.deep / 2, z0: h.z - h.len / 2, z1: h.z + h.len / 2 })), STALLS.map((s) => ({ x0: s.x - STALL.w / 2, x1: s.x + STALL.w / 2, z0: s.z - STALL.d / 2, z1: s.z + STALL.d / 2 })), WHARF_BARS.map(barBox), ST_MARKS.units.map(barBox), TERRACES.map(terraceBox), NEWPORT_TERRACES.map(terraceBox), CASTLE_TERRACES.map(terraceBox), WEST_PARADE_TERRACES.map(terraceBox), WEST_END_TERRACES.map(terraceBox), CARHOLME_TERRACES.map(terraceBox), DRURY_FRONTS.map(danesBox), EAST_TERRACES.map(terraceBox), SQUARE_FRONTS.map(frontBox), DANES_FRONTS.map(danesBox), MICHAEL_FRONTS.map(danesBox), TRITTON_BOXES, HARTSHOLME_BOXES, STONEBOW_PIERS, NEWPORT_PIERS, EXCHEQUER_BOXES, MINSTER.south.map(yardBox), [...MINSTER.closeWest, MINSTER.deanery, MINSTER.chancery, ...MINSTER.east].map(yardBox), RIVER_BOXES, WITHAM_BOXES, RAIL_FENCES, STATION_BOXES, DYKE_BOXES);
 
 const HIGH_STREET = { x0: -HIGH_ST, x1: HIGH_ST, z0: hill.z1, z1: -4.3 };
 const onRoad = (x: number, z: number) =>
