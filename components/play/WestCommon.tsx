@@ -4,12 +4,13 @@ import type { Place } from "./places";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
-import { CARHOLME, CARHOLME_BOXES, EXTRA_BOXES } from "./colliders";
+import { CARHOLME, CARHOLME_BOXES, CARHOLME_TERRACES, EXTRA_BOXES } from "./colliders";
 import { Part, geo, toon, LAMP } from "./toon";
+import { TERRACE } from "./colliders";
 import { Strip } from "./terrain";
 import { placeEvents } from "./store";
 import { Sign, useSign } from "./MoreLandmarks";
-import { Instances, NameSign, type Item } from "./SincilStreets";
+import { Instances, NameSign, TerraceHouses, type Item } from "./SincilStreets";
 
 // Carholme Road and West Common (the place west-common): the road runs west off Brayford Way beside the Fossdyke to the map's
 // edge. On its north side is the common, the old Lincoln racecourse: open grass, the worn oval of the old course with its
@@ -34,6 +35,58 @@ const POLES = LAMPS.map((x, i): Item => ({ at: [x, 1.6, C.z + (i % 2 ? 1 : -1) *
 const BULBS = LAMPS.map((x, i): Item => ({ at: [x, 3.3, C.z + (i % 2 ? 1 : -1) * (C.half + 0.6)], rot: 0 }));
 const DASHES = Array.from({ length: Math.floor(len / 4) }, (_, i): Item => ({ at: [C.x0 + 2 + i * 4, 0.06, C.z], rot: 0 }));
 
+// Rob's reference (Carholme Road's real terraces): white bay windows, low brick front walls, hedges and street trees.
+const onH = (h: { x: number; z: number; rot: number }, lx: number, y: number, lz: number): Item => ({
+  at: [h.x + lx * Math.cos(h.rot) + lz * Math.sin(h.rot), y, h.z - lx * Math.sin(h.rot) + lz * Math.cos(h.rot)],
+  rot: h.rot,
+});
+function FrontGardens() {
+  const P = useMemo(() => {
+    const bays: Item[] = [], roofs: Item[] = [], walls: Item[] = [], hedges: Item[] = [], trunks: Item[] = [], crowns: Item[] = [];
+    const fd = TERRACE.d / 2;
+    CARHOLME_TERRACES.forEach((h, i) => {
+      const flip = h.k % 2 ? -1 : 1;
+      bays.push(onH(h, -flip * 0.75, 1.0, fd + 0.3));
+      roofs.push(onH(h, -flip * 0.75, 2.1, fd + 0.3));
+      walls.push(onH(h, 0, 0.3, fd + 1.0));
+      if (h.k % 3 !== 0) hedges.push(onH(h, flip * 0.3, 0.85, fd + 0.8));
+      if (i % 4 === 1) {
+        const t = onH(h, TERRACE.w / 2, 0, 3.7);
+        trunks.push({ at: [t.at[0], 1.3, t.at[2]], rot: 0 });
+        crowns.push({ at: [t.at[0], 3.6, t.at[2]], rot: 0 });
+      }
+    });
+    // parked cars along both kerbs, and a white corner house at the Brayford Way end with a little roof turret
+    const carA: Item[] = [], carB: Item[] = [], carC: Item[] = [], cabins: Item[] = [];
+    const lists = [carA, carB, carC];
+    for (let i = 0; i < 14; i++) {
+      const x = C.x1 - 8 - i * 9.5 - (i % 3) * 2;
+      const south = i % 2 === 0;
+      const z = C.z + (south ? 1 : -1) * (C.half - 1.1);
+      lists[i % 3].push({ at: [x, 0.5, z], rot: 0 });
+      cabins.push({ at: [x - 0.2, 1.1, z], rot: 0 });
+    }
+    const c = CARHOLME_TERRACES.filter((h) => h.rot === 0).reduce((a, b) => (b.x > a.x ? b : a));
+    const tower: Item[] = [onH(c, 0, 4.6, -0.2)];
+    return { bays, roofs, walls, hedges, trunks, crowns, carA, carB, carC, cabins, tower };
+  }, []);
+  return (
+    <group raycast={() => null}>
+      <Instances geometry={geo.box(1.6, 1.8, 0.7)} color={WHITE} list={P.bays} outline={0.04} />
+      <Instances geometry={geo.box(1.8, 0.15, 0.9)} color={0x4a4650} list={P.roofs} outline={0.03} />
+      <Instances geometry={geo.box(TERRACE.w, 0.6, 0.3)} color={0x8a3a2a} list={P.walls} outline={0.04} />
+      <Instances geometry={geo.box(TERRACE.w - 1.4, 1.1, 0.6)} color={0x4f8f3c} list={P.hedges} outline={0.04} />
+      <Instances geometry={geo.cyl(0.18, 0.24, 2.6, 7)} color={0x5b4a3a} list={P.trunks} outline={0.03} />
+      <Instances geometry={geo.box(3.6, 0.8, 1.6)} color={0xc0392b} list={P.carA} outline={0.04} />
+      <Instances geometry={geo.box(3.6, 0.8, 1.6)} color={0x6a5fc4} list={P.carB} outline={0.04} />
+      <Instances geometry={geo.box(3.6, 0.8, 1.6)} color={0x4aa3df} list={P.carC} outline={0.04} />
+      <Instances geometry={geo.box(1.8, 0.6, 1.4)} color={0x2b2d3a} list={P.cabins} outline={0.03} />
+      <Instances geometry={geo.box(2, 1.9, 1.8)} color={WHITE} list={P.tower} outline={0.04} />
+      <Instances geometry={geo.sphere(1.7)} color={0x3f8a3a} list={P.crowns} outline={0.05} />
+    </group>
+  );
+}
+
 export function CarholmeRoad({ font }: { font: string }) {
   return (
     <group raycast={() => null}>
@@ -42,6 +95,8 @@ export function CarholmeRoad({ font }: { font: string }) {
       <Instances geometry={geo.box(1.6, 0.02, 0.16)} color={LINE} list={DASHES} />
       <Instances geometry={geo.cyl(0.1, 0.12, 3.2, 8)} color={POLE} list={POLES} outline={0.04} />
       <Instances geometry={geo.sphere(0.3)} color={LAMP} list={BULBS} outline={0.05} />
+      <TerraceHouses list={CARHOLME_TERRACES} walls={[0x8a3a2a, 0x7f3526, 0x93402e, 0xe9e6df, 0xbdbcc0, 0x4a3f42]} chimney={0x7a3324} />
+      <FrontGardens />
       <NameSign text="Carholme Road" font={font} x={C.x1 - 3} z={C.z - C.pave - 0.4} rot={Math.PI} />
     </group>
   );
