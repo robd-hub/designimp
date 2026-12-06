@@ -5,7 +5,7 @@ export type PlaceItem = { title: string; detail: string; href?: string; image?: 
 export type Place = {
   id: string;
   // defaults to shop; tank is drawn on its roundabout; lots open the mockup form
-  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower" | "romangate" | "museum" | "cricket" | "works" | "countrypark" | "prison" | "golf" | "inn" | "common" | "carholmegolf";
+  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower" | "romangate" | "museum" | "cricket" | "works" | "countrypark" | "prison" | "golf" | "inn" | "common";
   name: string; // shown on the building sign
   kicker: string;
   nav?: string; // label in the "Go to" list, when the kicker is too long
@@ -1666,28 +1666,6 @@ export const PLACES: Place[] = [
       "West Common is open common land at the west end of Carholme Road, about 100 hectares north and south of the road. Every resident householder in Lincoln can graze a horse on the city's commons, as long as it is registered with the council, so there are horses out on it.",
       "It was Lincoln's racecourse. Racing moved here in 1773 and the last Lincolnshire Handicap was run in 1964; in the First World War the course was an airfield for a while. The Grade II listed grandstand, built in 1896 to 1897 to replace one from 1825 to 1826, still stands by the road, and Carholme Golf Club leases the golf course on the common.",
       "Here it is stylised and smaller: the course outline, the horses, the golf green and the grandstand are made up from those facts, not a plan of the real common, and the road runs beside the Fossdyke off Brayford Way.",
-    ],
-  },
-  {
-    id: "carholme-golf",
-    kind: "carholmegolf",
-    name: "Carholme Golf Club",
-    kicker: "Golf by the Fossdyke",
-    nav: "Carholme Golf Club",
-    // west of West Common, between Saxilby Road (the A57, which turns north off the end of Carholme Road here) and the Fossdyke, with Catchwater Drain across its north end; the clubhouse and car park are by the road's end (see CARHOLME_GOLF in colliders.ts)
-    x: -231,
-    z: -55.5,
-    w: 74,
-    d: 38,
-    h: 0,
-    wall: 0x66bd55,
-    roof: 0x9a3b2c,
-    roofType: "flat",
-    rot: 0,
-    intro: [
-      "Carholme Golf Club is on Carholme Road, about a mile west of the city next to the old racecourse on West Common, with its clubhouse just past the racecourse grandstand. It has 18 holes and was founded in 1906, which makes it one of the older clubs in the county.",
-      "The course lies between Saxilby Road, the A57, and the Foss Dyke, and ends at Catchwater Drain. It is not a long course, but the fairways are lined with trees and there is out of bounds on some holes, so accuracy matters more than distance off the tee.",
-      "Here it is stylised: eight holes instead of eighteen, with the fairways running north and south, striped, with a green and a flag at each end, bunkers, tree belts, the clubhouse and car park, and a few golfers. The real fairways run the other way, parallel to the canal, and the course is bigger than this.",
     ],
   },
   {
