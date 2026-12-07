@@ -1,18 +1,19 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
+import { Html } from "@react-three/drei";
 import { Part, geo } from "./toon";
 import { PLACES } from "./places";
 import { groundY } from "./terrain";
 import { game } from "./store";
 import { AUDIO } from "./sound";
 
-// December nights only (mounted from Town.tsx while `season` is "xmas" and it's night): every so often Santa's sleigh
+// December nights only (mounted from Town.tsx while `season` is "xmas" and it's night): once, Santa's sleigh
 // and reindeer sweep across the sky near the Imp, Rudolph's nose glowing, a trail of gold sparkles behind, with sleigh
 // bells (AUDIO.sleigh, in sound.ts): slowly across the screen just over the roofs in front of the Imp, where the map
-// view can see the air, one way and then the other, climbing over the cathedral's towers and the like. Nothing flies for anyone who prefers reduced motion.
+// view can see the air, just the once, saying "Ho ho ho, merry Christmas!!", climbing over the cathedral's towers and the like. Nothing flies for anyone who prefers reduced motion.
 const RED = 0xd0202e;
 const WHITE = 0xfafafa;
 const GOLD = 0xf2c14e;
@@ -22,7 +23,6 @@ const SKIN = 0xf2c4a0;
 const ANTLER = 0xe8d7b0;
 
 const PASS = 12; // seconds across the screen
-const GAP = 25; // seconds between passes
 const SPAN = 22; // how far either side of the Imp a pass starts and ends
 const LOW = 7; // the lowest it flies above the ground, just over the roofs, at the map view's closest zoom
 const SPARKS = 14;
@@ -98,6 +98,8 @@ export default function Santa({ reduce }: { reduce: boolean }) {
   const m = useMemo(() => new THREE.Matrix4(), []);
   const pass = useRef({ n: -1, dir: 1, y: NaN, lastSpark: 0, head: 0 });
   const start = useRef<number | null>(null);
+  const said = useRef(false);
+  const [talk, setTalk] = useState(false);
   useEffect(() => () => void (AUDIO.sleigh.on = false), []);
 
   useFrame(({ clock }, dt) => {
@@ -109,19 +111,19 @@ export default function Santa({ reduce }: { reduce: boolean }) {
       return;
     }
     const now = clock.elapsedTime;
-    if (start.current === null) start.current = now - (PASS + GAP) + 4; // the first pass a few seconds after nightfall
+    if (start.current === null) start.current = now - 4; // the one and only pass, a few seconds after nightfall
     const t = now - start.current;
-    const n = Math.floor(t / (PASS + GAP)),
-      k = t - n * (PASS + GAP); // seconds into this pass
+    const n = 0,
+      k = t; // seconds into the pass: Santa flies past just once
     const P = pass.current;
     if (n !== P.n) {
       P.n = n;
-      P.dir = n % 2 ? -1 : 1; // left to right, then right to left
+      P.dir = 1; // left to right
       P.y = NaN;
       P.lastSpark = 0;
       trail.forEach((v) => v.set(0, -100, 0));
     }
-    const flying = k <= PASS;
+    const flying = k >= 0 && k <= PASS;
     g.visible = flying;
     AUDIO.sleigh.on = flying;
     if (flying) {
@@ -130,6 +132,12 @@ export default function Santa({ reduce }: { reduce: boolean }) {
       // screen. In street view it crosses overhead just the same.
       const zoom = game.zoom * (window.innerWidth < 600 ? 1.25 : 1);
       const u = k / PASS;
+      const speaking = u > 0.3 && u < 0.8;
+      if (speaking !== talk) setTalk(speaking);
+      if (speaking && !said.current) {
+        said.current = true;
+        AUDIO.sleigh.say = true;
+      }
       const x = game.pos.x + P.dir * SPAN * (2 * u - 1),
         z = game.pos.z + 7 * zoom;
       const head = P.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
@@ -190,6 +198,13 @@ export default function Santa({ reduce }: { reduce: boolean }) {
         <Part geometry={geo.cone(0.18, 0.4, 10)} color={RED} outline={0.02} position={[0, 1.38, 0.3]} rotation-x={-0.4} />
         <Part geometry={geo.sphere(0.07)} color={WHITE} outline={0.01} position={[0, 1.55, 0.2]} />
         <Part geometry={geo.cyl(0.2, 0.2, 0.06, 12)} color={WHITE} outline={0.01} position={[0, 1.22, 0.32]} />
+        {talk && (
+          <Html position={[0, 2.6, 1]} center zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
+            <div className="w-max max-w-[240px] rounded-2xl border-2 border-[#1a1320] bg-white px-3 py-1.5 text-center text-xs font-semibold leading-snug text-[#1a1320] shadow-[0_3px_0_#1a1320]">
+              Ho ho ho, merry Christmas!!
+            </div>
+          </Html>
+        )}
         {deer.map((d, i) => (
           <Reindeer key={i} at={d.at} lead={d.lead} legs={legs} />
         ))}
