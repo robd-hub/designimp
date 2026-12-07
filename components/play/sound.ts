@@ -21,7 +21,7 @@ export const AUDIO = {
   lancaster: { on: false, x: 0, z: 0 }, // the Lancaster flying over, with its four Merlins
   arrows: { on: false, x: 0, z: 0 }, // the Red Arrows on their flypast
   siren: { on: false, x: 0, z: 0 }, // a fire engine or ambulance out on a call
-  sleigh: { on: false, say: false, x: 0, z: 0 }, // Santa's sleigh passing over, on December nights
+  sleigh: { on: false, x: 0, z: 0 }, // Santa's sleigh passing over, on December nights
 };
 
 const KEY = "imp-sound";
@@ -451,6 +451,21 @@ function armOnGesture() {
   ["pointerup", "touchend", "keydown"].forEach((e) => window.addEventListener(e, go, true));
 }
 
+// Santa's one "ho ho ho" is heard even though the speaker button is off by default (it's a one-off greeting, and
+// only after the visitor has tapped or pressed something, which the browser needs before it allows sound). Someone
+// who switched sound off on purpose doesn't get it.
+export function santaSays(x: number, z: number) {
+  try {
+    if (localStorage.getItem(KEY) === "off") return;
+  } catch {}
+  if (!ac) build();
+  ac!.resume().then(() => {
+    ease(out.gain, 0.85, 0.1);
+    hoho(x, z, 0.8);
+    if (!useSound.getState().on) setTimeout(() => !useSound.getState().on && ac?.suspend(), 4000);
+  });
+}
+
 let watching = false;
 function watchVisibility() {
   if (watching) return;
@@ -560,11 +575,7 @@ export function soundFrame(camera: THREE.Camera, dt: number, dir: THREE.Vector3)
     if (loud > 0.004) jingle(sl.x, sl.z, Math.min(1, loud * 2));
     next.jingle = t + rand(0.18, 0.26);
   }
-  if (sl.on && sl.say) {
-    // the single "ho ho ho, merry christmas": Santa sets `say` once, mid-pass
-    sl.say = false;
-    hoho(sl.x, sl.z, Math.min(0.8, Math.max(0.3, level(sl.x, sl.z, 18, 90) * 1.6)));
-  }
+
 
   if (!night && t > next.bird) {
     chirp();

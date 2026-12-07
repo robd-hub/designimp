@@ -8,7 +8,7 @@ import { Part, geo } from "./toon";
 import { PLACES } from "./places";
 import { groundY } from "./terrain";
 import { game } from "./store";
-import { AUDIO } from "./sound";
+import { AUDIO, santaSays } from "./sound";
 
 // December nights only (mounted from Town.tsx while `season` is "xmas" and it's night): once, Santa's sleigh
 // and reindeer sweep across the sky near the Imp, Rudolph's nose glowing, a trail of gold sparkles behind, with sleigh
@@ -22,7 +22,7 @@ const DARK = 0x5a3a22;
 const SKIN = 0xf2c4a0;
 const ANTLER = 0xe8d7b0;
 
-const PASS = 12; // seconds across the screen
+const PASS = 32; // seconds across the screen: slow enough to read the greeting
 const SPAN = 22; // how far either side of the Imp a pass starts and ends
 const LOW = 7; // the lowest it flies above the ground, just over the roofs, at the map view's closest zoom
 const SPARKS = 14;
@@ -99,6 +99,14 @@ export default function Santa({ reduce }: { reduce: boolean }) {
   const pass = useRef({ n: -1, dir: 1, y: NaN, lastSpark: 0, head: 0 });
   const start = useRef<number | null>(null);
   const said = useRef(false);
+  const tapped = useRef(false);
+  // The pass waits for the visitor's first tap or key press (the browser won't play sound before one), or 20 seconds.
+  useEffect(() => {
+    const go = () => (tapped.current = true);
+    const ev = ["pointerup", "touchend", "keydown"];
+    ev.forEach((e) => window.addEventListener(e, go, true));
+    return () => ev.forEach((e) => window.removeEventListener(e, go, true));
+  }, []);
   const [talk, setTalk] = useState(false);
   useEffect(() => () => void (AUDIO.sleigh.on = false), []);
 
@@ -111,7 +119,11 @@ export default function Santa({ reduce }: { reduce: boolean }) {
       return;
     }
     const now = clock.elapsedTime;
-    if (start.current === null) start.current = now - 4; // the one and only pass, a few seconds after nightfall
+    if (start.current === null) {
+      // the one and only pass: a couple of seconds after the first tap, or 20 seconds after nightfall
+      if (!tapped.current && now < 20) return;
+      start.current = now + 2;
+    }
     const t = now - start.current;
     const n = 0,
       k = t; // seconds into the pass: Santa flies past just once
@@ -132,11 +144,11 @@ export default function Santa({ reduce }: { reduce: boolean }) {
       // screen. In street view it crosses overhead just the same.
       const zoom = game.zoom * (window.innerWidth < 600 ? 1.25 : 1);
       const u = k / PASS;
-      const speaking = u > 0.3 && u < 0.8;
+      const speaking = u > 0.25 && u < 0.85;
       if (speaking !== talk) setTalk(speaking);
       if (speaking && !said.current) {
         said.current = true;
-        AUDIO.sleigh.say = true;
+        santaSays(x, z);
       }
       const x = game.pos.x + P.dir * SPAN * (2 * u - 1),
         z = game.pos.z + 7 * zoom;
