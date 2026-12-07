@@ -445,10 +445,10 @@ function stop() {
 // Someone who left sound on last time hears it again from their first tap or key press.
 function armOnGesture() {
   const go = () => {
-    ["pointerup", "touchend", "keydown"].forEach((e) => window.removeEventListener(e, go, true));
+    ["pointerdown", "pointerup", "click", "touchend", "keydown"].forEach((e) => window.removeEventListener(e, go, true));
     if (useSound.getState().on) start();
   };
-  ["pointerup", "touchend", "keydown"].forEach((e) => window.addEventListener(e, go, true));
+  ["pointerdown", "pointerup", "click", "touchend", "keydown"].forEach((e) => window.addEventListener(e, go, true));
 }
 
 // Santa's one "ho ho ho" is heard even though the speaker button is off by default (it's a one-off greeting, and

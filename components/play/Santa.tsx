@@ -103,7 +103,7 @@ export default function Santa({ reduce }: { reduce: boolean }) {
   // The pass waits for the visitor's first tap or key press (the browser won't play sound before one), or 20 seconds.
   useEffect(() => {
     const go = () => (tapped.current = true);
-    const ev = ["pointerup", "touchend", "keydown"];
+    const ev = ["pointerdown", "pointerup", "click", "touchend", "keydown"];
     ev.forEach((e) => window.addEventListener(e, go, true));
     return () => ev.forEach((e) => window.removeEventListener(e, go, true));
   }, []);
