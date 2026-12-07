@@ -148,7 +148,7 @@ export default function Santa({ reduce }: { reduce: boolean }) {
       if (speaking !== talk) setTalk(speaking);
       if (speaking && !said.current) {
         said.current = true;
-        santaSays(x, z);
+        santaSays(game.pos.x + 14, game.pos.z + 7);
       }
       const x = game.pos.x + P.dir * SPAN * (2 * u - 1),
         z = game.pos.z + 7 * zoom;
