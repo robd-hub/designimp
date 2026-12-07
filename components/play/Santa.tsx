@@ -22,7 +22,7 @@ const DARK = 0x5a3a22;
 const SKIN = 0xf2c4a0;
 const ANTLER = 0xe8d7b0;
 
-const PASS = 32; // seconds across the screen: slow enough to read the greeting
+const PASS = 12; // seconds across the screen
 const SPAN = 22; // how far either side of the Imp a pass starts and ends
 const LOW = 7; // the lowest it flies above the ground, just over the roofs, at the map view's closest zoom
 const SPARKS = 14;
@@ -99,14 +99,6 @@ export default function Santa({ reduce }: { reduce: boolean }) {
   const pass = useRef({ n: -1, dir: 1, y: NaN, lastSpark: 0, head: 0 });
   const start = useRef<number | null>(null);
   const said = useRef(false);
-  const tapped = useRef(false);
-  // The pass waits for the visitor's first tap or key press (the browser won't play sound before one), or 20 seconds.
-  useEffect(() => {
-    const go = () => (tapped.current = true);
-    const ev = ["pointerdown", "pointerup", "click", "touchend", "keydown"];
-    ev.forEach((e) => window.addEventListener(e, go, true));
-    return () => ev.forEach((e) => window.removeEventListener(e, go, true));
-  }, []);
   const [talk, setTalk] = useState(false);
   useEffect(() => () => void (AUDIO.sleigh.on = false), []);
 
@@ -120,9 +112,7 @@ export default function Santa({ reduce }: { reduce: boolean }) {
     }
     const now = clock.elapsedTime;
     if (start.current === null) {
-      // the one and only pass: a couple of seconds after the first tap, or 20 seconds after nightfall
-      if (!tapped.current && now < 20) return;
-      start.current = now + 2;
+      start.current = now + 10; // the one and only pass, 10 seconds after Santa's mounted (the town loads)
     }
     const t = now - start.current;
     const n = 0,
