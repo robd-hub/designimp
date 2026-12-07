@@ -140,7 +140,7 @@ export const game = {
   via: [] as THREE.Vector3[], // where to head next after target, e.g. over the level crossing
   pending: null as Place | null,
   pendingNpc: null as Npc | null,
-  zoom: 1,
+  zoom: 1.25, // start a little zoomed out
   keys: {} as Record<string, boolean>,
   joy: { x: 0, z: 0 }, // touch joystick, -1..1
   pitch: 0, // street view: look up/down
