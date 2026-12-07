@@ -8,7 +8,7 @@ import { Part, geo } from "./toon";
 import { PLACES } from "./places";
 import { groundY } from "./terrain";
 import { game } from "./store";
-import { AUDIO } from "./sound";
+import { AUDIO, santaSays } from "./sound";
 
 // December nights only (mounted from Town.tsx while `season` is "xmas" and it's night): once, Santa's sleigh
 // and reindeer sweep across the sky near the Imp, Rudolph's nose glowing, a trail of gold sparkles behind, with sleigh
@@ -111,7 +111,9 @@ export default function Santa({ reduce }: { reduce: boolean }) {
       return;
     }
     const now = clock.elapsedTime;
-    if (start.current === null) start.current = now - 4; // the one and only pass, a few seconds after nightfall
+    if (start.current === null) {
+      start.current = now + 10; // the one and only pass, 10 seconds after Santa's mounted (the town loads)
+    }
     const t = now - start.current;
     const n = 0,
       k = t; // seconds into the pass: Santa flies past just once
@@ -132,11 +134,11 @@ export default function Santa({ reduce }: { reduce: boolean }) {
       // screen. In street view it crosses overhead just the same.
       const zoom = game.zoom * (window.innerWidth < 600 ? 1.25 : 1);
       const u = k / PASS;
-      const speaking = u > 0.3 && u < 0.8;
+      const speaking = u > 0.25 && u < 0.85;
       if (speaking !== talk) setTalk(speaking);
       if (speaking && !said.current) {
         said.current = true;
-        AUDIO.sleigh.say = true;
+        santaSays(game.pos.x + 14, game.pos.z + 7);
       }
       const x = game.pos.x + P.dir * SPAN * (2 * u - 1),
         z = game.pos.z + 7 * zoom;
