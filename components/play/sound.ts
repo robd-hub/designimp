@@ -21,7 +21,7 @@ export const AUDIO = {
   lancaster: { on: false, x: 0, z: 0 }, // the Lancaster flying over, with its four Merlins
   arrows: { on: false, x: 0, z: 0 }, // the Red Arrows on their flypast
   siren: { on: false, x: 0, z: 0 }, // a fire engine or ambulance out on a call
-  sleigh: { on: false, x: 0, z: 0 }, // Santa's sleigh passing over, on December nights
+  sleigh: { on: false, say: false, x: 0, z: 0 }, // Santa's sleigh passing over, on December nights
 };
 
 const KEY = "imp-sound";
@@ -560,12 +560,10 @@ export function soundFrame(camera: THREE.Camera, dt: number, dir: THREE.Vector3)
     if (loud > 0.004) jingle(sl.x, sl.z, Math.min(1, loud * 2));
     next.jingle = t + rand(0.18, 0.26);
   }
-  if (sl.on && t > next.ho) {
-    const loud = level(sl.x, sl.z, 18, 90);
-    if (loud > 0.05) {
-      hoho(sl.x, sl.z, Math.min(0.8, loud * 1.6));
-      next.ho = t + rand(9, 14);
-    }
+  if (sl.on && sl.say) {
+    // the single "ho ho ho, merry christmas": Santa sets `say` once, mid-pass
+    sl.say = false;
+    hoho(sl.x, sl.z, Math.min(0.8, Math.max(0.3, level(sl.x, sl.z, 18, 90) * 1.6)));
   }
 
   if (!night && t > next.bird) {
