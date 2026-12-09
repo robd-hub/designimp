@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CountUp } from "./HeroLive";
 import { QUOTES } from "./Testimonial";
 import { SITES } from "./Pricing";
+export { default as RecentWork } from "./WorkReel";
 export { HOME_FAQS } from "./faqs";
 
 // The home page's middle sections, in page order: the Ayuri Beauty feature, the stats, recent work, how it works,
@@ -73,77 +74,6 @@ export function Stats() {
           <p className="mt-2 max-w-xs text-base text-muted">{s.label}</p>
         </div>
       ))}
-    </section>
-  );
-}
-
-const PROJECTS = [
-  {
-    name: "Ayuri Beauty",
-    what: "Beauty salon · Website, online booking, Google profile",
-    proof: "Result: fully booked most days within three months",
-    href: "/work/ayuri-beauty",
-    image: "/work/ayuri-beauty.jpg",
-  },
-  {
-    name: "WellSway Dance Studio, Lincoln",
-    what: "Dance classes · Classes, prices and how to join",
-    // Justyna's approved quote, cut with an ellipsis
-    proof: "“… now people looking for dance classes in Lincoln can find my classes, my prices and how to join, all in one place.” Justyna Wells",
-    href: "/work/wellsway",
-    image: "/work/wellswaydance.jpg",
-  },
-  {
-    name: "MTDbadger",
-    what: "My own site · A guide to Making Tax Digital software",
-    proof: "15 tools compared, ranked by rules written on the site",
-    href: "/work/mtdbadger",
-    image: "/work/mtdbadger.jpg",
-  },
-  {
-    name: "Agent Parrot",
-    what: "My own site · A directory of AI agents, tested and graded",
-    proof: "Every graded agent scored by two independent judges",
-    href: "/work/agent-parrot",
-    image: "/work/agentparrot.jpg",
-  },
-];
-
-const card =
-  "group flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all duration-300 hover:-translate-y-1 hover:border-accent/50 hover:shadow-[0_24px_60px_-24px_rgba(200,151,58,0.45)]";
-
-export function RecentWork() {
-  return (
-    <section id="work" className="mx-auto max-w-7xl scroll-mt-24 px-6 py-20">
-      <h2 className={`mb-10 ${h2}`}>Recent work</h2>
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {PROJECTS.map((p) => (
-          <Link key={p.name} href={p.href} className={card}>
-            <div className="relative aspect-[16/10] w-full overflow-hidden">
-              <Image
-                src={p.image}
-                alt={`${p.name} website`}
-                fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
-              />
-            </div>
-            <div className="flex flex-1 flex-col px-5 py-4">
-              <p className="text-lg font-semibold text-foreground">{p.name}</p>
-              <p className="mt-1 text-base text-muted">{p.what}</p>
-              <p className="mt-4 border-t border-border pt-4 text-sm font-medium text-foreground">{p.proof}</p>
-            </div>
-          </Link>
-        ))}
-        <Link
-          href="/get-started"
-          className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-foreground/25 p-8 text-center transition-colors hover:border-accent sm:col-span-2"
-        >
-          <p className="text-xl font-semibold text-foreground">Your business here?</p>
-          <p className="mt-2 max-w-xs text-base text-muted">See what your site could look like before you spend anything.</p>
-          <span className={`mt-4 ${textLink}`}>Get a free mockup →</span>
-        </Link>
-      </div>
     </section>
   );
 }

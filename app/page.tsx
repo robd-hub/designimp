@@ -21,7 +21,7 @@ export default function Home() {
       <Hero />
       <AyuriFeature />
       <AnimateIn><Stats /></AnimateIn>
-      <AnimateIn><RecentWork /></AnimateIn>
+      <RecentWork />
       <AnimateIn><ClinicCheck /></AnimateIn>
       <AnimateIn><PlayTeaser /></AnimateIn>
       <HowItWorks />

@@ -1,0 +1,163 @@
+/* The work reel (WorkReel.tsx). Without .pinned it is a plain row that scrolls sideways; with it the section is
+   tall and its child sticks to the viewport while the script slides the row. */
+
+.stage {
+  position: relative;
+}
+.pin {
+  padding: 5rem 0;
+}
+.intro {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 0 1.5rem 2.5rem;
+}
+.title {
+  font-weight: 600;
+  color: var(--foreground);
+  font-size: clamp(1.9rem, 3.6vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.count {
+  display: none;
+}
+.viewport {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 0.5rem 1.5rem 1.5rem;
+}
+.track {
+  display: flex;
+  gap: 1.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.card {
+  flex: none;
+  width: min(82vw, 34rem);
+  scroll-snap-align: center;
+  transform-origin: center bottom;
+}
+.link {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+  transition: border-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.link:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.frame {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+}
+.pic {
+  position: absolute;
+  inset: 0;
+}
+.mockup {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--foreground) 25%, transparent);
+  background: transparent;
+}
+
+/* ---- pinned: the reel ---- */
+
+.pinned {
+  height: 380svh;
+}
+.pinned .pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  padding: 4.5rem 0 0; /* clear the fixed nav */
+  display: flex;
+  align-items: center;
+}
+.pinned .intro {
+  flex: none;
+  width: 30vw;
+  max-width: none;
+  margin: 0;
+  padding: 0 2.5rem 0 max(1.5rem, calc((100vw - 80rem) / 2 + 1.5rem));
+}
+.pinned .count {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 2rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.pinned .count > span:first-child {
+  color: var(--foreground);
+}
+.bar {
+  position: relative;
+  display: inline-block;
+  width: 8rem;
+  height: 1px;
+  background: var(--border);
+}
+.bar > span {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.pinned .viewport {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  scroll-snap-type: none;
+  padding: 2rem 0;
+  /* soft fade at both edges so cards slide in and out rather than being cut */
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+.pinned .track {
+  gap: 2rem;
+  will-change: transform;
+}
+.pinned .card {
+  width: clamp(20rem, 36vw, 36rem);
+}
+.pinned .pic {
+  inset: 0 -4%;
+  will-change: transform;
+}
+
+@media (max-width: 767px) {
+  .pinned .pin {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+  }
+  .pinned .intro {
+    width: auto;
+    padding: 0 1.5rem;
+  }
+  .pinned .count {
+    margin-top: 1.25rem;
+  }
+  .pinned .viewport {
+    flex: none;
+    padding: 1.5rem 0;
+  }
+  .pinned .track {
+    gap: 1.25rem;
+  }
+  .pinned .card {
+    width: 80vw;
+  }
+}
