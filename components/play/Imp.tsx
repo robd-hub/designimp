@@ -8,6 +8,7 @@ import { npcPos } from "./npcs";
 import { atBarrier, blocked, crossings, settleLevel } from "./colliders";
 import { groundY, groundTilt, liftY } from "./terrain";
 import { footstep, squeak } from "./sound";
+import { noteMove, noteWalked } from "./session";
 
 // Drawn after the Design Imp logo (public/logo.svg): the brand gold, two gold horns sweeping up and out from the top
 // of the head, sly slanted eyes and a curved grin in the logo's near-black.
@@ -115,6 +116,7 @@ export default function Imp({ reduce }: { reduce: boolean }) {
       game.target = hop ? new THREE.Vector3(hop[0], 0, hop[1]) : npc.clone();
       if (npc.distanceTo(pos) < 1.8) startTalk(game.pendingNpc);
     }
+    const manual = !!(vx || vz);
     if (vx || vz) {
       game.target = null;
       game.pending = null;
@@ -134,7 +136,11 @@ export default function Imp({ reduce }: { reduce: boolean }) {
       }
     }
     let moving = !!(vx || vz);
+    const fromX = pos.x,
+      fromZ = pos.z;
     if (moving) {
+      const keyed = k.w || k.a || k.s || k.d || k.arrowup || k.arrowdown || k.arrowleft || k.arrowright;
+      noteMove(manual ? (keyed ? "keys" : "joystick") : "walk_to");
       const l = Math.hypot(vx, vz),
         sp = 7 * dt;
       vx /= l;
@@ -176,6 +182,7 @@ export default function Imp({ reduce }: { reduce: boolean }) {
         game.face += d * Math.min(1, dt * 12);
       }
     }
+    noteWalked(Math.hypot(pos.x - fromX, pos.z - fromZ));
     if (moving) {
       // a footfall each time a foot comes down
       const was = Math.floor(walkT.current / Math.PI);

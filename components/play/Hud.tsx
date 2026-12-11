@@ -187,6 +187,7 @@ export default function Hud() {
             key={p.id}
             onClick={() => {
               setNavOpen(false);
+              track("play_goto_used", { place: p.id });
               walkTo(p);
             }}
           >

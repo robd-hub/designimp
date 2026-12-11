@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { track } from "./track";
+import { noteOpened } from "./session";
 import type { ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import { PLACES, inSeason, currentSeason, type Place, type Season } from "./places";
@@ -173,7 +174,10 @@ export const usePlay = create<PlayState>((set) => ({
     game.pending = null;
     game.pendingNpc = null;
     syncUrl(open);
-    if (open) track("play_place_opened", { place: open.id, kind: open.kind ?? "" });
+    if (open) {
+      track("play_place_opened", { place: open.id, kind: open.kind ?? "" });
+      noteOpened(open.id);
+    }
     set({ open, talk: null });
   },
   startTalk: (npc) => {
