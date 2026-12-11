@@ -48,6 +48,23 @@ export const NPCS: Npc[] = [
       "I'm really happy with what Rob made for me. The colour scheme and the layout of the website were just what I needed.",
     ],
   },
+  // Rob himself, by the door of Design Imp HQ
+  {
+    id: "rob",
+    name: "Rob",
+    shirt: 0xbcd3ea, // light blue shirt, as in his photo
+    legs: 0x2b3a55,
+    skin: 0xf0c8a8,
+    hair: 0x6b5540,
+    path: [[8.4, 5.6], [9.8, 5.6]], // on the corner pavement just west of HQ, where the default camera can see him
+    speed: 0.6,
+    lines: [
+      "Hi, I'm Rob, the owner of Design Imp. Welcome to Lincoln!",
+      "I built this game myself, street by street, as a fun way to show the kind of thing I can make.",
+      "My day job is designing websites for small businesses. My clients have their own buildings here on the High Street.",
+      "If you'd like a free mockup of a website for your business, pop into HQ behind me, or put your name on one of the To Let signs.",
+    ],
+  },
   {
     id: "elizabeth",
     name: "Elizabeth",
