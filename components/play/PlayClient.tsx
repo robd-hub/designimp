@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useEffect } from "react";
 import Hud from "./Hud";
 import { track } from "./track";
+import { startVisit } from "./session";
 import StreetList from "./StreetList";
 import s from "./play.module.css";
 
@@ -40,6 +41,7 @@ export default function PlayClient({ fontClass, signFont }: { fontClass: string;
   useEffect(() => {
     track("play_loaded", { mode: webgl ? "3d" : "list", device: window.matchMedia("(pointer: coarse)").matches ? "touch" : "desktop" });
   }, [webgl]);
+  useEffect(() => startVisit(), []);
   return (
     <main id="main-content" className={`${s.root} ${fontClass}`}>
       {webgl ? (
