@@ -36,6 +36,11 @@ type PlayState = {
   parkSeen: string[]; // the Arboretum trail's creatures spotted so far
   lastSpotted: string | null; // the one just spotted, for its toast
   spot: (id: string) => void;
+  quests: string[]; // quests done (QUESTS in quests.ts)
+  lastQuest: string | null; // the one just done, for its toast
+  doQuest: (id: string) => void;
+  badgesOpen: boolean; // the badge screen
+  setBadgesOpen: (o: boolean) => void;
   huntOpen: boolean; // the Imp hunt clue list
   setHuntOpen: (o: boolean) => void;
   collect: (id: string, total: number) => void;
@@ -73,6 +78,15 @@ const PARK_KEY = "imp-arboretum";
 function loadSeen(): string[] {
   try {
     const v = JSON.parse(localStorage.getItem(PARK_KEY) ?? "[]");
+    return Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+const QUEST_KEY = "imp-quests";
+function loadQuests(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(QUEST_KEY) ?? "[]");
     return Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
   } catch {
     return [];
@@ -177,6 +191,7 @@ export const usePlay = create<PlayState>((set) => ({
     if (open) {
       track("play_place_opened", { place: open.id, kind: open.kind ?? "" });
       noteOpened(open.id);
+      if (open.id === "magna-carta") usePlay.getState().doQuest("magna-carta");
     }
     set({ open, talk: null });
   },
@@ -199,6 +214,7 @@ export const usePlay = create<PlayState>((set) => ({
   toggleNight: () =>
     set(({ night }) => {
       track("play_night_toggled", { night: !night });
+      if (!night) usePlay.getState().doQuest("night");
       // pressing it again at the real hour hands control back to the clock
       return { night: !night, manual: !night === isNight() ? null : !night };
     }),
@@ -217,6 +233,7 @@ export const usePlay = create<PlayState>((set) => ({
       game.pitch = -0.32;
       syncUrl(null);
       track("play_tower_climbed");
+      usePlay.getState().doQuest("tower");
     }
     set(on ? { tower: true, street: false, open: null } : { tower: false });
   },
@@ -229,6 +246,7 @@ export const usePlay = create<PlayState>((set) => ({
         game.pitch = 0;
       }
       track("play_street_view_toggled", { on: !street });
+      if (!street) setTimeout(() => usePlay.getState().doQuest("street"), 0);
       return { street: !street, tower: false };
     }),
   found: [],
@@ -246,12 +264,26 @@ export const usePlay = create<PlayState>((set) => ({
       track("play_trail_spotted", { seen: next.length });
       return { parkSeen: next, lastSpotted: id };
     }),
+  quests: [],
+  lastQuest: null,
+  doQuest: (id) =>
+    set(({ quests }) => {
+      if (quests.includes(id)) return {};
+      const next = [...quests, id];
+      try {
+        localStorage.setItem(QUEST_KEY, JSON.stringify(next));
+      } catch {}
+      track("play_quest_done", { quest: id, done: next.length });
+      return { quests: next, lastQuest: id };
+    }),
+  badgesOpen: false,
+  setBadgesOpen: (badgesOpen) => set({ badgesOpen }),
   huntOpen: false,
   setHuntOpen: (huntOpen) => set({ huntOpen }),
   hydrate: () => {
     const linked = shopFromLink();
     if (linked) saveShop(linked);
-    set({ night: isNight(), season: currentSeason(), found: loadFound(), parkSeen: loadSeen(), shop: linked ?? loadShop(), welcome: firstArrival() });
+    set({ night: isNight(), season: currentSeason(), found: loadFound(), parkSeen: loadSeen(), quests: loadQuests(), shop: linked ?? loadShop(), welcome: firstArrival() });
   },
   welcome: false,
   setWelcome: (welcome) => {

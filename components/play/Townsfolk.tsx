@@ -12,8 +12,9 @@ const tmp = new THREE.Vector3();
 
 // Townsfolk who pass each other stop for a quick chat: they turn to face each other and take turns to
 // speak, each waving as they do, then walk on. A pair won't stop again until again seconds have passed.
-// Switched off for now (no stopping, waving or speech bubbles between townsfolk); set on: true to bring it back.
-const CHAT = { on: false, near: 1.8, secs: 5, again: 25 };
+// Looking for a partner is done a few times a second, not every frame, and speech bubbles are only built for
+// chats within hear (world units) of the Imp, so a lively town stays cheap.
+const CHAT = { on: true, near: 1.8, secs: 5, again: 25, every: 0.3, hear: 28 };
 const chats = new Map<string, { with: Npc; t0: number; first: boolean }>();
 const lastChat = new Map<string, number>();
 const pairKey = (a: Npc, b: Npc) => [a.id, b.id].sort().join();
@@ -24,7 +25,7 @@ function Person({ npc, reduce }: { npc: Npc; reduce: boolean }) {
   const legR = useRef<THREE.Group>(null!);
   const armL = useRef<THREE.Group>(null!);
   const armR = useRef<THREE.Group>(null!);
-  const st = useRef({ leg: 1, walkT: 0, face: 0 });
+  const st = useRef({ leg: 1, walkT: 0, face: 0, look: 0 });
   const [say, setSay] = useState<string | null>(null);
   const skirt = SKIRT[npc.id];
   const saying = useRef<string | null>(null);
@@ -43,7 +44,8 @@ function Person({ npc, reduce }: { npc: Npc; reduce: boolean }) {
       lastChat.set(pairKey(npc, chat.with), now);
       chat = undefined;
     }
-    if (CHAT.on && !chat && !talking) {
+    if (CHAT.on && !chat && !talking && now > s.look) {
+      s.look = now + CHAT.every + Math.random() * 0.1;
       for (const o of NPCS) {
         if (o === npc || chats.has(o.id) || usePlay.getState().talk?.npc === o) continue;
         if (now - (lastChat.get(pairKey(npc, o)) ?? -Infinity) < CHAT.again || npcPos.get(o.id)!.distanceTo(pos) > CHAT.near) continue;
@@ -55,7 +57,7 @@ function Person({ npc, reduce }: { npc: Npc; reduce: boolean }) {
     }
     // the first to speak has the first half of the chat, the other the second
     const speaking = !talking && !!chat && now - chat.t0 < CHAT.secs / 2 === chat.first;
-    const line = speaking ? chatLine(npc, chat!.with, chat!.first) : null;
+    const line = speaking && pos.distanceTo(game.pos) < CHAT.hear ? chatLine(npc, chat!.with, chat!.first) : null;
     if (line !== saying.current) setSay((saying.current = line));
     if (talking) {
       want = Math.atan2(game.pos.x - pos.x, game.pos.z - pos.z);
