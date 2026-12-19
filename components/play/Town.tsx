@@ -729,7 +729,7 @@ function Stadium({ p, font, reduce }: { p: Place; font: string; reduce: boolean 
   );
 }
 
-function Sun() {
+function Sun({ small = false }: { small?: boolean }) {
   const light = useRef<THREE.DirectionalLight>(null);
   const dim = useSky().sun;
   // keep the shadow box centred on the imp so shadows work across the whole town
@@ -746,7 +746,7 @@ function Sun() {
     <directionalLight
       ref={light}
       castShadow
-      shadow-mapSize={[2048, 2048]}
+      shadow-mapSize={small ? [1024, 1024] : [2048, 2048]}
       shadow-camera-left={-40}
       shadow-camera-right={40}
       shadow-camera-top={40}
@@ -1038,6 +1038,8 @@ function pinchZoom(el: HTMLElement) {
 
 export default function Town({ font }: { font: string }) {
   const reduce = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
+  // phones draw fewer pixels and a smaller shadow map: much less for the GPU to do each frame
+  const phone = useMemo(() => window.matchMedia("(pointer: coarse)").matches, []);
   const [signsReady, setSignsReady] = useState(false);
   const night = usePlay((s) => s.night);
   const street = usePlay((s) => s.street);
@@ -1083,7 +1085,8 @@ export default function Town({ font }: { font: string }) {
     <Canvas
       shadows
       flat
-      dpr={[1, 2]}
+      dpr={phone ? [1, 1.5] : [1, 2]}
+      gl={{ antialias: !phone, powerPreference: "high-performance" }}
       camera={{ fov: 45, near: 0.1, far: 300, position: [0, 15, 23] }}
       onCreated={({ gl, get }) => {
         capture.frame = () => {
@@ -1104,7 +1107,7 @@ export default function Town({ font }: { font: string }) {
       {tower && <fog attach="fog" args={["#7ccaff", ...(wx.fog && wx.fog[1] < 320 ? wx.fog : ([90, 320] as const))]} />}
       {(street || tower) && <Hills />}
       <SkyLight />
-      <Sun />
+      <Sun small={phone} />
       <Strip w={SIZE} d={DEPTH} color={season === "xmas" ? 0xe4efe6 : 0x6fd36b} x={MID_X} z={MID_Z} onClick={onGround} />
       <Roads />
       <Roundabout reduce={reduce} />

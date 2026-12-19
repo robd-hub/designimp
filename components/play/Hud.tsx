@@ -55,6 +55,21 @@ function HudPanels() {
   const tower = usePlay((st) => st.tower);
   const touch = useMedia("(pointer: coarse)");
   const narrow = useMedia("(max-width: 600px)");
+  // left-handed: the pad moves to the left corner, remembered
+  const [padLeft, setPadLeft] = useState(() => {
+    try {
+      return localStorage.getItem("imp-pad") === "left";
+    } catch {
+      return false;
+    }
+  });
+  const flipPad = () => {
+    const next = !padLeft;
+    setPadLeft(next);
+    try {
+      localStorage.setItem("imp-pad", next ? "left" : "right");
+    } catch {}
+  };
   const [moveOn, setMoveOn] = useState(false); // the joystick is for street view; this brings it back on the map
   const [navPick, setNavOpen] = useState<boolean | null>(null);
   const navOpen = navPick ?? !narrow; // the list starts folded away on phones
@@ -220,9 +235,16 @@ function HudPanels() {
           −
         </button>
       </div>}
-      {touch && (street || tower || moveOn) && <Joystick />}
+      {touch && (street || tower || moveOn) && (
+        <>
+          <Joystick left={padLeft} />
+          <button className={`${s.card} ${s.padSide} ${padLeft ? s.padSideL : ""}`} onClick={flipPad} aria-label={padLeft ? "Move the pad to the right" : "Move the pad to the left"}>
+            {padLeft ? "Pad to right ▶" : "◀ Pad to left"}
+          </button>
+        </>
+      )}
       {touch && !street && !tower && !(open && narrow) && (
-        <button className={`${s.card} ${s.moveBtn}`} aria-pressed={moveOn} onClick={() => setMoveOn(!moveOn)}>
+        <button className={`${s.card} ${s.moveBtn} ${padLeft ? s.moveBtnL : ""} ${moveOn ? s.moveBtnUp : ""}`} aria-pressed={moveOn} onClick={() => setMoveOn(!moveOn)}>
           {moveOn ? "Hide pad" : "Move pad"}
         </button>
       )}

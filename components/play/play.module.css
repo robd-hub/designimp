@@ -1023,3 +1023,34 @@
 .has .medalSm {
   background: var(--gold);
 }
+
+/* left-handed pad: the joystick and its buttons swap to the left corner */
+.joy.joyL {
+  right: auto;
+  left: calc(22px + env(safe-area-inset-left, 0px));
+}
+.padSide {
+  position: fixed;
+  right: calc(22px + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--nav-h, 48px) + 176px + env(safe-area-inset-bottom, 0px));
+  padding: 6px 12px;
+  font: 800 12px var(--body);
+  color: var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  cursor: pointer;
+}
+.padSide.padSideL {
+  right: auto;
+  left: calc(22px + env(safe-area-inset-left, 0px));
+}
+.moveBtn.moveBtnL {
+  right: auto;
+  left: calc(22px + env(safe-area-inset-left, 0px));
+}
+/* with the pad showing, "Hide pad" sits above it instead of on top of it */
+.moveBtn.moveBtnUp {
+  bottom: calc(var(--nav-h, 48px) + 176px + env(safe-area-inset-bottom, 0px));
+}
+.padSide:has(~ .moveBtnUp) {
+  bottom: calc(var(--nav-h, 48px) + 224px + env(safe-area-inset-bottom, 0px));
+}
