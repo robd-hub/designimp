@@ -9,6 +9,7 @@ import { game, usePlay, walkTo, zoomBy, keepHover, leaveCard, autoWalking, hasSh
 import { HIDDEN } from "./hidden";
 import HuntPanel from "./HuntPanel";
 import PlayLeadForm from "./PlayLeadForm";
+import MiniGame from "./MiniGame";
 import { TravelToggle, TaxiRide } from "./Taxi";
 import { WeatherChip } from "./Weather";
 import { mockupHref } from "./shop";
@@ -379,6 +380,7 @@ export default function Hud() {
                 Climb the central tower ↑
               </button>
             )}
+            <MiniGame key={open.id} place={open.id} />
             {open.kind === "lot" && <PlayLeadForm lot={open.id} styler />}
             {open.link?.external ? (
               <a className={s.cta} href={open.link.href} target="_blank" rel="noopener noreferrer" onClick={() => track("play_external_link_clicked", { place: open.id })}>
