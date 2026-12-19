@@ -1108,3 +1108,13 @@
   padding: 6px 10px;
   cursor: pointer;
 }
+
+/* Phones: the pad sits higher, within easy reach of a thumb (still above the bottom bar) */
+@media (max-width: 600px) {
+  .joy {
+    bottom: calc(var(--nav-h, 48px) + 110px + env(safe-area-inset-bottom, 0px));
+  }
+  .padSide {
+    bottom: calc(var(--nav-h, 48px) + 256px + env(safe-area-inset-bottom, 0px));
+  }
+}
