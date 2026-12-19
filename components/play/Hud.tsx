@@ -198,7 +198,7 @@ function HudPanels() {
           {narrow ? (street ? "Map" : "Street") : street ? "Map view" : "Street view"}
         </button>
         <button className={`${s.card} ${spotter ? s.spotter : ""}`} aria-live="polite" aria-expanded={huntOpen} onClick={() => setHuntOpen(!huntOpen)} title="Imp hunt clues">
-          {/* shorter on phones, to leave room for the minimap */}
+          {/* shorter on phones, to save room */}
           {spotter ? (narrow ? "Spotter ★" : "Imp Spotter ★") : `${narrow ? "Imps" : "Imps found"} ${found.length}/${total}`}
         </button>
       </div>
@@ -226,7 +226,7 @@ function HudPanels() {
       <TourBar />
       <WhatsOn />
       <TowerBar />
-      {!(open && narrow) && <Minimap />}
+      {!narrow && <Minimap />}
       {!(open && narrow) && <div className={s.zoom}>
         <button className={s.card} onClick={() => zoomBy(-0.3)} aria-label="Zoom in">
           +
