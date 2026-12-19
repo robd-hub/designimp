@@ -7,7 +7,7 @@ import s from "./play.module.css";
 const R = 52;
 
 // On-screen thumbstick for phones and tablets.
-export default function Joystick() {
+export default function Joystick({ left = false }: { left?: boolean }) {
   const base = useRef<HTMLDivElement>(null);
   const [knob, setKnob] = useState({ x: 0, y: 0 });
   const id = useRef<number | null>(null);
@@ -37,7 +37,7 @@ export default function Joystick() {
   return (
     <div
       ref={base}
-      className={s.joy}
+      className={left ? `${s.joy} ${s.joyL}` : s.joy}
       aria-hidden
       onPointerDown={(e) => {
         id.current = e.pointerId;
