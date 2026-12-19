@@ -926,3 +926,48 @@
     max-height: calc(100% - 240px);
   }
 }
+
+/* Photo mode */
+.photoBar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 10px;
+  max-width: calc(100vw - 20px);
+  box-shadow: 3px 3px 0 var(--ink);
+  z-index: 20;
+}
+.photoRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+.photoBar button {
+  font: 800 13px var(--body);
+  padding: 7px 11px;
+  border: 2px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+}
+.photoBar button[aria-pressed="true"] {
+  background: var(--sun);
+}
+.photoBar .photoGo {
+  background: #C8973A;
+}
+.photoBar button:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+.photoBar small {
+  font: 600 11px var(--body);
+  color: var(--ink);
+  text-align: center;
+}
