@@ -9,6 +9,7 @@ import { game, usePlay, walkTo, zoomBy, keepHover, leaveCard, autoWalking, hasSh
 import { HIDDEN } from "./hidden";
 import HuntPanel from "./HuntPanel";
 import PlayLeadForm from "./PlayLeadForm";
+import MiniGame from "./MiniGame";
 import { TravelToggle, TaxiRide } from "./Taxi";
 import { WeatherChip } from "./Weather";
 import { mockupHref } from "./shop";
@@ -16,6 +17,7 @@ import Minimap from "./Minimap";
 import WhatsOn from "./WhatsOn";
 import { TourBar, TourStep, startTour } from "./Tour";
 import Joystick from "./Joystick";
+import PhotoMode from "./PhotoMode";
 import { useSound } from "./sound";
 import s from "./play.module.css";
 
@@ -39,6 +41,12 @@ function useMedia(q: string) {
 }
 
 export default function Hud() {
+  const photo = usePlay((st) => st.photo);
+  return photo ? <PhotoMode /> : <HudPanels />;
+}
+
+function HudPanels() {
+  const setPhoto = usePlay((st) => st.setPhoto);
   const { open, near, nearNpc, talk, ready, openPlace, close, startTalk, nextLine, night, toggleNight, street, toggleStreet, found, badge, setBadge, huntOpen, setHuntOpen, hover, setHover, season } = usePlay();
   const yourShop = usePlay((st) => st.shop?.name.trim() ?? "");
   const openShop = usePlay((st) => (open && st.shop?.lot === open.id ? st.shop.name : ""));
@@ -182,6 +190,9 @@ export default function Hud() {
             <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
             {sound ? <path d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13" /> : <path d="M17 9l5 6M22 9l-5 6" />}
           </svg>
+        </button>
+        <button className={s.card} onClick={() => setPhoto(true)} aria-label="Photo mode" title="Photo mode: take a picture or a clip to share">
+          📷
         </button>
         <button className={s.card} onClick={toggleStreet} aria-pressed={street} title={street ? "Back to map view" : "Street view"}>
           {narrow ? (street ? "Map" : "Street") : street ? "Map view" : "Street view"}
@@ -401,6 +412,7 @@ export default function Hud() {
                 Climb the central tower ↑
               </button>
             )}
+            <MiniGame key={open.id} place={open.id} />
             {open.kind === "lot" && <PlayLeadForm lot={open.id} styler />}
             {open.link?.external ? (
               <a className={s.cta} href={open.link.href} target="_blank" rel="noopener noreferrer" onClick={() => track("play_external_link_clicked", { place: open.id })}>

@@ -26,6 +26,8 @@ type PlayState = {
   manual: boolean | null; // the sun button's override: true night, false day, null follow the clock
   season: Season; // December: the Christmas market is in town
   toggleNight: () => void;
+  photo: boolean; // photo mode: panels hidden, the photo bar shown
+  setPhoto: (on: boolean) => void;
   street: boolean; // first-person "street view"
   toggleStreet: () => void;
   tower: boolean; // looking out from the top of the cathedral's central tower
@@ -236,6 +238,11 @@ export const usePlay = create<PlayState>((set) => ({
       usePlay.getState().doQuest("tower");
     }
     set(on ? { tower: true, street: false, open: null } : { tower: false });
+  },
+  photo: false,
+  setPhoto: (photo) => {
+    set(photo ? { photo, open: null, talk: null } : { photo });
+    if (photo) track("play_photo_mode");
   },
   street: false,
   toggleStreet: () =>

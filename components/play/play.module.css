@@ -927,35 +927,49 @@
   }
 }
 
-/* left-handed pad: the joystick and its buttons swap to the left corner */
-.joy.joyL {
-  right: auto;
-  left: calc(22px + env(safe-area-inset-left, 0px));
-}
-.padSide {
+/* Photo mode */
+.photoBar {
   position: fixed;
-  right: calc(22px + env(safe-area-inset-right, 0px));
-  bottom: calc(var(--nav-h, 48px) + 176px + env(safe-area-inset-bottom, 0px));
-  padding: 6px 12px;
-  font: 800 12px var(--body);
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 10px;
+  max-width: calc(100vw - 20px);
+  box-shadow: 3px 3px 0 var(--ink);
+  z-index: 20;
+}
+.photoRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+.photoBar button {
+  font: 800 13px var(--body);
+  padding: 7px 11px;
+  border: 2px solid var(--ink);
+  background: #fff;
   color: var(--ink);
-  box-shadow: 2px 2px 0 var(--ink);
   cursor: pointer;
 }
-.padSide.padSideL {
-  right: auto;
-  left: calc(22px + env(safe-area-inset-left, 0px));
+.photoBar button[aria-pressed="true"] {
+  background: var(--sun);
 }
-.moveBtn.moveBtnL {
-  right: auto;
-  left: calc(22px + env(safe-area-inset-left, 0px));
+.photoBar .photoGo {
+  background: #C8973A;
 }
-/* with the pad showing, "Hide pad" sits above it instead of on top of it */
-.moveBtn.moveBtnUp {
-  bottom: calc(var(--nav-h, 48px) + 176px + env(safe-area-inset-bottom, 0px));
+.photoBar button:disabled {
+  opacity: 0.7;
+  cursor: default;
 }
-.padSide:has(~ .moveBtnUp) {
-  bottom: calc(var(--nav-h, 48px) + 224px + env(safe-area-inset-bottom, 0px));
+.photoBar small {
+  font: 600 11px var(--body);
+  color: var(--ink);
+  text-align: center;
 }
 
 /* Imp hunt: hint button, quests and the badge screen */
@@ -1008,4 +1022,35 @@
 }
 .has .medalSm {
   background: var(--gold);
+}
+
+/* left-handed pad: the joystick and its buttons swap to the left corner */
+.joy.joyL {
+  right: auto;
+  left: calc(22px + env(safe-area-inset-left, 0px));
+}
+.padSide {
+  position: fixed;
+  right: calc(22px + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--nav-h, 48px) + 176px + env(safe-area-inset-bottom, 0px));
+  padding: 6px 12px;
+  font: 800 12px var(--body);
+  color: var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  cursor: pointer;
+}
+.padSide.padSideL {
+  right: auto;
+  left: calc(22px + env(safe-area-inset-left, 0px));
+}
+.moveBtn.moveBtnL {
+  right: auto;
+  left: calc(22px + env(safe-area-inset-left, 0px));
+}
+/* with the pad showing, "Hide pad" sits above it instead of on top of it */
+.moveBtn.moveBtnUp {
+  bottom: calc(var(--nav-h, 48px) + 176px + env(safe-area-inset-bottom, 0px));
+}
+.padSide:has(~ .moveBtnUp) {
+  bottom: calc(var(--nav-h, 48px) + 224px + env(safe-area-inset-bottom, 0px));
 }
