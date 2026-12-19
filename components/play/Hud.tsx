@@ -70,6 +70,7 @@ function HudPanels() {
       localStorage.setItem("imp-pad", next ? "left" : "right");
     } catch {}
   };
+  const [menuOpen, setMenuOpen] = useState(false); // phones: the buttons live in a drop-down
   const [moveOn, setMoveOn] = useState(false); // the joystick is for street view; this brings it back on the map
   const [navPick, setNavOpen] = useState<boolean | null>(null);
   const navOpen = navPick ?? !narrow; // the list starts folded away on phones
@@ -163,12 +164,22 @@ function HudPanels() {
   return (
     <>
       {!ready && <div className={s.loading}>Building the town…</div>}
-      <div className={`${s.card} ${s.title}`}>
+      {!narrow && <div className={`${s.card} ${s.title}`}>
         <h1>Imp&apos;s High Street</h1>
         <p>
           Walk around the work of <Link href="/">Design Imp</Link> · <Link href="/#work">Prefer a list?</Link>
         </p>
-      </div>
+      </div>}
+      {narrow && (
+        <button className={`${s.card} ${s.menuBtn}`} aria-expanded={menuOpen} aria-label="Menu" onClick={() => setMenuOpen(!menuOpen)}>
+          {menuOpen ? "✕" : "☰"} <span>Menu</span>
+        </button>
+      )}
+      {(!narrow || menuOpen) && (
+      <div
+        className={narrow ? s.menuPanel : undefined}
+        onClick={narrow ? (e) => { if (!(e.target as HTMLElement).closest(`.${s.lbl}`)) setMenuOpen(false); } : undefined}
+      >
       <div className={s.status}>
         <Link className={`${s.card} ${s.home}`} href="/" aria-label="Back to the Design Imp home page" title="Back to designimp.com">
           <svg viewBox="0 0 64 64" width="20" height="20" aria-hidden="true">
@@ -198,12 +209,10 @@ function HudPanels() {
           {narrow ? (street ? "Map" : "Street") : street ? "Map view" : "Street view"}
         </button>
         <button className={`${s.card} ${spotter ? s.spotter : ""}`} aria-live="polite" aria-expanded={huntOpen} onClick={() => setHuntOpen(!huntOpen)} title="Imp hunt clues">
-          {/* shorter on phones, to leave room for the minimap */}
+          {/* shorter on phones, to save room */}
           {spotter ? (narrow ? "Spotter ★" : "Imp Spotter ★") : `${narrow ? "Imps" : "Imps found"} ${found.length}/${total}`}
         </button>
       </div>
-      <HuntPanel />
-      <WeatherChip narrow={narrow} />
       <nav ref={navRef} className={`${s.card} ${s.places} ${navOpen ? "" : s.shut}`} aria-label="Places">
         <button className={s.lbl} onClick={() => setNavOpen(!navOpen)} aria-expanded={navOpen}>
           Go to {navOpen ? "▴" : "▾"}
@@ -223,11 +232,20 @@ function HudPanels() {
           </button>
         ))}
       </nav>
+      {narrow && touch && !street && !tower && (
+        <button className={`${s.card} ${s.moveBtn}`} aria-pressed={moveOn} onClick={() => setMoveOn(!moveOn)}>
+          {moveOn ? "Hide pad" : "Move pad"}
+        </button>
+      )}
+      </div>
+      )}
+      <HuntPanel />
+      {!narrow && <WeatherChip narrow={narrow} />}
       <TourBar />
-      <WhatsOn />
+      {!narrow && <WhatsOn />}
       <TowerBar />
-      {!(open && narrow) && <Minimap />}
-      {!(open && narrow) && <div className={s.zoom}>
+      {!narrow && <Minimap />}
+      {!narrow && <div className={s.zoom}>
         <button className={s.card} onClick={() => zoomBy(-0.3)} aria-label="Zoom in">
           +
         </button>
@@ -242,11 +260,6 @@ function HudPanels() {
             {padLeft ? "Pad to right ▶" : "◀ Pad to left"}
           </button>
         </>
-      )}
-      {touch && !street && !tower && !(open && narrow) && (
-        <button className={`${s.card} ${s.moveBtn} ${padLeft ? s.moveBtnL : ""} ${moveOn ? s.moveBtnUp : ""}`} aria-pressed={moveOn} onClick={() => setMoveOn(!moveOn)}>
-          {moveOn ? "Hide pad" : "Move pad"}
-        </button>
       )}
       {badge && (
         <div className={`${s.card} ${s.badge}`} role="dialog" aria-label="Imp Spotter badge">
