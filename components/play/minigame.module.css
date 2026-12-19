@@ -1,0 +1,12 @@
+.box { margin-top: 10px; padding: 10px; border: 3px solid var(--ink); border-radius: 12px; background: #fff8e1; }
+.title { font: 400 20px var(--display); }
+.blurb, .status, .q { margin: 4px 0 8px; font: 600 14px var(--body); }
+.q { font-weight: 800; }
+.grid { display: grid; gap: 6px; margin: 6px 0; }
+.cell { height: 44px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; font: 800 16px var(--body); cursor: pointer; touch-action: manipulation; }
+.lit { background: var(--sun); box-shadow: 2px 2px 0 var(--ink); }
+.start { font: 400 18px var(--display); color: var(--ink); background: var(--sun); border: 3px solid var(--ink); border-radius: 12px; box-shadow: 3px 3px 0 var(--ink); padding: 6px 14px; cursor: pointer; }
+.opts { display: grid; gap: 6px; margin-bottom: 8px; }
+.opt { text-align: left; font: 700 14px var(--body); padding: 8px 10px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; cursor: pointer; }
+.right { background: #b9f0b0; }
+.wrong { background: #ffb4a8; }
