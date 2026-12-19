@@ -13,6 +13,7 @@ import { TravelToggle, TaxiRide } from "./Taxi";
 import { WeatherChip } from "./Weather";
 import { mockupHref } from "./shop";
 import Minimap from "./Minimap";
+import WhatsOn from "./WhatsOn";
 import { TourBar, TourStep, startTour } from "./Tour";
 import Joystick from "./Joystick";
 import { useSound } from "./sound";
@@ -197,6 +198,7 @@ export default function Hud() {
         ))}
       </nav>
       <TourBar />
+      <WhatsOn />
       <TowerBar />
       {!(open && narrow) && <Minimap />}
       {!(open && narrow) && <div className={s.zoom}>
