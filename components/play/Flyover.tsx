@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { Part, geo, toon, WINDOW } from "./toon";
 import { groundY } from "./terrain";
-import { game } from "./store";
+import { game, usePlay } from "./store";
 import { AUDIO } from "./sound";
 import { Jet, DIAMOND, SMOKE, smokeOf } from "./Scampton";
 
@@ -127,6 +127,7 @@ export default function Flyover({ reduce }: { reduce: boolean }) {
       }
     }
     const t = R.on ? now - R.t0 : -1;
+    if (R.on && t > ARROWS.after + 2) usePlay.getState().doQuest("red-arrows");
     if (R.on && t > ARROWS.after + ARROWS.secs + PUFFS * PUFF_GAP) R.on = false;
 
     // the Lancaster, west across in front of the Imp, in no hurry, gently rocking
