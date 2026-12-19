@@ -1,3 +1,4 @@
+import { todaysEvents, eventLine, type TownEvent } from "./events";
 import * as THREE from "three";
 import { FOOTPATH_ROUTE, ROUNDABOUT } from "./colliders";
 
@@ -380,8 +381,18 @@ const CHATS: Record<string, Record<string, string>> = {
   frank: { maya: "Morning, Maya! Mind the hill, it's steeper than it looks." },
   maya: { frank: "Thanks, Frank! Say hello to the swans for me." },
 };
-export const chatLine = (from: Npc, to: Npc, first: boolean) =>
-  CHATS[from.id]?.[to.id] ?? (first ? `Morning, ${to.name}!` : `Hello, ${to.name}! Lovely day for a walk.`);
+// On a day with something on, the first to speak mentions it (the events are worked out once per visit).
+let today: TownEvent[] | null = null;
+export const chatLine = (from: Npc, to: Npc, first: boolean) => {
+  const set = CHATS[from.id]?.[to.id];
+  if (set) return set;
+  today ??= todaysEvents();
+  if (first && today.length) {
+    const e = today[(from.id.length + to.id.length) % today.length];
+    return eventLine(e, from.id.charCodeAt(0) + to.id.charCodeAt(0));
+  }
+  return first ? `Morning, ${to.name}!` : `Hello, ${to.name}! Lovely day for a walk.`;
+};
 
 // Live positions, written every frame by each townsperson.
 export const npcPos = new Map(NPCS.map((n) => [n.id, new THREE.Vector3(n.path[0][0], 0, n.path[0][1])]));
