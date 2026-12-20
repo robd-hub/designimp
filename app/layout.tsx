@@ -10,11 +10,13 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.designimp.com"),
   title: {
-    default: "Design Imp",
+    default: "Design Imp | Websites and enquiry systems for small businesses",
     template: "%s — Design Imp",
   },
-  description: "Websites for salons, studios and local businesses at a fixed price. One person from the first mockup to launch, and you own the site.",
+  description:
+    "Rob Doughty builds websites and enquiry systems for small businesses from Lincoln, including financial advisers and mortgage brokers. Fixed prices, one person from start to finish.",
   openGraph: {
     type: "website",
     siteName: "Design Imp",

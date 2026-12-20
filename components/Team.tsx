@@ -50,6 +50,10 @@ export default function Team() {
               It made me realise how many great businesses are being held back by websites that don&apos;t do them justice. That&apos;s what designimp.com is here to fix.
             </p>
             <p className="mt-4 text-lg text-muted leading-loose">
+              Before that I worked as a financial planner, which is why I also help small financial advice and
+              mortgage firms <a href="/financial-advisers" className="text-accent hover:text-foreground">win more first meetings</a>.
+            </p>
+            <p className="mt-4 text-lg text-muted leading-loose">
               I&apos;m based in Lincoln and work with clients anywhere, by video call, email and screen share, so you get the same direct access wherever you are.
             </p>
             <p className="mt-4 text-lg text-muted leading-loose">

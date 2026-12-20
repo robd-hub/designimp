@@ -154,6 +154,28 @@ const STEPS = [
   { when: "3 · Launch", title: "Go live", body: "Your site goes live on your own domain. You own it outright." },
 ];
 
+export function AdviceFirms() {
+  return (
+    <section className="mx-auto max-w-7xl px-6 pb-4">
+      <div className="rounded-3xl border border-border bg-card px-6 py-10 md:px-10 md:py-12">
+        <p className={eyebrow}>For financial advisers and mortgage brokers</p>
+        <h2 className={h2}>Run a small advice firm?</h2>
+        <p className="mt-4 max-w-xl text-base leading-relaxed text-muted">
+          I used to be a financial planner, so I know where enquiries go cold between the first message and the first
+          meeting. I set up fast replies, a booking page and marketing your compliance team signs off.
+        </p>
+        <Link
+          href="/financial-advisers"
+          className="btn-shine mt-8 inline-flex items-center gap-3 rounded-full bg-foreground px-6 py-3 text-base font-medium text-background transition-transform hover:-translate-y-0.5"
+        >
+          See how it works
+          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-background/20 text-sm">→</span>
+        </Link>
+      </div>
+    </section>
+  );
+}
+
 export function ClinicCheck() {
   return (
     <section className="mx-auto max-w-7xl px-6 pb-4">
