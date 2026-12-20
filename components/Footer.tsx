@@ -8,6 +8,7 @@ const COLUMNS = [
   [
     { label: "Work", href: "/#work" },
     { label: "Prices", href: "/prices" },
+    { label: "For financial advisers", href: "/financial-advisers" },
     { label: "Lead generation", href: "/lead-generation" },
     { label: "About", href: "/about" },
   ],
