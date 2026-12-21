@@ -5,7 +5,7 @@ export type PlaceItem = { title: string; detail: string; href?: string; image?: 
 export type Place = {
   id: string;
   // defaults to shop; tank is drawn on its roundabout; lots open the mockup form
-  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower" | "romangate" | "museum" | "cricket" | "works" | "countrypark" | "prison" | "golf" | "inn" | "common";
+  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower" | "romangate" | "museum" | "cricket" | "works" | "countrypark" | "prison" | "golf" | "inn" | "common" | "church" | "markethall";
   name: string; // shown on the building sign
   kicker: string;
   nav?: string; // label in the "Go to" list, when the kicker is too long
@@ -2022,6 +2022,69 @@ export const PLACES: Place[] = [
       "Here the footpath down from the Usher Gallery stands in for Free School Lane, with the library facing onto it and the Drill Hall next door on Clasketgate.",
     ],
     link: { href: "https://www.visitlincoln.com/listing/lincoln-central-library/95802101/", label: "Lincoln Central Library on Visit Lincoln", external: true },
+  },
+  {
+    id: "st-mary-wigford",
+    kind: "church",
+    name: "St Mary le Wigford",
+    kicker: "Church · Wigford",
+    nav: "St Mary le Wigford",
+    // on the south road's east side between two terraces, the tower at the north end, its door onto the road
+    x: 12.5,
+    z: 62.5,
+    w: 7.5,
+    d: 5,
+    h: 4.2,
+    wall: 0xd2c3a4,
+    roof: 0x5a6068,
+    roofType: "pitch",
+    rot: -Math.PI / 2,
+    intro: [
+      "St Mary le Wigford stands on the High Street south of the river, in Wigford, the part of Lincoln that grew up along the Roman road below the hill. It's one of the oldest churches in the city, and its tower is Anglo-Saxon, built around the year 1000.",
+      "Look for the stone set into the tower: it records that a man called Eirtig had the church built, and gave it to Christ and St Mary.",
+    ],
+  },
+  {
+    id: "central-market",
+    kind: "markethall",
+    name: "Central Market",
+    kicker: "Covered market",
+    nav: "Central Market",
+    // on the south road's east side, its entrance onto the road
+    x: 12.5,
+    z: 90,
+    w: 9,
+    d: 5,
+    h: 4.4,
+    wall: 0xa9553f,
+    roof: 0x4a4f5c,
+    roofType: "pitch",
+    rot: -Math.PI / 2,
+    intro: [
+      "Lincoln Central Market is the city's covered market, a hall of stalls under one roof where local traders sell food and everyday goods.",
+      "In real Lincoln it's off Sincil Street, behind the High Street. Here it fronts the south road so it's on your way down to Sincil Bank.",
+    ],
+  },
+  {
+    id: "st-peter-gowts",
+    kind: "church",
+    name: "St Peter at Gowts",
+    kicker: "Church · Wigford",
+    nav: "St Peter at Gowts",
+    // further down the south road's east side, the tower at the north end, its door onto the road
+    x: 12.5,
+    z: 120,
+    w: 7.5,
+    d: 5,
+    h: 4,
+    wall: 0xc9b99a,
+    roof: 0x6a5b52,
+    roofType: "pitch",
+    rot: -Math.PI / 2,
+    intro: [
+      "St Peter at Gowts is the other old church of Wigford, a little further down the High Street from St Mary le Wigford. Like its neighbour, its tower is Anglo-Saxon, with the long-and-short stonework at the corners that the Saxon builders used.",
+      "Between them the two churches show how old this stretch of Lincoln is, long before the Normans came up the hill.",
+    ],
   },
 ];
 

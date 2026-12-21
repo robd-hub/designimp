@@ -448,6 +448,10 @@ export const APPROACH: Record<string, [number, number][]> = {
   "roman-wall": [[0, -143], [16, -143], [16, -151]],
   "white-hart": [[0, -134.15]],
   "lion-and-snake": [[0, -141.55]],
+  // down the south road to level with each (the Wigford churches and the market, on its east side)
+  "st-mary-wigford": [[0, 62.5]],
+  "central-market": [[0, 90]],
+  "st-peter-gowts": [[0, 120]],
   // off the main road, up Broadgate and Lindum Hill, round the bend at the top and on north along Greetwell Road (the Lindum Hill road's way on)
   "hmp-lincoln": [[lindum.x, 0], [lindum.x, CLASKET.z], ...[10, 20, 30, 40].map((i) => LINDUM_PATH[i]), [LEG_X, LEG_END], [LEG_X, -158]],
   // the same way along, then east to the gate on the south side of Lindum Sports Club's ground, well north of the arch
@@ -2496,7 +2500,7 @@ const OLD_BOUND = 76;
 const EMERGENCY_IDS = ["fire-station", "ambulance-station"];
 // The Theatre Royal, the Mint Wall, the Drill Hall, the Central Library, the two Labs shops, Agent Parrot and MTDbadger, and Michaelgate's plot came later still.
 const LATER_IDS = ["theatre-royal", "mint-wall", "drill-hall", "central-library", "agent-report-card", "cheap-first", "agent-parrot", "mtdbadger", "tolet-michaelgate", "temple-gardens", "tolet-carline-road", "raf-waddington", "st-catherines", "brayford-way", "water-tower", "east-gate", "tolet-north-road", "lindum-sports", "roman-wall", "hmp-lincoln", "titanic-works", "pyewipe-inn", "west-common", "canwick-golf"];
-LATER_IDS.push("lincs-life"); // the Museum of Lincolnshire Life came later too
+LATER_IDS.push("lincs-life", "st-mary-wigford", "central-market", "st-peter-gowts"); // the Museum of Lincolnshire Life came later too
 // (a few of the first lot landed in Brayford Pool itself)
 const inPool = (x: number, z: number) => {
   const p = PLACES.find((q) => q.kind === "water")!;
