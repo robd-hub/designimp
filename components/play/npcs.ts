@@ -66,6 +66,41 @@ export const NPCS: Npc[] = [
       "If you'd like a free mockup of a website for your business, pop into HQ behind me, or put your name on one of the To Let signs.",
     ],
   },
+  // The Bandstand Bell (cases.ts): three locals in the Arboretum, each saying their part of the case when talked to.
+  {
+    id: "pettifer",
+    name: "Mr Pettifer",
+    shirt: 0x4a6b3a,
+    legs: 0x3a3226,
+    skin: 0xf2d0b5,
+    hat: 0x33401f,
+    path: [[112.6, -61.4], [113.6, -61.4]], // just inside the Arboretum gates, beside the path
+    speed: 0.5,
+    lines: ["Mind the flower beds, please. Lovely park, the Arboretum."],
+  },
+  {
+    id: "dot",
+    name: "Dot",
+    shirt: 0xf2b234,
+    legs: 0x5a4636,
+    skin: 0xf2d0b5,
+    hair: 0xd6cfe0,
+    path: [[121.4, -68.4], [122.2, -68.4]], // by the pond
+    speed: 0.5,
+    lines: ["Tea, toast and the best view of the pond in Lincoln."],
+  },
+  {
+    id: "bernard",
+    name: "Bernard",
+    shirt: 0xb23a48,
+    legs: 0x1a1a22,
+    skin: 0xd9a37a,
+    hat: 0x1a1a22,
+    hair: 0xb8b0a6,
+    path: [[111.3, -75.4], [111.3, -74.4]], // on the path round the bandstand
+    speed: 0.5,
+    lines: ["Tuba's tuned. Pull up a bench."],
+  },
   {
     id: "elizabeth",
     name: "Elizabeth",

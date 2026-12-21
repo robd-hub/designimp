@@ -62,6 +62,7 @@ export function Park({ p, font, reduce }: Props) {
   const trunks = useMemo(() => ARB_TREES.map((t) => ({ at: [t.x, y(t.z) + 0.8 * t.s, t.z] as V3, scale: [t.s, t.s, t.s] as V3 })), [p]); // eslint-disable-line react-hooks/exhaustive-deps
   const crowns = useMemo(() => ARB_TREES.map((t, i) => ({ at: [t.x, y(t.z) + 2.3 * t.s, t.z] as V3, scale: [t.s, t.s * (i % 3 ? 1 : 1.35), t.s] as V3 })), [p]); // eslint-disable-line react-hooks/exhaustive-deps
   const [bx, bz] = A.band;
+  const solved = usePlay((s) => s.casesDone.includes("bandstand-bell"));
   return (
     <group position={[p.x, 0, p.z]} {...placeEvents(p)}>
       <Strip w={2 * hw} d={2 * hd} color={LAWN} y={0.03} wz={p.z} />
@@ -84,6 +85,9 @@ export function Park({ p, font, reduce }: Props) {
         <Part geometry={geo.cyl(2.45, 2.45, 0.25, 8)} color={0xf2ead8} outline={0.04} position-y={2.75} />
         <Part geometry={geo.cone(2.5, 1.4, 8)} color={0x2f6d55} outline={0.05} position-y={3.55} />
         <Part geometry={geo.sphere(0.2, 8, 6)} color={0xc8973a} outline={0.03} position-y={4.35} />
+        {/* the little brass bell on its hook under the roof: the Bandstand Bell case (cases.ts), back once it's solved */}
+        <mesh geometry={geo.box(0.04, 0.4, 0.04)} material={toon(0x3a3228)} position-y={2.45} />
+        {solved && <Bell position={[0, 2.05, 0]} />}
       </group>
       {/* the stone lion on his plinth, looking out over the path past him */}
       <group position={[A.lion.x, y(A.lion.z), A.lion.z]} rotation-y={Math.PI / 2}>
@@ -112,6 +116,7 @@ export function Park({ p, font, reduce }: Props) {
       <Many geometry={geo.cyl(0.18, 0.24, 1.6, 6)} color={0x6b4a2e} list={trunks} />
       <Many geometry={geo.sphere(1.25, 10, 8)} color={0x3f8f3a} list={crowns} />
       <Trail p={p} reduce={reduce} />
+      <CaseProps p={p} reduce={reduce} solved={solved} />
     </group>
   );
 }
@@ -199,5 +204,69 @@ function Hedgehog() {
       <Part geometry={geo.sphere(0.12, 8, 6)} color={0xc9a27a} outline={0.02} position={[0, 0.1, 0.38]} scale={[1, 0.9, 1.2]} />
       <mesh geometry={geo.sphere(0.04, 6, 5)} material={toon(0x1a1320)} position={[0, 0.12, 0.52]} />
     </group>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+// The Bandstand Bell (cases.ts): a magpie's feather by the bandstand steps and the old oak in the north-west corner with
+// a nest of shiny things in its crown. Once the case is open, a gold glint marks each clue not yet found, and walking
+// near one writes it in the Casebook. The bell is in the nest until the case is solved, then it's back on the bandstand.
+function Bell({ position }: { position: V3 }) {
+  return (
+    <group position={position}>
+      <Part geometry={geo.dome(0.2)} color={0xd9a21f} outline={0.03} />
+      <mesh geometry={geo.cyl(0.21, 0.23, 0.05, 12)} material={toon(0xb8861a)} position-y={0.02} />
+      <mesh geometry={geo.sphere(0.05, 6, 5)} material={toon(0x6b4a2e)} position-y={-0.03} />
+    </group>
+  );
+}
+
+function Glint({ at, reduce }: { at: V3; reduce: boolean }) {
+  const ref = useRef<THREE.Mesh>(null!);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    if (reduce) return;
+    ref.current.rotation.y = t * 2;
+    ref.current.position.y = at[1] + Math.sin(t * 2.4) * 0.1;
+  });
+  return <mesh ref={ref} geometry={geo.cone(0.14, 0.3, 4)} material={toon(0xffd34d)} position={at} />;
+}
+
+function CaseProps({ p, reduce, solved }: { p: Place; reduce: boolean; solved: boolean }) {
+  const y = lift(p);
+  const clues = usePlay((s) => s.caseClues);
+  const started = clues.includes("start");
+  const { feather, oak } = A.case;
+  useFrame(() => {
+    if (!started) return;
+    const st = usePlay.getState();
+    for (const [id, c] of [["feather", feather], ["nest", oak]] as const) {
+      if (!st.caseClues.includes(id) && Math.hypot(game.pos.x - p.x - c.x, game.pos.z - p.z - c.z) < c.r) st.addClue(id);
+    }
+  });
+  return (
+    <>
+      {/* a magpie's feather on the gravel */}
+      <group position={[feather.x, y(feather.z) + 0.1, feather.z]} rotation-y={0.7}>
+        <Part geometry={geo.sphere(0.1, 8, 6)} color={0x1a1a22} outline={0.02} scale={[0.5, 0.12, 3.2]} />
+        <mesh geometry={geo.sphere(0.1, 8, 6)} material={toon(0xf6f3ea)} position={[0.03, 0.02, -0.1]} scale={[0.25, 0.1, 1.6]} />
+        <mesh geometry={geo.sphere(0.1, 8, 6)} material={toon(0x1f8f9a)} position={[0, 0.01, 0.28]} scale={[0.45, 0.1, 0.9]} />
+      </group>
+      {/* the old oak: a broad trunk and a big crown, with the nest on top */}
+      <group position={[oak.x, y(oak.z), oak.z]}>
+        <Part geometry={geo.cyl(0.4, 0.55, 3.2, 8)} color={0x5a3d24} outline={0.04} position-y={1.6} />
+        <Part geometry={geo.sphere(2.2, 12, 10)} color={0x2f7f33} outline={0.04} position-y={4} scale={[1, 0.85, 1]} />
+        <Part geometry={geo.sphere(1.5, 10, 8)} color={0x3f8f3a} outline={0.04} position={[0.9, 4.9, -0.6]} />
+        <group position={[0.4, 5.6, 0.5]}>
+          <Part geometry={geo.cyl(0.55, 0.4, 0.25, 10)} color={0x6b4a2e} outline={0.03} />
+          <mesh geometry={geo.sphere(0.07, 6, 5)} material={toon(0xc8c8d0)} position={[0.25, 0.17, 0.15]} />
+          <mesh geometry={geo.sphere(0.07, 6, 5)} material={toon(0xe2552a)} position={[-0.2, 0.16, 0.2]} />
+          <mesh geometry={geo.box(0.3, 0.03, 0.08)} material={toon(0xd8d8e0)} position={[-0.05, 0.16, -0.25]} rotation-y={0.5} />
+          {!solved && <Bell position={[0, 0.12, 0]} />}
+        </group>
+      </group>
+      {started && !clues.includes("feather") && <Glint at={[feather.x, y(feather.z) + 0.9, feather.z]} reduce={reduce} />}
+      {started && !clues.includes("nest") && <Glint at={[oak.x + 0.4, y(oak.z) + 6.7, oak.z + 0.5]} reduce={reduce} />}
+    </>
   );
 }

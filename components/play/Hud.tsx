@@ -8,6 +8,7 @@ import { PLACES, hex, inSeason, currentSeason, shopSign, type Place } from "./pl
 import { game, usePlay, walkTo, zoomBy, keepHover, leaveCard, autoWalking, hasShopLink } from "./store";
 import { HIDDEN } from "./hidden";
 import HuntPanel from "./HuntPanel";
+import Casebook from "./Casebook";
 import PlayLeadForm from "./PlayLeadForm";
 import MiniGame from "./MiniGame";
 import { TravelToggle, TaxiRide } from "./Taxi";
@@ -47,7 +48,7 @@ export default function Hud() {
 
 function HudPanels() {
   const setPhoto = usePlay((st) => st.setPhoto);
-  const { open, near, nearNpc, talk, ready, openPlace, close, startTalk, nextLine, night, toggleNight, street, toggleStreet, found, badge, setBadge, huntOpen, setHuntOpen, hover, setHover, season } = usePlay();
+  const { open, near, nearNpc, talk, ready, openPlace, close, startTalk, nextLine, night, toggleNight, street, toggleStreet, found, badge, setBadge, huntOpen, setHuntOpen, caseClues, casebookOpen, setCasebookOpen, hover, setHover, season } = usePlay();
   const yourShop = usePlay((st) => st.shop?.name.trim() ?? "");
   const openShop = usePlay((st) => (open && st.shop?.lot === open.id ? st.shop.name : ""));
   const total = HIDDEN.length;
@@ -223,6 +224,11 @@ function HudPanels() {
         <button className={s.card} onClick={toggleStreet} aria-pressed={street} title={street ? "Back to map view" : "Street view"}>
           {narrow ? (street ? "Map" : "Street") : street ? "Map view" : "Street view"}
         </button>
+        {caseClues.includes("start") && (
+          <button className={s.card} aria-expanded={casebookOpen} onClick={() => setCasebookOpen(!casebookOpen)} title="Your Casebook: clues and cases">
+            {narrow ? "Case" : "Casebook"}
+          </button>
+        )}
         <button className={`${s.card} ${spotter ? s.spotter : ""}`} aria-live="polite" aria-expanded={huntOpen} onClick={() => setHuntOpen(!huntOpen)} title="Imp hunt clues">
           {/* shorter on phones, to save room */}
           {spotter ? (narrow ? "Spotter ★" : "Imp Spotter ★") : `${narrow ? "Imps" : "Imps found"} ${found.length}/${total}`}
@@ -255,6 +261,7 @@ function HudPanels() {
       </div>
       )}
       <HuntPanel />
+      <Casebook />
       {!narrow && <WeatherChip narrow={narrow} />}
       <TourBar />
       {!narrow && <WhatsOn />}
@@ -353,9 +360,9 @@ function HudPanels() {
       {talk ? (
         <button className={`${s.card} ${s.speech}`} onClick={nextLine} aria-live="polite">
           <b>{talk.npc.name}</b>
-          <span>{talk.npc.lines[talk.line]}</span>
+          <span>{(talk.lines ?? talk.npc.lines)[talk.line]}</span>
           <small>
-            <kbd>E</kbd> {talk.line + 1 < talk.npc.lines.length ? "more" : "bye"}
+            <kbd>E</kbd> {talk.line + 1 < (talk.lines ?? talk.npc.lines).length ? "more" : "bye"}
           </small>
         </button>
       ) : nearNpc && !open ? (

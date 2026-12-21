@@ -5,6 +5,7 @@ import { usePlay, game } from "./store";
 import { HIDDEN } from "./hidden";
 import { ARBORETUM } from "./colliders";
 import { QUESTS, badges } from "./quests";
+import { CASES } from "./cases";
 import s from "./play.module.css";
 
 // The Imp hunt's clue list (opens from the counter), with the Arboretum trail under it, and the "found one" toasts.
@@ -27,7 +28,7 @@ function nearestHint(found: string[]) {
 }
 
 export default function HuntPanel() {
-  const { quests, lastQuest, badgesOpen, setBadgesOpen, found, lastFound, clearLastFound, huntOpen, setHuntOpen, badge, parkSeen, lastSpotted } = usePlay();
+  const { quests, lastQuest, badgesOpen, setBadgesOpen, found, lastFound, clearLastFound, huntOpen, setHuntOpen, badge, parkSeen, lastSpotted, casesDone, setCasebookOpen } = usePlay();
   const total = HIDDEN.length;
   const [hint, setHint] = useState("");
   const trail = ARBORETUM.finds;
@@ -51,7 +52,7 @@ export default function HuntPanel() {
   }, [lastQuest]);
 
   const quest = QUESTS.find((q) => q.id === lastQuest);
-  const list = badges(found.length, total, parkSeen.length, trail.length, quests.length);
+  const list = badges(found.length, total, parkSeen.length, trail.length, quests.length, casesDone.length, CASES.length);
   const got = HIDDEN.find((h) => h.id === lastFound);
   const spotted = trail.find((f) => f.id === lastSpotted);
   return (
@@ -122,6 +123,15 @@ export default function HuntPanel() {
               );
             })}
           </ul>
+          <button
+            className={s.hintBtn}
+            onClick={() => {
+              setHuntOpen(false);
+              setCasebookOpen(true);
+            }}
+          >
+            Casebook ({casesDone.length}/{CASES.length} solved)
+          </button>{" "}
           <button className={s.hintBtn} onClick={() => setBadgesOpen(true)}>
             My badges ({list.filter((b) => b.have >= b.of).length}/{list.length})
           </button>

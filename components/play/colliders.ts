@@ -2187,6 +2187,11 @@ export const ARBORETUM = {
   pond: { x: 10, z: 2.5, rx: 2.9, rz: 2 },
   bench: { x: -3, z: -11.7 },
   paths: ARB_RUNS.map((r) => r.map((k) => AP[k])),
+  // the Bandstand Bell case (cases.ts): clues to find, each picked up by walking within `r` of it, and the old oak with the nest
+  case: {
+    feather: { x: 1.3, z: -1.5, r: 1.9 },
+    oak: { x: -10.5, z: -8.8, r: 3.4 },
+  },
   // the Arboretum trail: things to spot, each picked up by walking within `r` of it
   finds: [
     { id: "squirrel", x: -10, z: -4.5, r: 1.9, name: "A grey squirrel", clue: "Something bushy-tailed on the lawn west of the bandstand." },
@@ -2215,6 +2220,7 @@ export const ARB_TREES: { x: number; z: number; s: number }[] = (() => {
     Math.hypot(x - A.lion.x, z - A.lion.z) > 2.8 &&
     Math.hypot(x - A.bench.x, z - A.bench.z) > 2.4 &&
     A.finds.every((f) => Math.hypot(x - f.x, z - f.z) > 2.2) &&
+    Math.hypot(x - A.case.oak.x, z - A.case.oak.z) > 3 &&
     !(Math.abs(x) < 4 && z > A.hd - 4);
   for (let tries = 0; out.length < 20 && tries < 2000; tries++) {
     const x = -A.hw + 1.6 + rand() * (2 * A.hw - 3.2),
@@ -2238,6 +2244,7 @@ const ARB_BOXES = (() => {
     { x0: A.lion.x - 1.15, x1: A.lion.x + 1.15, z0: A.lion.z - 0.65, z1: A.lion.z + 0.65 }, // the lion's plinth, side on
     { x0: A.pond.x - A.pond.rx, x1: A.pond.x + A.pond.rx, z0: A.pond.z - A.pond.rz, z1: A.pond.z + A.pond.rz },
     { x0: A.bench.x - 1, x1: A.bench.x + 1, z0: A.bench.z - 0.3, z1: A.bench.z + 0.3 },
+    sq(A.case.oak.x, A.case.oak.z, 0.5), // the old oak's trunk
     ...ARB_TREES.map((t) => sq(t.x, t.z, 0.3 * t.s + 0.15)), // trunks only: the Imp can walk under the branches
   ];
   return local.map((b) => ({ x0: ARB_X + b.x0, x1: ARB_X + b.x1, z0: ARB_Z + b.z0, z1: ARB_Z + b.z1 }));
