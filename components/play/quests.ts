@@ -13,10 +13,11 @@ export const QUESTS: Quest[] = [
 export type Badge = { id: string; name: string; how: string; have: number; of: number };
 
 // The badge screen: what each badge is for, and how far along the visitor is.
-export function badges(found: number, totalImps: number, parkSeen: number, trail: number, quests: number): Badge[] {
+export function badges(found: number, totalImps: number, parkSeen: number, trail: number, quests: number, cases = 0, totalCases = 1): Badge[] {
   return [
     { id: "spotter", name: "Imp Spotter", how: "Find every hidden imp.", have: found, of: totalImps },
     { id: "ranger", name: "Arboretum Ranger", how: "Spot all the creatures on the Arboretum trail.", have: parkSeen, of: trail },
     { id: "explorer", name: "Lincoln Explorer", how: "Finish every quest.", have: quests, of: QUESTS.length },
+    { id: "detective", name: "Casebook Detective", how: "Close every case in the Casebook.", have: cases, of: totalCases },
   ];
 }

@@ -8,13 +8,14 @@ import { NPCS, npcPos, type Npc } from "./npcs";
 import { crossings, inCornhill, CORNHILL_WAY, RAIL, APPROACH, clearLine, upOnWalls, dropLevel, WATERSIDE_WAY } from "./colliders";
 import { duskAt } from "./sunclock";
 import { cleanName, cleanType, cleanColour, type ShopType } from "./shop";
+import { caseTalk, CASES } from "./cases";
 
 type PlayState = {
   ready: boolean;
   open: Place | null;
   near: Place | null;
   nearNpc: Npc | null;
-  talk: { npc: Npc; line: number } | null;
+  talk: { npc: Npc; line: number; lines?: string[] } | null; // `lines` replaces the townsperson's own when a case is on (cases.ts)
   setReady: () => void;
   setNear: (p: Place | null, n: Npc | null) => void;
   startTalk: (n: Npc) => void;
@@ -43,6 +44,13 @@ type PlayState = {
   doQuest: (id: string) => void;
   badgesOpen: boolean; // the badge screen
   setBadgesOpen: (o: boolean) => void;
+  caseClues: string[]; // the Casebook: clues gathered ("start" is the case being opened)
+  casesDone: string[]; // cases closed
+  lastClue: string | null; // the one just found, for its toast
+  casebookOpen: boolean;
+  setCasebookOpen: (o: boolean) => void;
+  addClue: (id: string) => void;
+  closeCase: (id: string) => void;
   huntOpen: boolean; // the Imp hunt clue list
   setHuntOpen: (o: boolean) => void;
   collect: (id: string, total: number) => void;
@@ -93,6 +101,21 @@ function loadQuests(): string[] {
   } catch {
     return [];
   }
+}
+const CASE_KEY = "imp-casebook";
+function loadCases(): { clues: string[]; done: string[] } {
+  try {
+    const v = JSON.parse(localStorage.getItem(CASE_KEY) ?? "{}");
+    const list = (x: unknown) => (Array.isArray(x) ? x.filter((y): y is string => typeof y === "string") : []);
+    return { clues: list(v.clues), done: list(v.done) };
+  } catch {
+    return { clues: [], done: [] };
+  }
+}
+function saveCases(clues: string[], done: string[]) {
+  try {
+    localStorage.setItem(CASE_KEY, JSON.stringify({ clues, done }));
+  } catch {}
 }
 const SHOP_KEY = "imp-shop";
 function loadShop(): PlayState["shop"] {
@@ -201,10 +224,14 @@ export const usePlay = create<PlayState>((set) => ({
   startTalk: (npc) => {
     game.target = null;
     game.pendingNpc = null;
-    set({ talk: { npc, line: 0 } });
+    // someone in a case says what the case needs, and the clue goes in the Casebook
+    const st = usePlay.getState();
+    const said = caseTalk(npc.id, st.caseClues, st.casesDone);
+    said?.clues.forEach((c) => st.addClue(c));
+    set({ talk: { npc, line: 0, lines: said?.lines } });
   },
   nextLine: () =>
-    set(({ talk }) => ({ talk: talk && talk.line + 1 < talk.npc.lines.length ? { ...talk, line: talk.line + 1 } : null })),
+    set(({ talk }) => ({ talk: talk && talk.line + 1 < (talk.lines ?? talk.npc.lines).length ? { ...talk, line: talk.line + 1 } : null })),
   endTalk: () => set({ talk: null }),
   close: () => {
     syncUrl(null);
@@ -286,12 +313,33 @@ export const usePlay = create<PlayState>((set) => ({
     }),
   badgesOpen: false,
   setBadgesOpen: (badgesOpen) => set({ badgesOpen }),
+  caseClues: [],
+  casesDone: [],
+  lastClue: null,
+  casebookOpen: false,
+  setCasebookOpen: (casebookOpen) => set({ casebookOpen }),
+  addClue: (id) =>
+    set(({ caseClues, casesDone }) => {
+      if (caseClues.includes(id)) return {};
+      const next = [...caseClues, id];
+      saveCases(next, casesDone);
+      track(id === "start" ? "play_case_started" : "play_case_clue", { clue: id, found: next.length });
+      return { caseClues: next, lastClue: id };
+    }),
+  closeCase: (id) =>
+    set(({ caseClues, casesDone }) => {
+      if (casesDone.includes(id)) return {};
+      const next = [...casesDone, id];
+      saveCases(caseClues, next);
+      track("play_case_closed", { case: id, done: next.length, of: CASES.length });
+      return { casesDone: next };
+    }),
   huntOpen: false,
   setHuntOpen: (huntOpen) => set({ huntOpen }),
   hydrate: () => {
     const linked = shopFromLink();
     if (linked) saveShop(linked);
-    set({ night: isNight(), season: currentSeason(), found: loadFound(), parkSeen: loadSeen(), quests: loadQuests(), shop: linked ?? loadShop(), welcome: firstArrival() });
+    set({ night: isNight(), season: currentSeason(), found: loadFound(), parkSeen: loadSeen(), quests: loadQuests(), caseClues: loadCases().clues, casesDone: loadCases().done, shop: linked ?? loadShop(), welcome: firstArrival() });
   },
   welcome: false,
   setWelcome: (welcome) => {
