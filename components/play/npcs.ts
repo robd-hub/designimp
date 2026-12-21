@@ -1,6 +1,6 @@
 import { todaysEvents, eventLine, type TownEvent } from "./events";
 import * as THREE from "three";
-import { FOOTPATH_ROUTE, ROUNDABOUT } from "./colliders";
+import { FOOTPATH_ROUTE, ROUNDABOUT, NEWS_STAND } from "./colliders";
 
 // Townsfolk who stroll the streets. Walk up to one and press E to chat.
 export type Npc = {
@@ -32,6 +32,38 @@ export const NPCS: Npc[] = [
       "Welcome to Ayuri Beauty! Customers can book their appointments online now, no phone call needed.",
       "Working with Rob was really easy. He listened to all my suggestions and put together a really pretty website.",
       "Three months after the new website went live, we were full most days. I'm even planning a second salon.",
+    ],
+  },
+  // Fred Doughty, selling newspapers at his stand in St Marks
+  {
+    id: "fred",
+    name: "Fred Doughty",
+    shirt: 0x6b7f5a, // a green knitted waistcoat look
+    legs: 0x3a3a46,
+    skin: 0xf2d0b5,
+    hat: 0x4a4038, // flat cap
+    path: [[NEWS_STAND.x - 1.2, NEWS_STAND.z - 1.6], [NEWS_STAND.x + 1.2, NEWS_STAND.z - 1.6]],
+    speed: 0.5,
+    lines: [
+      "Morning papers! Get your newspaper here, fresh today.",
+      "Welcome to St Marks. Mind the pigeons, they like a bit of print.",
+    ],
+  },
+  // Reg, out in the field at Lindum Sports Club's cricket ground, in whites
+  {
+    id: "reg",
+    name: "Reg Doughty",
+    shirt: 0xf6f3ea,
+    legs: 0xf6f3ea,
+    skin: 0xf2d0b5,
+    hat: 0xf6f3ea, // white cricket cap
+    path: [[62.5, -170], [64.5, -170.6]],
+    speed: 0.5,
+    // the cricket highlights are from the Lincoln papers, which print "R. Doughty", as Rob gave them
+    lines: [
+      "I played for Clayton's from 1947 to 1966, mostly as a bowler.",
+      "1950: three wickets in four balls at Saxilby. 1951: six for 49 against South Cliffe, and a score of 32.",
+      "1953: a score of 72. 1966: five for 25 against Hartsholme, when I was 40.",
     ],
   },
   {

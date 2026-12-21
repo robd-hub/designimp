@@ -1081,6 +1081,9 @@ export const ST_MARKS = {
     { x: WHARF_EAST.x1 + 2.5, z: (stMarksLot.z0 + stMarksLot.z1) / 2, len: 5, deep: stMarksLot.z1 - stMarksLot.z0, rot: Math.PI },
   ],
 };
+// Fred Doughty's newspaper stand on the south side of the St Marks street, near the High Street end, with Fred
+// pacing the paving in front of it (npcs.ts). The stand is solid.
+export const NEWS_STAND = { x: ST_MARKS.street.x1 - 8, z: ST_MARKS.street.z1 - 1.4, w: 2.6, d: 1.2 };
 // The Witham coming up from the south into the Brayford's south-east corner, between the University on its
 // west bank and Brayford Wharf East on its east bank, as in real Lincoln. It passes under the main road on a road
 // bridge and under the railway on a rail bridge, runs on south past the back of St Marks, then turns west at
