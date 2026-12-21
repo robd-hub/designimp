@@ -5,7 +5,7 @@ export type PlaceItem = { title: string; detail: string; href?: string; image?: 
 export type Place = {
   id: string;
   // defaults to shop; tank is drawn on its roundabout; lots open the mockup form
-  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower" | "romangate" | "museum" | "cricket" | "works" | "countrypark" | "prison" | "golf" | "inn" | "common" | "church" | "markethall";
+  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower" | "romangate" | "museum" | "cricket" | "works" | "countrypark" | "prison" | "golf" | "inn" | "common" | "church" | "markethall" | "gatearch" | "statue" | "friary";
   name: string; // shown on the building sign
   kicker: string;
   nav?: string; // label in the "Go to" list, when the kicker is too long
@@ -2084,6 +2084,69 @@ export const PLACES: Place[] = [
     intro: [
       "St Peter at Gowts is the other old church of Wigford, a little further down the High Street from St Mary le Wigford. Like its neighbour, its tower is Anglo-Saxon, with the long-and-short stonework at the corners that the Saxon builders used.",
       "Between them the two churches show how old this stretch of Lincoln is, long before the Normans came up the hill.",
+    ],
+  },
+  {
+    id: "pottergate-arch",
+    kind: "gatearch",
+    name: "Pottergate Arch",
+    kicker: "Gateway · cathedral close",
+    nav: "Pottergate Arch",
+    // the narrow gap between the Chancery and the houses east of the cathedral, the road out of the close
+    x: 111.5,
+    z: -127.2,
+    w: 3.4,
+    d: 2.4,
+    h: 3.6,
+    wall: 0xcdbf9f,
+    roof: 0xcdbf9f,
+    roofType: "flat",
+    rot: Math.PI / 2,
+    intro: [
+      "Pottergate Arch is a narrow stone gateway through the wall of the cathedral close, dating from the middle of the 14th century. It was one of the gates that let people in and out of the close, and it's still there, with the road passing straight through it.",
+      "In real Lincoln it stands on Pottergate at the east end of the close. Here it sits in the gap east of the cathedral.",
+    ],
+  },
+  {
+    id: "tennyson-statue",
+    kind: "statue",
+    name: "Tennyson Statue",
+    kicker: "Statue · cathedral grounds",
+    nav: "Tennyson statue",
+    // on the open lawn south of the cathedral, beside the path round it
+    x: 84,
+    z: -109.7,
+    w: 1.8,
+    d: 1.8,
+    h: 3.9,
+    wall: 0xd9cbb0,
+    roof: 0x4a4a3e,
+    roofType: "flat",
+    rot: 0,
+    intro: [
+      "Alfred, Lord Tennyson, the Poet Laureate, was born in Lincolnshire, and the city has a statue of him in the cathedral grounds. It's by the artist G. F. Watts, who worked on it from 1898 to 1903, and it was put up in 1905.",
+      "It shows Tennyson looking down at a small flower in his hand, with his wolfhound Karenina at his side. The pose is taken from his poem about a flower in a crannied wall.",
+    ],
+  },
+  {
+    id: "greyfriars",
+    kind: "friary",
+    name: "Greyfriars",
+    kicker: "Medieval friary · Broadgate",
+    nav: "Greyfriars",
+    // beside the Central Library, east of it on Clasketgate's south side, where real Lincoln has Broadgate and Free School Lane meet
+    x: 65.5,
+    z: -40,
+    w: 10,
+    d: 6,
+    h: 4.6,
+    wall: 0xd2c3a4,
+    roof: 0x5a6068,
+    roofType: "pitch",
+    rot: 0,
+    intro: [
+      "Greyfriars was a Franciscan friary, founded in Lincoln around 1230. The building that's left is the friary's infirmary, one of the oldest buildings of its kind still standing in the city. The friars were turned out in 1538, when the monasteries were closed.",
+      "Afterwards it was a grammar school, then from 1907 the city and county museum, and later part of the library. It stood empty for a while, and a restoration has been planned to bring it back into use.",
     ],
   },
 ];
