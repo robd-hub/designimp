@@ -46,8 +46,9 @@ export default function Casebook() {
 
 function CaseView({ c, clues, done, onSolved }: { c: Case; clues: string[]; done: boolean; onSolved: () => void }) {
   const started = clues.includes("start");
-  const found = c.clues.filter((k) => clues.includes(k.id));
-  const all = found.length === c.clues.length;
+  const needed = c.clues.filter((k) => !k.bonus);
+  const found = needed.filter((k) => clues.includes(k.id));
+  const all = found.length === needed.length;
   const [pick, setPick] = useState<{ who?: string; where?: string; why?: string }>({});
   const [right, setRight] = useState<{ who?: boolean; where?: boolean; why?: boolean } | null>(null);
   const [asking, setAsking] = useState(false);
@@ -102,7 +103,7 @@ function CaseView({ c, clues, done, onSolved }: { c: Case; clues: string[]; done
       {started && !done && (
         <>
           <p className={s.sub}>
-            {found.length}/{c.clues.length} clues found.
+            {found.length}/{needed.length} clues found.
           </p>
           {all && !asking && (
             <button className={base.hintBtn} onClick={() => setAsking(true)}>
