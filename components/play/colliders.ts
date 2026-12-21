@@ -528,6 +528,11 @@ export const APPROACH: Record<string, [number, number][]> = {
     [YARD_SPUR_X, P.z0 + P.w / 2],
   ],
 };
+// The same way round the north side and down the cathedral's east end, then on to the statue on the south lawn or
+// out to Pottergate Arch in the gap east of the cathedral.
+const EAST_RING_NORTH: [number, number] = [P.x1 - P.w / 2, P.z0 + P.w / 2];
+APPROACH["tennyson-statue"] = [...APPROACH["minster-yard"], EAST_RING_NORTH, [P.x1 - P.w / 2, P.z1 - P.w / 2], [84, P.z1 - P.w / 2]];
+APPROACH["pottergate-arch"] = [...APPROACH["minster-yard"], EAST_RING_NORTH, [P.x1 - P.w / 2, -127.2], [106, -127.2]];
 // The path round the cathedral is Minster Yard's, laid in setts (Town.tsx), with a spur north across the lawn to
 // the close houses' doors.
 export const RING_PATHS = [
@@ -2426,7 +2431,7 @@ function aroundDyke(route: [number, number][]) {
 const NF_AREA = { x0: 11, x1: 76, z0: NORTH, z1: -143 }; // kept clear of trees
 
 // The seasonal market adds its own solid parts while it's in town (MoreLandmarks.tsx).
-const boxes = PLACES.filter((p) => !["tank", "gate", "arch", "market", "gatehouse", "lawn", "retailpark", "cricket", "countrypark", "common", "golf"].includes(p.kind ?? "shop")).flatMap((p) => {
+const boxes = PLACES.filter((p) => !["tank", "gate", "arch", "market", "gatehouse", "lawn", "retailpark", "cricket", "countrypark", "common", "golf", "gatearch"].includes(p.kind ?? "shop")).flatMap((p) => {
   const f = footprint(p);
   if (p.kind === "lot") {
     // only the signboard at the back of the plot is solid
@@ -2500,7 +2505,7 @@ const OLD_BOUND = 76;
 const EMERGENCY_IDS = ["fire-station", "ambulance-station"];
 // The Theatre Royal, the Mint Wall, the Drill Hall, the Central Library, the two Labs shops, Agent Parrot and MTDbadger, and Michaelgate's plot came later still.
 const LATER_IDS = ["theatre-royal", "mint-wall", "drill-hall", "central-library", "agent-report-card", "cheap-first", "agent-parrot", "mtdbadger", "tolet-michaelgate", "temple-gardens", "tolet-carline-road", "raf-waddington", "st-catherines", "brayford-way", "water-tower", "east-gate", "tolet-north-road", "lindum-sports", "roman-wall", "hmp-lincoln", "titanic-works", "pyewipe-inn", "west-common", "canwick-golf"];
-LATER_IDS.push("lincs-life", "st-mary-wigford", "central-market", "st-peter-gowts"); // the Museum of Lincolnshire Life came later too
+LATER_IDS.push("lincs-life", "st-mary-wigford", "central-market", "st-peter-gowts", "pottergate-arch", "tennyson-statue", "greyfriars"); // the Museum of Lincolnshire Life came later too
 // (a few of the first lot landed in Brayford Pool itself)
 const inPool = (x: number, z: number) => {
   const p = PLACES.find((q) => q.kind === "water")!;
@@ -2648,6 +2653,13 @@ const circles = [...TREES.map(([cx, cz, s]) => ({ cx, cz, r: 0.7 * s + 0.5 })), 
 
 // Solid boxes that come and go while the town is up, like a visitor's own shop built on a plot, by id.
 export const EXTRA_BOXES = new Map<string, { x0: number; x1: number; z0: number; z1: number }>();
+// Pottergate Arch (OldStone.tsx): the piers either side of the opening are solid, the opening itself is open.
+{
+  const a = footprint(PLACES.find((p) => p.id === "pottergate-arch")!),
+    mid = (a.z0 + a.z1) / 2;
+  EXTRA_BOXES.set("pottergate-n", { x0: a.x0, x1: a.x1, z0: a.z0, z1: mid - 1 });
+  EXTRA_BOXES.set("pottergate-s", { x0: a.x0, x1: a.x1, z0: mid + 1, z1: a.z1 });
+}
 
 // barrier: whether the level crossing counts as blocked while its barriers are down.
 // Whether the Imp can't stand at a point, on the level it's on (the ground, the castle's steps or its walls).
