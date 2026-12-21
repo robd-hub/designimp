@@ -9,6 +9,7 @@ import { Part, geo, toon, LAMP } from "./toon";
 import { TERRACE } from "./colliders";
 import { Strip } from "./terrain";
 import { placeEvents } from "./store";
+import { todaysEvents, RACE_EVERY } from "./events";
 import { Sign, useSign } from "./MoreLandmarks";
 import { Instances, NameSign, TerraceHouses, type Item } from "./SincilStreets";
 
@@ -131,7 +132,10 @@ const LEGS: [number, number][] = [
   [-0.7, -0.26],
 ];
 
-function HorseAt({ h, reduce }: { h: Horse; reduce: boolean }) {
+// A racehorse's place at a moment, from RaceDay: where it is, which way it faces, and how hard it's going (0 standing, 1 flat out).
+type Ride = { x: number; z: number; dir: number; run: number };
+
+function HorseAt({ h, reduce, ride, silks }: { h: Horse; reduce: boolean; ride?: (t: number) => Ride | null; silks?: number }) {
   const root = useRef<THREE.Group>(null);
   const bob = useRef<THREE.Group>(null);
   const neck = useRef<THREE.Group>(null);
@@ -140,10 +144,37 @@ function HorseAt({ h, reduce }: { h: Horse; reduce: boolean }) {
   const ears = useRef<(THREE.Group | null)[]>([]);
   const legs = useRef<(THREE.Group | null)[]>([]);
   const knees = useRef<(THREE.Group | null)[]>([]);
-  const gait = useRef({ g: 0, last: 0 });
+  const gait = useRef({ g: 0, last: 0, rx: 1e9, rz: 0 });
   const c = COATS[h.coat];
   const place = (t: number) => {
     if (!root.current || !bob.current || !neck.current || !head.current || !tail.current) return;
+    const r = ride?.(t);
+    if (ride) root.current.visible = !!r;
+    if (r) {
+      // racing: the stride follows the ground covered, long and quick, head up, neck stretched out, rider crouched
+      const g = gait.current;
+      g.g += Math.hypot(r.x - g.rx, r.z - g.rz) * (g.rx === 1e9 ? 0 : 1);
+      g.rx = r.x;
+      g.rz = r.z;
+      root.current.position.set(r.x, 0, r.z);
+      root.current.rotation.y = -r.dir;
+      const ph = g.g * 2.3 + h.phase;
+      const run = r.run;
+      neck.current.rotation.z = THREE.MathUtils.lerp(-0.7, -1.0, run);
+      head.current.rotation.z = THREE.MathUtils.lerp(-0.7, -0.35, run);
+      bob.current.position.y = Math.abs(Math.sin(ph)) * 0.09 * run;
+      bob.current.rotation.z = Math.sin(ph) * 0.05 * run;
+      tail.current.rotation.y = 0;
+      tail.current.rotation.z = 0.5 * run;
+      legs.current.forEach((l, i) => {
+        const a = ph + (i === 1 || i === 2 ? 0.9 : 0) + (i > 1 ? 0.5 : 0);
+        const kn = knees.current[i];
+        if (l) l.rotation.z = Math.sin(a) * 0.95 * run;
+        if (kn) kn.rotation.z = -Math.max(0, Math.cos(a)) * 1.1 * run;
+      });
+      return;
+    }
+    if (ride) return;
     const k = (t / h.period) * Math.PI * 2 + h.phase;
     // it ambles to and fro along a line: quickest mid-way, standing still (head down, grazing) at each end
     const speed = Math.cos(k);
@@ -185,6 +216,14 @@ function HorseAt({ h, reduce }: { h: Horse; reduce: boolean }) {
       scale={h.size ?? 1}
     >
       <group ref={bob}>
+        {/* a jockey in silks, crouched over the withers */}
+        {silks !== undefined && (
+          <group position={[0.1, 1.95, 0]} rotation-z={-0.35}>
+            <Part geometry={geo.sphere(0.26, 10, 8)} color={silks} outline={0.03} scale={[1.2, 0.9, 0.9]} />
+            <Part geometry={geo.sphere(0.15, 8, 6)} color={0xf0c9a0} outline={0.02} position={[0.28, 0.2, 0]} />
+            <Part geometry={geo.sphere(0.16, 8, 6)} color={0x222222} outline={0.01} shadow={false} position={[0.28, 0.27, 0]} scale={[1, 0.6, 1]} />
+          </group>
+        )}
         {/* barrel, chest and rump */}
         <Part geometry={geo.sphere(0.5, 14, 10)} color={coat} outline={0.035} position-y={1.5} scale={[1.55, 0.9, 0.78]} />
         <Part geometry={geo.sphere(0.42, 12, 9)} color={coat} outline={0.03} position={[0.62, 1.55, 0]} scale={[1, 1.1, 0.95]} />
@@ -391,11 +430,68 @@ function Grandstand({ x, z }: { x: number; z: number }) {
   );
 }
 
+// Race day: a field of six goes once round the old course every RACE_EVERY seconds of the wall clock, and is gone from
+// the course in between. The finishing order is worked out from the race's number, so every visitor sees the same one.
+const SILKS = [0xc0392b, 0x2f6fb3, 0xe0b030, 0x3a8f4a, 0x7a3f9d, 0xf4f0e6];
+const LEAD_IN = 8, // standing at the post before the off
+  RUN = 22, // the best time round, seconds
+  PULL_UP = 8;
+const hash = (n: number) => {
+  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+};
+function raceRide(i: number, rx: number, rz: number): (t: number) => Ride | null {
+  return () => {
+    const now = Date.now() / 1000;
+    const race = Math.floor(now / RACE_EVERY);
+    const t = now - race * RACE_EVERY;
+    const pace = 1 - hash(race * 7 + i) * 0.16; // each runner's own speed in this race
+    const T = RUN / pace;
+    const u = t - LEAD_IN;
+    const lane = 0.9 + (i % 6) * 0.018;
+    let p = 0;
+    let run = 0;
+    if (u > 0) {
+      // surges and fades mean the lead changes hands on the way round
+      const wob = Math.sin((u / T) * Math.PI * 3 + i * 1.7 + race) * 0.025 * Math.sin((Math.min(u / T, 1)) * Math.PI);
+      p = Math.min(1, u / T + wob);
+      run = 1;
+      if (u > T) {
+        const after = u - T;
+        if (after > PULL_UP) return null;
+        p = 1 + Math.min(0.1, after * 0.03); // pulling up past the post
+        run = Math.max(0, 1 - after / 5);
+      }
+    }
+    // the field stands staggered a few lengths apart behind the post, then spreads
+    const a0 = Math.PI / 2 + 0.07 + (i % 6) * 0.01;
+    const a = a0 - p * Math.PI * 2;
+    const x = Math.cos(a) * rx * lane;
+    const z = Math.sin(a) * rz * lane;
+    // heading: along the way the angle runs
+    const dx = Math.sin(a) * rx * lane,
+      dz = -Math.cos(a) * rz * lane;
+    return { x, z, dir: Math.atan2(dz, dx), run };
+  };
+}
+function RaceDay({ rx, rz, reduce }: { rx: number; rz: number; reduce: boolean }) {
+  const runners = useMemo(() => SILKS.map((c, i) => ({ h: { x: 0, z: 0, coat: [0, 1, 2, 3, 4, 6][i], dir: 0, reach: 0, period: 60, phase: i * 1.3, size: 0.9 } as Horse, silks: c, ride: raceRide(i, rx, rz) })), [rx, rz]);
+  if (reduce) return null;
+  return (
+    <>
+      {runners.map((r, i) => (
+        <HorseAt key={i} h={r.h} reduce={false} ride={r.ride} silks={r.silks} />
+      ))}
+    </>
+  );
+}
+
 export function WestCommon({ p, font, reduce }: { p: Place; font: string; reduce?: boolean }) {
   const sign = useSign(p.name, "#1f3d2a", font);
   const hw = p.w / 2,
     hd = p.d / 2;
   const K = C.course;
+  const raceDay = useMemo(() => todaysEvents().some((e) => e.id === "race"), []);
   const ring = useMemo(() => new THREE.RingGeometry(0.86, 1, 64).rotateX(-Math.PI / 2), []);
   useEffect(() => () => ring.dispose(), [ring]);
   const posts = useMemo(() => Array.from({ length: 30 }, (_, i) => (i / 30) * Math.PI * 2), []);
@@ -432,6 +528,7 @@ export function WestCommon({ p, font, reduce }: { p: Place; font: string; reduce
         <Sign map={sign} w={3.2} h={0.8} position={[0, 1.55, 0.1]} />
         <Sign map={sign} w={3.2} h={0.8} position={[0, 1.55, -0.1]} rotation-y={Math.PI} />
       </group>
+      {raceDay && <RaceDay rx={K.rx} rz={K.rz} reduce={!!reduce} />}
       {HORSES.map((h, i) => (
         <HorseAt key={i} h={h} reduce={!!reduce} />
       ))}

@@ -1118,3 +1118,26 @@
     bottom: calc(var(--nav-h, 48px) + 256px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+/* floating pad: it waits faintly where the fixed pad would be, then appears under the thumb */
+.joyHint {
+  pointer-events: none;
+  opacity: 0.35;
+}
+.joyFloat {
+  position: fixed;
+  right: auto;
+  bottom: auto;
+  pointer-events: none;
+}
+.joyFloat::before {
+  display: none;
+}
+.padMode {
+  bottom: calc(var(--nav-h, 48px) + 214px + env(safe-area-inset-bottom, 0px));
+}
+@media (max-width: 600px) {
+  .padMode {
+    bottom: calc(var(--nav-h, 48px) + 294px + env(safe-area-inset-bottom, 0px));
+  }
+}

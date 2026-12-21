@@ -16,7 +16,7 @@ import { mockupHref } from "./shop";
 import Minimap from "./Minimap";
 import WhatsOn from "./WhatsOn";
 import { TourBar, TourStep, startTour } from "./Tour";
-import Joystick from "./Joystick";
+import Joystick, { FloatingPad } from "./Joystick";
 import PhotoMode from "./PhotoMode";
 import { useSound } from "./sound";
 import s from "./play.module.css";
@@ -68,6 +68,21 @@ function HudPanels() {
     setPadLeft(next);
     try {
       localStorage.setItem("imp-pad", next ? "left" : "right");
+    } catch {}
+  };
+  // floating pad: the stick appears under the thumb instead of sitting in a corner, remembered
+  const [padFloat, setPadFloat] = useState(() => {
+    try {
+      return localStorage.getItem("imp-pad-mode") === "float";
+    } catch {
+      return false;
+    }
+  });
+  const flipMode = () => {
+    const next = !padFloat;
+    setPadFloat(next);
+    try {
+      localStorage.setItem("imp-pad-mode", next ? "float" : "fixed");
     } catch {}
   };
   const [menuOpen, setMenuOpen] = useState(false); // phones: the buttons live in a drop-down
@@ -255,7 +270,10 @@ function HudPanels() {
       </div>}
       {touch && (street || tower || moveOn) && (
         <>
-          <Joystick left={padLeft} />
+          {padFloat ? <FloatingPad left={padLeft} /> : <Joystick left={padLeft} />}
+          <button className={`${s.card} ${s.padSide} ${s.padMode} ${padLeft ? s.padSideL : ""}`} onClick={flipMode}>
+            {padFloat ? "Pad: floating" : "Pad: fixed"}
+          </button>
           <button className={`${s.card} ${s.padSide} ${padLeft ? s.padSideL : ""}`} onClick={flipPad} aria-label={padLeft ? "Move the pad to the right" : "Move the pad to the left"}>
             {padLeft ? "Pad to right ▶" : "◀ Pad to left"}
           </button>
