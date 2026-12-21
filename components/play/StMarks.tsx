@@ -2,7 +2,7 @@ import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import type { Place } from "./places";
 import { Part, geo, toon, signTexture, WINDOW, LAMP } from "./toon";
-import { ST_MARKS, seeded } from "./colliders";
+import { ST_MARKS, NEWS_STAND, EXTRA_BOXES, seeded } from "./colliders";
 import { placeEvents, usePlay } from "./store";
 import { Strip } from "./terrain";
 
@@ -114,6 +114,37 @@ const SLABS = Array.from({ length: 26 }, () => {
   return [s.x0 + 0.6 + rand() * (s.x1 - s.x0 - 1.2), s.z0 + 0.6 + rand() * (s.z1 - s.z0 - 1.2)] as const;
 });
 
+// Fred Doughty's newspaper stand: a wooden counter with stacks of papers, a striped canopy on two poles and a
+// sign. It faces north onto the street, where Fred paces in front of it.
+function NewsStand({ font }: { font: string }) {
+  const sign = useMemo(() => signTexture("Newspapers", "#1a1320", font), [font]);
+  useEffect(() => () => sign.dispose(), [sign]);
+  const { x, z, w, d } = NEWS_STAND;
+  useEffect(() => {
+    EXTRA_BOXES.set("news-stand", { x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2 });
+    return () => void EXTRA_BOXES.delete("news-stand");
+  }, [x, z, w, d]);
+  return (
+    <group position={[x, 0, z]} rotation-y={Math.PI}>
+      <Part geometry={geo.box(w, 0.9, d)} color={0x8a5a33} outline={0.05} position-y={0.45} />
+      <Part geometry={geo.box(w + 0.2, 0.08, d + 0.2)} color={0xb98a55} outline={0.03} position-y={0.94} />
+      {[-0.8, 0, 0.8].map((px, i) => (
+        <Part key={px} geometry={geo.box(0.6, 0.18 + i * 0.05, 0.42)} color={i === 1 ? 0xe8dcc2 : 0xfff8e7} outline={0.03} position={[px, 1.08 + i * 0.02, 0.1]} rotation-y={0.08 * (i - 1)} />
+      ))}
+      {[-1, 1].map((sx) => (
+        <Part key={sx} geometry={geo.cyl(0.05, 0.05, 2.5, 6)} color={IRON} outline={0.03} position={[sx * (w / 2 - 0.1), 1.25, -d / 2 + 0.1]} />
+      ))}
+      {Array.from({ length: 6 }, (_, k) => (
+        <Part key={k} geometry={geo.box((w + 0.4) / 6, 0.08, d + 0.9)} color={k % 2 ? 0xfff8e7 : 0x1f4e8c} outline={0.03} position={[-(w + 0.4) / 2 + ((w + 0.4) / 12) * (2 * k + 1), 2.5, -0.15]} rotation-x={0.12} />
+      ))}
+      <mesh position={[0, 2.12, -d / 2 + 0.2]}>
+        <planeGeometry args={[w - 0.4, 0.5]} />
+        <meshBasicMaterial map={sign} toneMapped={false} />
+      </mesh>
+    </group>
+  );
+}
+
 const glow = new THREE.MeshBasicMaterial({ color: 0xffc96b, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
 
 // St Marks: the old station building on the High Street, and the paved street of shops behind it running back to
@@ -130,6 +161,7 @@ export function StMarks({ p, font }: { p: Place; font: string }) {
       {SLABS.map(([x, z], i) => (
         <mesh key={i} geometry={geo.box(1.1, 0.06, 0.8)} material={toon(SLAB)} position={[x, 0.075, z]} raycast={() => null} />
       ))}
+      <NewsStand font={font} />
       {ST_MARKS.units.map((u, i) => (
         <Unit key={i} u={u} i={i} font={font} />
       ))}
