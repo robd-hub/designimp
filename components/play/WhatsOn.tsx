@@ -15,6 +15,12 @@ export default function WhatsOn() {
   const [events, setEvents] = useState<TownEvent[]>([]);
   const [shown, setShown] = useState(false);
   const [gone, setGone] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!shown) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [shown]);
 
   useEffect(() => {
     if (!ready || gone) return;
@@ -27,7 +33,7 @@ export default function WhatsOn() {
   }, [ready, gone]);
   useEffect(() => {
     if (!shown) return;
-    const t = setTimeout(() => setGone(true), 20000);
+    const t = setTimeout(() => setGone(true), 30000);
     return () => clearTimeout(t);
   }, [shown]);
 
@@ -41,6 +47,7 @@ export default function WhatsOn() {
             {e.icon} {e.title}
           </b>
           <span>{e.blurb}</span>
+          {e.status && <em>{e.status(now)}</em>}
           <button
             className={s.cta}
             onClick={() => {

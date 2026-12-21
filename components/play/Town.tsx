@@ -1001,7 +1001,7 @@ function dragLook(el: HTMLElement) {
   el.addEventListener("pointerdown", (e) => down.set(e.pointerId, { x: e.clientX, y: e.clientY }));
   el.addEventListener("pointermove", (e) => {
     const last = down.get(e.pointerId);
-    if (!last || down.size !== 1 || !(usePlay.getState().street || usePlay.getState().tower)) return;
+    if (!last || e.pointerId === game.joyId || down.size !== 1 || !(usePlay.getState().street || usePlay.getState().tower)) return;
     game.face -= (e.clientX - last.x) * 0.006;
     game.pitch = Math.min(0.6, Math.max(-0.5, game.pitch - (e.clientY - last.y) * 0.004));
     down.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -1018,12 +1018,12 @@ function pinchZoom(el: HTMLElement) {
   const gap = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
   // targetTouches, not touches: a thumb held on the joystick must not count as the first finger of a pinch
   el.addEventListener("touchstart", (e) => {
-    if (e.targetTouches.length === 2) last = gap(e.targetTouches);
+    if (e.targetTouches.length === 2 && game.joyId === null) last = gap(e.targetTouches);
   });
   el.addEventListener(
     "touchmove",
     (e) => {
-      if (e.targetTouches.length !== 2 || !last) return;
+      if (e.targetTouches.length !== 2 || !last || game.joyId !== null) return;
       e.preventDefault();
       const g = gap(e.targetTouches);
       zoomBy((last - g) * 0.006);

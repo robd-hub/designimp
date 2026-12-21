@@ -8,6 +8,7 @@ import { groundY } from "./terrain";
 import { game, usePlay } from "./store";
 import { AUDIO } from "./sound";
 import { Jet, DIAMOND, SMOKE, smokeOf } from "./Scampton";
+import { FLYPAST_EVERY } from "./events";
 
 // The flypast: when the Imp walks out along the road towards RAF Scampton (which the game puts at the far end of the
 // south road, so that's "north" as Lincoln has it), an Avro Lancaster of the Battle of Britain Memorial Flight goes
@@ -87,7 +88,7 @@ export default function Flyover({ reduce }: { reduce: boolean }) {
   const team = useRef<{ h: THREE.Group; roll: THREE.Group; pitch: THREE.Group }[]>([]);
   const smoke = useRef<THREE.InstancedMesh[]>([]);
   // the pass in progress: where it's anchored (the Imp when it started), when, and how far out the camera is
-  const run = useRef({ on: false, t0: 0, x: 0, z: 0, zoom: 1, last: -1e9, loaded: 0 });
+  const run = useRef({ on: false, t0: 0, x: 0, z: 0, zoom: 1, last: -1e9, loaded: 0, slot: -1 });
   useEffect(
     () => () => {
       AUDIO.lancaster.on = false;
@@ -118,10 +119,14 @@ export default function Flyover({ reduce }: { reduce: boolean }) {
       AUDIO.lancaster.on = AUDIO.arrows.on = false;
       return;
     }
-    // set off by walking out towards Scampton, or by ?flyover=now
+    // set off by the schedule (the start of every quarter hour by day, wherever the Imp is), by walking out towards
+    // Scampton, or by ?flyover=now
+    const slot = Math.floor(Date.now() / 1000 / FLYPAST_EVERY);
+    const due = R.slot >= 0 && slot !== R.slot; // not on the very first frame
+    R.slot = slot; // a quarter hour that begins while it's dark or mid-pass is missed
     if (!R.on) {
-      const out = game.pos.z > TRIGGER_Z || (NOW && R.loaded === 0 && now > 4);
-      if (out && now - R.last > COOLDOWN) {
+      const out = (due && !usePlay.getState().night) || game.pos.z > TRIGGER_Z || (NOW && R.loaded === 0 && now > 4);
+      if (out && (due || now - R.last > COOLDOWN)) {
         const zoom = game.zoom * (window.innerWidth < 600 ? 1.25 : 1);
         Object.assign(R, { on: true, t0: now, x: game.pos.x, z: game.pos.z, zoom, last: now, loaded: 1 });
       }

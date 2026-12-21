@@ -160,6 +160,7 @@ export const game = {
   zoom: 1.25, // start a little zoomed out
   keys: {} as Record<string, boolean>,
   joy: { x: 0, z: 0 }, // touch joystick, -1..1
+  joyId: null as number | null, // the finger on the floating pad, so street-view drag-look and pinch leave it alone
   pitch: 0, // street view: look up/down
 };
 
