@@ -46,6 +46,7 @@ export const NPCS: Npc[] = [
     speed: 0.5,
     lines: [
       "Morning papers! Get your newspaper here, fresh today.",
+      "I sold papers here at St Marks for 25 years.",
       "Welcome to St Marks. Mind the pigeons, they like a bit of print.",
     ],
   },
