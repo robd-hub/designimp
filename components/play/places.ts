@@ -5,7 +5,7 @@ export type PlaceItem = { title: string; detail: string; href?: string; image?: 
 export type Place = {
   id: string;
   // defaults to shop; tank is drawn on its roundabout; lots open the mockup form
-  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower" | "romangate" | "museum" | "cricket" | "works" | "countrypark" | "prison" | "golf" | "inn" | "common" | "church" | "markethall" | "gatearch" | "statue" | "friary";
+  kind?: "shop" | "cathedral" | "lot" | "stadium" | "tank" | "castle" | "street" | "water" | "campus" | "airfield" | "gate" | "station" | "bridge" | "arch" | "oldhouse" | "gallery" | "ruins" | "busstation" | "exchange" | "mall" | "pub" | "mill" | "park" | "market" | "retail" | "gatehouse" | "yard" | "hill" | "flyover" | "venue" | "architecture" | "lawn" | "retailpark" | "firestation" | "ambulance" | "theatre" | "romanwall" | "memorial" | "temple" | "waddington" | "stcatherines" | "roadbridge" | "watertower" | "romangate" | "museum" | "cricket" | "works" | "countrypark" | "prison" | "golf" | "inn" | "common" | "church" | "markethall" | "gatearch" | "statue" | "friary" | "cemetery";
   name: string; // shown on the building sign
   kicker: string;
   nav?: string; // label in the "Go to" list, when the kicker is too long
@@ -2147,6 +2147,27 @@ export const PLACES: Place[] = [
     intro: [
       "Greyfriars was a Franciscan friary, founded in Lincoln around 1230. The building that's left is the friary's infirmary, one of the oldest buildings of its kind still standing in the city. The friars were turned out in 1538, when the monasteries were closed.",
       "Afterwards it was a grammar school, then from 1907 the city and county museum, and later part of the library. It stood empty for a while, and a restoration has been planned to bring it back into use.",
+    ],
+  },
+  {
+    id: "lincoln-cemetery",
+    kind: "cemetery",
+    name: "Lincoln Old Cemetery",
+    kicker: "Cemetery · Canwick Road",
+    nav: "Old Cemetery",
+    // on the west side of Canwick Road below the Pelham Bridge, walled, its gate onto the road
+    x: 72.5,
+    z: 48.8,
+    w: 10,
+    d: 16,
+    h: 2.4,
+    wall: 0xd2c3a4,
+    roof: 0x5a6068,
+    roofType: "pitch",
+    rot: Math.PI / 2,
+    intro: [
+      "The Old Cemetery on Canwick Road opened in 1856 and was Lincoln's first cemetery, laid out on a stretch of ground called the Cow Paddle. The architect Michael Drury designed its two Gothic Revival chapels, which are Grade II listed.",
+      "There are over 31,000 graves here, including the war graves of 51 service people from the two World Wars. Walk in through the gate and have a look round.",
     ],
   },
 ];

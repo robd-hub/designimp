@@ -2080,6 +2080,8 @@ const STREET_N = 35.75,
 export const SIDE_STREETS = ["Tentercroft Street", "Portland Street", "Monson Street", "Scorer Street"].map((name, i) => ({ name, z: STREET_N + i * SIDE_GAP, x0: 0, x1: CANWICK.x }));
 // Walks to either come down Canwick Road to the corner of Scorer Street, then across the forecourt, clear of the
 // street's terraces.
+// down Canwick Road to level with the cemetery's gate
+APPROACH["lincoln-cemetery"] = [[CANWICK.x - CANWICK.pave + 0.8, 48.8], [CANWICK.x - CANWICK.pave - 0.8, 48.8]];
 APPROACH["fire-station"] = APPROACH["ambulance-station"] = [[CANWICK.x - CANWICK.pave + 0.8, SIDE_STREETS[3].z]];
 export const TERRACE = { w: 4.4, d: 4, h: 3.6, gap: 0.1, alley: 2.6 };
 const TERRACE_SET = SIDE.pave + 0.3 + TERRACE.d / 2; // from the street's centre line to the middle of a house
@@ -2441,7 +2443,7 @@ function aroundDyke(route: [number, number][]) {
 const NF_AREA = { x0: 11, x1: 76, z0: NORTH, z1: -143 }; // kept clear of trees
 
 // The seasonal market adds its own solid parts while it's in town (MoreLandmarks.tsx).
-const boxes = PLACES.filter((p) => !["tank", "gate", "arch", "market", "gatehouse", "lawn", "retailpark", "cricket", "countrypark", "common", "golf", "gatearch"].includes(p.kind ?? "shop")).flatMap((p) => {
+const boxes = PLACES.filter((p) => !["tank", "gate", "arch", "market", "gatehouse", "lawn", "retailpark", "cricket", "countrypark", "common", "golf", "gatearch", "cemetery"].includes(p.kind ?? "shop")).flatMap((p) => {
   const f = footprint(p);
   if (p.kind === "lot") {
     // only the signboard at the back of the plot is solid
@@ -2515,7 +2517,7 @@ const OLD_BOUND = 76;
 const EMERGENCY_IDS = ["fire-station", "ambulance-station"];
 // The Theatre Royal, the Mint Wall, the Drill Hall, the Central Library, the two Labs shops, Agent Parrot and MTDbadger, and Michaelgate's plot came later still.
 const LATER_IDS = ["theatre-royal", "mint-wall", "drill-hall", "central-library", "agent-report-card", "cheap-first", "agent-parrot", "mtdbadger", "tolet-michaelgate", "temple-gardens", "tolet-carline-road", "raf-waddington", "st-catherines", "brayford-way", "water-tower", "east-gate", "tolet-north-road", "lindum-sports", "roman-wall", "hmp-lincoln", "titanic-works", "pyewipe-inn", "west-common", "canwick-golf"];
-LATER_IDS.push("lincs-life", "st-mary-wigford", "central-market", "st-peter-gowts", "pottergate-arch", "tennyson-statue", "greyfriars"); // the Museum of Lincolnshire Life came later too
+LATER_IDS.push("lincs-life", "st-mary-wigford", "central-market", "st-peter-gowts", "pottergate-arch", "tennyson-statue", "greyfriars", "lincoln-cemetery"); // the Museum of Lincolnshire Life came later too
 // (a few of the first lot landed in Brayford Pool itself)
 const inPool = (x: number, z: number) => {
   const p = PLACES.find((q) => q.kind === "water")!;
@@ -2663,6 +2665,20 @@ const circles = [...TREES.map(([cx, cz, s]) => ({ cx, cz, r: 0.7 * s + 0.5 })), 
 
 // Solid boxes that come and go while the town is up, like a visitor's own shop built on a plot, by id.
 export const EXTRA_BOXES = new Map<string, { x0: number; x1: number; z0: number; z1: number }>();
+// The Old Cemetery on Canwick Road (Cemetery.tsx): its walls (the gate in the east side, onto the road) and two chapels are
+// solid, the ground inside is open.
+{
+  const cp = PLACES.find((p) => p.id === "lincoln-cemetery")!,
+    f = footprint(cp),
+    t = 0.5,
+    gate = 1.5;
+  EXTRA_BOXES.set("cemetery-n", { x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z0 + t });
+  EXTRA_BOXES.set("cemetery-s", { x0: f.x0, x1: f.x1, z0: f.z1 - t, z1: f.z1 });
+  EXTRA_BOXES.set("cemetery-w", { x0: f.x0, x1: f.x0 + t, z0: f.z0, z1: f.z1 });
+  EXTRA_BOXES.set("cemetery-ne", { x0: f.x1 - t, x1: f.x1, z0: f.z0, z1: cp.z - gate });
+  EXTRA_BOXES.set("cemetery-se", { x0: f.x1 - t, x1: f.x1, z0: cp.z + gate, z1: f.z1 });
+  for (const s of [-1, 1]) EXTRA_BOXES.set(`cemetery-chapel${s}`, { x0: f.x1 - 5.7, x1: f.x1 - 2.3, z0: cp.z + s * 3.2 - 1.7, z1: cp.z + s * 3.2 + 1.7 });
+}
 // Pottergate Arch (OldStone.tsx): the piers either side of the opening are solid, the opening itself is open.
 {
   const a = footprint(PLACES.find((p) => p.id === "pottergate-arch")!),
