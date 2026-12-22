@@ -8,6 +8,7 @@ export type CaseClue = {
   from: string; // who or what gave it, shown in the notebook
   text: string; // what the notebook says once found
   hint: string; // where to look, before it's found
+  bonus?: boolean; // an extra hint: not needed to name the culprit
 };
 export type Pick = { id: string; name: string };
 export type Case = {
@@ -36,6 +37,7 @@ export const CASES: Case[] = [
       { id: "pond", from: "Dot, by the pond", text: "The ducks never left the pond: Dot watched them all night, heads tucked in, until morning.", hint: "Someone sells tea beside the pond and sees a lot." },
       { id: "feather", from: "On the bandstand steps", text: "A black and white feather with a blue-green shimmer was lying by the bandstand steps. Squirrels don't have feathers.", hint: "Look closely round the bandstand's steps." },
       { id: "bandsman", from: "Bernard, the bandsman", text: "Bernard says magpies will pinch anything that glints, and they don't care what it's for. One took his cufflink last summer.", hint: "The bandsman rang that bell for years, and may have a theory." },
+      { id: "fred", from: "Fred, at the newspaper stand", bonus: true, text: "Fred reads the papers cover to cover and says nobody's been seen sneaking round the Arboretum. If it wasn't a person, who's left? Something with wings, perhaps.", hint: "Bonus hint: someone at St Marks who reads every paper may have a thought." },
       { id: "nest", from: "The old oak", text: "In the old oak in the north-west corner there's a nest lined with buttons, foil and a teaspoon, and the little brass bell is sitting in the middle of it.", hint: "Something might be glinting up a tree, in the far north-west corner." },
     ],
     who: [
@@ -102,5 +104,10 @@ export function caseTalk(npc: string, clues: string[], done: string[]): Said | n
       clues: ["bandsman"],
     };
   }
+  if (npc === "fred" && started && !closed)
+    return {
+      lines: ["The Arboretum bell, gone? I've not seen a word of it in the papers.", "I read them cover to cover, and nobody's been seen sneaking round the park. If it wasn't a person, who's left? Something with wings, perhaps."],
+      clues: ["fred"],
+    };
   return null;
 }
