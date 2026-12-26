@@ -19,6 +19,7 @@ const PAGES = [
   "/labs",
   "/labs/agent-report-card",
   "/labs/cheap-first",
+  "/labs/dead-link-seance",
   "/privacy",
   "/terms",
 ];

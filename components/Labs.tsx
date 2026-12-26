@@ -21,6 +21,14 @@ const PROJECTS = [
     external: false,
   },
   {
+    name: "Dead Link Séance",
+    outcome: "Paste a dead web link and get the page back from the Internet Archive, with a short summary and a guess at the cause of death",
+    href: "/labs/dead-link-seance",
+    image: "/labs/dead-link-seance.jpg",
+    cta: "How it works →",
+    external: false,
+  },
+  {
     name: "Bullwhip",
     outcome: "News, forum and jobs site for the supply chain and logistics community. Still being built.",
     href: "https://supply-chain-talent.vercel.app",
@@ -37,8 +45,7 @@ export default function Labs() {
         <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-accent">Labs</p>
         <h1 className="text-3xl font-semibold text-foreground md:text-5xl">Things we build for ourselves.</h1>
         <p className="mt-4 max-w-2xl text-lg text-muted leading-loose">
-          Side projects, away from client work: two AI agents built for the OpenServ SERV Hackathon and a community site for
-          the supply chain world.
+          Side projects, away from client work: three hackathon projects, and a community site for the supply chain world.
         </p>
       </div>
 
