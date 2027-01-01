@@ -29,6 +29,14 @@ const PROJECTS = [
     external: false,
   },
   {
+    name: "Invoice Guard",
+    outcome: "Checks a supplier invoice before you pay it: changed bank details, invoices paid twice, wrong VAT and prices above the quote",
+    href: "/labs/invoice-guard",
+    image: "/labs/invoice-guard.jpg",
+    cta: "How it works →",
+    external: false,
+  },
+  {
     name: "Bullwhip",
     outcome: "News, forum and jobs site for the supply chain and logistics community. Still being built.",
     href: "https://supply-chain-talent.vercel.app",
@@ -45,7 +53,7 @@ export default function Labs() {
         <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-accent">Labs</p>
         <h1 className="text-3xl font-semibold text-foreground md:text-5xl">Things we build for ourselves.</h1>
         <p className="mt-4 max-w-2xl text-lg text-muted leading-loose">
-          Side projects, away from client work: three hackathon projects, and a community site for the supply chain world.
+          Side projects, away from client work: three hackathon projects, an invoice checker for small businesses, and a community site for the supply chain world.
         </p>
       </div>
 

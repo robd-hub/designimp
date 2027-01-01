@@ -12,6 +12,7 @@ export type Lab = {
   steps: { title: string; body: string }[];
   results?: { title: string; rows: [string, string][]; notes: string[] };
   extra?: { title: string; body: string };
+  video?: { src: string; poster: string; title: string; caption: string };
   stack: { name: string; body: string }[];
   links: { label: string; href: string }[];
   back?: { label: string; href: string };
@@ -59,6 +60,23 @@ export default function LabProject({ lab }: { lab: Lab }) {
             ))}
           </div>
         </div>
+
+        {lab.video && (
+          <div>
+            <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-accent">Watch it work</p>
+            <h2 className="mb-8 text-2xl font-semibold leading-snug text-foreground md:text-3xl">{lab.video.title}</h2>
+            <video
+              controls
+              preload="none"
+              playsInline
+              poster={lab.video.poster}
+              className="w-full rounded-2xl border border-border bg-card"
+            >
+              <source src={lab.video.src} type="video/mp4" />
+            </video>
+            <p className="mt-4 text-base leading-relaxed text-muted">{lab.video.caption}</p>
+          </div>
+        )}
 
         {lab.results && (
           <div>
